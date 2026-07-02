@@ -7,8 +7,8 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT_DIR = join(ROOT, 'images/home-v2/layers');
-const DEVICES_DIR = join(ROOT, 'images/home-v2/devices');
+const OUT_DIR = join(ROOT, 'images/home/layers');
+const DEVICES_DIR = join(ROOT, 'images/home/devices');
 
 /** slug карточки → имя файлов устройств (как в Figma / README) */
 const PROJECT_SLUGS = {
@@ -65,7 +65,7 @@ function fillToBg(f, slug, index) {
     const sy = t[1][1];
     const ty = t[1][2];
     const suffix = index > 0 ? String(index) : '';
-    const local = `images/home-v2/layers/${slug}-bg${suffix}.png`;
+    const local = `images/home/layers/${slug}-bg${suffix}.png`;
     return {
       type: 'image',
       ref: f.imageRef,
@@ -141,7 +141,7 @@ function parseCard(card, cardSlug) {
     mac: mac
       ? {
           nodeId: mac.nodeId,
-          src: `images/home-v2/devices/${projectSlug}_desktop.png`,
+          src: `images/home/devices/${projectSlug}_desktop.png`,
           left: mac.left,
           top: mac.top,
           width: mac.width,
@@ -152,8 +152,8 @@ function parseCard(card, cardSlug) {
       nodeId: p.nodeId,
       src:
         phones.length === 1
-          ? `images/home-v2/devices/${projectSlug}_mobile.png`
-          : `images/home-v2/devices/${projectSlug}_mobile-${i + 1}.png`,
+          ? `images/home/devices/${projectSlug}_mobile.png`
+          : `images/home/devices/${projectSlug}_mobile-${i + 1}.png`,
       left: p.left,
       top: p.top,
       width: p.width,

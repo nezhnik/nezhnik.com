@@ -1,5 +1,5 @@
 /* «Ещё проекты» — обёртка панели. Карточки = тот же компонент, что на главной:
-   renderWorkCard (work-cards.js) + все стили/брейкпoинты из css/pages/home.css (.home-v2-project-card*) */
+   renderWorkCard (work-cards.js) + все стили/брейкпoинты из css/pages/home.css (.home-project-card*) */
 
 /* Hero cover на страницах кейсов — те же скругления, что у карточек на главной */
 .glass-snapshot-scene {
@@ -33,7 +33,7 @@
 }
 
 .more-peojects.project {
-  /* Как main.home-v2: один слой боковых отступов, те же переменные */
+  /* Как main.home: один слой боковых отступов, те же переменные */
   --v2-pad: clamp(16px, 1.5625vw, 32px);
   --v2-cards-gap: clamp(16px, 2.2vw + 8px, 48px);
   --v2-radius: clamp(32px, 2.34vw, 48px);
@@ -43,7 +43,7 @@
   box-sizing: border-box;
 }
 
-.more-peojects .home-v2-works__panel {
+.more-peojects .home-works__panel {
   display: flex;
   flex-direction: column;
   gap: var(--v2-cards-gap);

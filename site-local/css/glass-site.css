@@ -266,7 +266,7 @@
     box-sizing: border-box;
   }
 
-  .glass-site-page main.glass-snapshot-scene:not(.home-v2) {
+  .glass-site-page main.glass-snapshot-scene:not(.home) {
     max-width: var(--site-max);
     width: 100%;
     margin-left: auto;
@@ -278,22 +278,22 @@
   }
 
   /* Сброс legacy горизонтальных отступов — единый слой на main */
-  .glass-site-page main.glass-snapshot-scene:not(.home-v2) > section {
+  .glass-site-page main.glass-snapshot-scene:not(.home) > section {
     padding-left: 0;
     padding-right: 0;
   }
 
-  .glass-site-page main.glass-snapshot-scene:not(.home-v2) .text_block_main.project,
-  .glass-site-page main.glass-snapshot-scene:not(.home-v2) .content_main-screen,
-  .glass-site-page main.glass-snapshot-scene:not(.home-v2) .content_block_1000px.project,
-  .glass-site-page main.glass-snapshot-scene:not(.home-v2) .summary,
-  .glass-site-page main.glass-snapshot-scene:not(.home-v2) .works,
-  .glass-site-page main.glass-snapshot-scene:not(.home-v2) .footer_cta {
+  .glass-site-page main.glass-snapshot-scene:not(.home) .text_block_main.project,
+  .glass-site-page main.glass-snapshot-scene:not(.home) .content_main-screen,
+  .glass-site-page main.glass-snapshot-scene:not(.home) .content_block_1000px.project,
+  .glass-site-page main.glass-snapshot-scene:not(.home) .summary,
+  .glass-site-page main.glass-snapshot-scene:not(.home) .works,
+  .glass-site-page main.glass-snapshot-scene:not(.home) .footer_cta {
     padding-left: 0;
     padding-right: 0;
   }
 
-  .glass-site-page main.glass-snapshot-scene:not(.home-v2) .more-peojects.project {
+  .glass-site-page main.glass-snapshot-scene:not(.home) .more-peojects.project {
     padding-left: 0 !important;
     padding-right: 0 !important;
   }

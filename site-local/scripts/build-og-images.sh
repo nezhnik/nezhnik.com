@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# OG 1200×630: главная — кадр из hero-видео; проекты — карточки с home-v2.
+# OG 1200×630: главная — кадр из hero-видео; проекты — карточки с home.
 # Запуск из site-local/: bash scripts/build-og-images.sh
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OG_DIR="$ROOT/images/shared/og"
-HERO_VIDEO="$ROOT/images/home-v2/misha-nezhnik.mp4"
+HERO_VIDEO="$ROOT/images/home/misha-nezhnik.mp4"
 HERO_SS="${HERO_SS:-2.5}"
-CARDS="$ROOT/images/home-v2"
+CARDS="$ROOT/images/home"
 
 mkdir -p "$OG_DIR"
 

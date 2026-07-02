@@ -1,6 +1,6 @@
 /**
- * Блок «Ещё проекты» на страницах кейсов — те же карточки, что на home-v2.
- * data-page на #home-v2-more-projects-list → slug страницы (csclick, legalbpm…)
+ * Блок «Ещё проекты» на страницах кейсов — те же карточки, что на home.
+ * data-page на #home-more-projects-list → slug страницы (csclick, legalbpm…)
  */
 (function () {
   'use strict';
@@ -29,7 +29,7 @@
   }
 
   function mountMoreProjects() {
-    var root = document.getElementById('home-v2-more-projects-list');
+    var root = document.getElementById('home-more-projects-list');
     if (!root) return;
 
     var page = root.getAttribute('data-page');

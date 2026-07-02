@@ -13,7 +13,7 @@
       desc: 'Каталог российских и иностранных монет с личным кабинетом, историей монетных дворов и графиками стоимости металлов',
       descLight: true,
       mac: true,
-      preview: 'images/home-v2/personal-01.png'
+      preview: 'images/home/personal-01.png'
     },
     {
       href: 'https://nezhnik.com/color/',
@@ -29,7 +29,7 @@
       desc: 'Браузерная игра на цветовосприятие с настройками уровня сложности и таблицей лидеров',
       descLight: false,
       mac: true,
-      preview: 'images/home-v2/personal-02.png'
+      preview: 'images/home/personal-02.png'
     },
     {
       href: 'https://www.figma.com/community/plugin/1518640289187057362',
@@ -38,7 +38,7 @@
       desc: 'Figma плагин-игра в баскетбол с подсчетом очков и сохранением статистики',
       descLight: false,
       mac: true,
-      preview: 'images/home-v2/personal-03.png'
+      preview: 'images/home/personal-03.png'
     },
     {
       href: 'https://nezhnik.com/symbols/',
@@ -47,25 +47,25 @@
       desc: 'Сервис с символами для интерфейсов, презентаций и идей',
       descLight: true,
       mac: true,
-      preview: 'images/home-v2/personal-04.png'
+      preview: 'images/home/personal-04.png'
     }
   ];
 
   var WORK_CARDS = [
-    { href: 'https://nezhnik.com/raf-identic', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Айдентика и визуальный стиль Рафа — основного ИИ‑ассистента для всех сотрудников', descLight: true, mac: true, preview: 'images/home-v2/work-01.png', comingSoon: true },
-    { href: 'https://nezhnik.com/raf', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Веб-интерфейс и мобильное приложение Рафа — основного ИИ‑ассистента для всех сотрудников', descLight: false, phone: true, mac: true, preview: 'images/home-v2/work-02.png', comingSoon: true },
-    { href: 'https://nezhnik.com/onesearch', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн и проектирование единого решения поиска для основных порталов банка — «Инсайдер» и «Сервис-деск»', descLight: true, mac: true, preview: 'images/home-v2/work-03.png', comingSoon: true },
-    { href: 'https://nezhnik.com/servicedesk', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн портала «Сервис-деск» — сервиса решения рабочих вопросов всех сотрудников и обращений клиентов банка', descLight: true, mac: true, preview: 'images/home-v2/work-04.png', comingSoon: true },
-    { href: 'https://nezhnik.com/sberpravo', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Редизайн юридического сервиса «LegalBPM» — системы менеджмента бизнес-процессов правовых запросов и судебной работы Сбера', descLight: false, mac: true, preview: 'images/home-v2/work-05.png' },
-    { href: 'https://nezhnik.com/sberpravo', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Каталог услуг и набор 3D-иллюстраций для юридического сервиса Сбера', descLight: true, phone: true, mac: true, preview: 'images/home-v2/work-06.png' },
-    { href: 'https://nezhnik.com/csclick', title: 'Сбер', accent: '#2a9f3f', desc: 'Сервис заказа товаров «CS-Клик» для всех сотрудников и партнеров Сбера', descLight: false, phone: true, mac: true, preview: 'images/home-v2/work-07.png' },
-    { href: 'https://nezhnik.com/csradar', title: 'Сбер', accent: '#2a9f3f', desc: 'Личные кабинеты логистов и операторов для логистической платформы «CS Radar»', descLight: false, phone: true, mac: true, preview: 'images/home-v2/work-08.png' },
-    { href: 'https://nezhnik.com/crafter', title: 'Crafter', accent: '#fd7350', desc: 'Личные кабинеты логистов и перевозчиков для логистической компании', descLight: true, phone: true, mac: true, preview: 'images/home-v2/work-09.png' },
-    { href: 'https://nezhnik.com/zesklad', title: 'ZeСклад', titleParts: [{ text: 'Ze', color: '#41e6db' }, { text: 'Склад', color: '#292932' }], accent: '#41e6db', desc: 'Личный кабинет и сайт для сервиса хранения вещей', descLight: true, phone: true, mac: true, preview: 'images/home-v2/work-10.png' },
-    { href: 'https://nezhnik.com/smarthome', title: 'Smart home', accent: '#2969df', desc: 'Концепция приложения умного дома', descLight: true, phone: true, mac: false, preview: 'images/home-v2/work-11.png' },
-    { href: 'https://nezhnik.com/sibpromstroy', title: 'Сибпромстрой', accent: '#1077e0', desc: 'Редизайн сайта для строительной компании', descLight: false, mac: true, preview: 'images/home-v2/work-12.png' },
-    { href: 'https://nezhnik.com/designconference', title: 'Design Conference', titleGradient: true, accent: '#ffffff', desc: 'Лендинг для дизайн-конференции', descLight: true, mac: true, preview: 'images/home-v2/work-13.png' },
-    { href: 'https://nezhnik.com/glavpivmag', title: 'ГлавПивМаг', accent: '#f2cb82', desc: 'Главная страница и каталог для магазина крафтового пива', descLight: true, mac: true, preview: 'images/home-v2/work-14.png' }
+    { href: 'https://nezhnik.com/raf-identic', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Айдентика и визуальный стиль Рафа — основного ИИ‑ассистента для всех сотрудников', descLight: true, mac: true, preview: 'images/home/work-01.png', comingSoon: true },
+    { href: 'https://nezhnik.com/raf', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Веб-интерфейс и мобильное приложение Рафа — основного ИИ‑ассистента для всех сотрудников', descLight: false, phone: true, mac: true, preview: 'images/home/work-02.png', comingSoon: true },
+    { href: 'https://nezhnik.com/onesearch', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн и проектирование единого решения поиска для основных порталов банка — «Инсайдер» и «Сервис-деск»', descLight: true, mac: true, preview: 'images/home/work-03.png', comingSoon: true },
+    { href: 'https://nezhnik.com/servicedesk', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн портала «Сервис-деск» — сервиса решения рабочих вопросов всех сотрудников и обращений клиентов банка', descLight: true, mac: true, preview: 'images/home/work-04.png', comingSoon: true },
+    { href: 'https://nezhnik.com/sberpravo', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Редизайн юридического сервиса «LegalBPM» — системы менеджмента бизнес-процессов правовых запросов и судебной работы Сбера', descLight: false, mac: true, preview: 'images/home/work-05.png' },
+    { href: 'https://nezhnik.com/sberpravo', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Каталог услуг и набор 3D-иллюстраций для юридического сервиса Сбера', descLight: true, phone: true, mac: true, preview: 'images/home/work-06.png' },
+    { href: 'https://nezhnik.com/csclick', title: 'Сбер', accent: '#2a9f3f', desc: 'Сервис заказа товаров «CS-Клик» для всех сотрудников и партнеров Сбера', descLight: false, phone: true, mac: true, preview: 'images/home/work-07.png' },
+    { href: 'https://nezhnik.com/csradar', title: 'Сбер', accent: '#2a9f3f', desc: 'Личные кабинеты логистов и операторов для логистической платформы «CS Radar»', descLight: false, phone: true, mac: true, preview: 'images/home/work-08.png' },
+    { href: 'https://nezhnik.com/crafter', title: 'Crafter', accent: '#fd7350', desc: 'Личные кабинеты логистов и перевозчиков для логистической компании', descLight: true, phone: true, mac: true, preview: 'images/home/work-09.png' },
+    { href: 'https://nezhnik.com/zesklad', title: 'ZeСклад', titleParts: [{ text: 'Ze', color: '#41e6db' }, { text: 'Склад', color: '#292932' }], accent: '#41e6db', desc: 'Личный кабинет и сайт для сервиса хранения вещей', descLight: true, phone: true, mac: true, preview: 'images/home/work-10.png' },
+    { href: 'https://nezhnik.com/smarthome', title: 'Smart home', accent: '#2969df', desc: 'Концепция приложения умного дома', descLight: true, phone: true, mac: false, preview: 'images/home/work-11.png' },
+    { href: 'https://nezhnik.com/sibpromstroy', title: 'Сибпромстрой', accent: '#1077e0', desc: 'Редизайн сайта для строительной компании', descLight: false, mac: true, preview: 'images/home/work-12.png' },
+    { href: 'https://nezhnik.com/designconference', title: 'Design Conference', titleGradient: true, accent: '#ffffff', desc: 'Лендинг для дизайн-конференции', descLight: true, mac: true, preview: 'images/home/work-13.png' },
+    { href: 'https://nezhnik.com/glavpivmag', title: 'ГлавПивМаг', accent: '#f2cb82', desc: 'Главная страница и каталог для магазина крафтового пива', descLight: true, mac: true, preview: 'images/home/work-14.png' }
   ];
 
   function inferCardMobileSrc(src) {
@@ -94,9 +94,9 @@
   }
 
   function cardClasses(card) {
-    var list = ['home-v2-project-card'];
-    if (card.phone) list.push('home-v2-project-card--has-phone');
-    if (card.phone && !card.mac) list.push('home-v2-project-card--phone-only');
+    var list = ['home-project-card'];
+    if (card.phone) list.push('home-project-card--has-phone');
+    if (card.phone && !card.mac) list.push('home-project-card--phone-only');
     return list.join(' ');
   }
 
@@ -122,7 +122,7 @@
 
   function renderBgLayer(layer) {
     if (layer.type === 'solid') {
-      return '<span class="home-v2-project-card__bg-layer" style="background:' + escapeHtml(layer.color) + '"></span>';
+      return '<span class="home-project-card__bg-layer" style="background:' + escapeHtml(layer.color) + '"></span>';
     }
 
     var flipX = parseFloat(layer.size) < 0;
@@ -132,7 +132,7 @@
       'background-position:' + layer.position + ';' +
       (flipX ? 'transform:scaleX(-1);' : '');
 
-    return '<span class="home-v2-project-card__bg-layer" style="' + style + '"></span>';
+    return '<span class="home-project-card__bg-layer" style="' + style + '"></span>';
   }
 
   function renderBg(bg) {
@@ -153,16 +153,16 @@
       boxStyle(videoScreen) +
       '--v2-screen-radius:' + radius + '%;';
     var fitStyle = '--v2-device-aspect:' + aspect + ';';
-    var variantClass = variant ? ' home-v2-project-card__device-media-fit--' + variant : '';
+    var variantClass = variant ? ' home-project-card__device-media-fit--' + variant : '';
     return (
-      '<div class="home-v2-project-card__device-media-fit' + variantClass + '" style="' + fitStyle + '">' +
-        '<div class="home-v2-project-card__device-screen" style="' + screenStyle + '">' +
-          '<img class="home-v2-project-card__device-screen-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="eager"/>' +
-          '<video class="home-v2-project-card__device-screen-video" data-liquid-ignore muted playsinline autoplay loop preload="auto">' +
+      '<div class="home-project-card__device-media-fit' + variantClass + '" style="' + fitStyle + '">' +
+        '<div class="home-project-card__device-screen" style="' + screenStyle + '">' +
+          '<img class="home-project-card__device-screen-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="eager"/>' +
+          '<video class="home-project-card__device-screen-video" data-liquid-ignore muted playsinline autoplay loop preload="auto">' +
             '<source src="' + escapeHtml(videoSrc) + '" type="video/mp4"/>' +
           '</video>' +
         '</div>' +
-        '<img class="home-v2-project-card__device-frame" src="' + escapeHtml(frame) + '" alt="" crossorigin="anonymous" loading="lazy"/>' +
+        '<img class="home-project-card__device-frame" src="' + escapeHtml(frame) + '" alt="" crossorigin="anonymous" loading="lazy"/>' +
       '</div>'
     );
   }
@@ -171,8 +171,8 @@
     if (videoSrc && videoScreen) {
       var hasMobileVideo = mobileSrc && videoScreenMobile;
       var mediaClass =
-        'home-v2-project-card__device-media home-v2-project-card__device-media--screen-video' +
-        (hasMobileVideo ? ' home-v2-project-card__device-media--screen-video-responsive' : '');
+        'home-project-card__device-media home-project-card__device-media--screen-video' +
+        (hasMobileVideo ? ' home-project-card__device-media--screen-video-responsive' : '');
       var stacks = renderScreenVideoStack(src, videoSrc, videoScreen, hasMobileVideo ? 'web' : '');
       if (hasMobileVideo) {
         stacks += renderScreenVideoStack(mobileSrc, videoSrc, videoScreenMobile, 'mobile');
@@ -182,8 +182,8 @@
     if (videoSrc) {
       var poster = imgUrl(posterFromVideo(videoSrc));
       return (
-        '<img class="home-v2-project-card__device-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="eager"/>' +
-        '<video class="home-v2-project-card__device-img home-v2-project-card__device-video" data-liquid-ignore muted playsinline autoplay loop preload="metadata">' +
+        '<img class="home-project-card__device-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="eager"/>' +
+        '<video class="home-project-card__device-img home-project-card__device-video" data-liquid-ignore muted playsinline autoplay loop preload="metadata">' +
           '<source src="' + escapeHtml(videoSrc) + '" type="video/mp4"/>' +
         '</video>'
       );
@@ -191,21 +191,21 @@
     var desktop = imgUrl(src);
     var mobile = mobileSrc ? imgUrl(mobileSrc) : null;
     if (!mobile) {
-      return '<img class="home-v2-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy"/>';
+      return '<img class="home-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy"/>';
     }
     return (
       '<picture>' +
         '<source media="(max-width: 991px)" srcset="' + escapeHtml(mobile) + '"/>' +
-        '<img class="home-v2-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy"/>' +
+        '<img class="home-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy"/>' +
       '</picture>'
     );
   }
 
   function renderDevice(box, mobileSrc) {
     if (!box || !box.src) return '';
-    var deviceClass = 'home-v2-project-card__device' + (mobileSrc ? ' home-v2-project-card__device--card-mobile' : '');
+    var deviceClass = 'home-project-card__device' + (mobileSrc ? ' home-project-card__device--card-mobile' : '');
     if (box.video && box.videoScreen) {
-      deviceClass += ' home-v2-project-card__device--screen-video';
+      deviceClass += ' home-project-card__device--screen-video';
     }
     return (
       '<div class="' + deviceClass + '" style="' + boxStyle(box) + '">' +
@@ -225,10 +225,10 @@
       html += renderDevice(phone, phoneMobile);
     });
     if (layer.mac && layer.phones && layer.phones.length) {
-      return '<div class="home-v2-project-card__devices-group">' + html + '</div>';
+      return '<div class="home-project-card__devices-group">' + html + '</div>';
     }
     if (phoneOnly && layer.phones && layer.phones.length) {
-      return '<div class="home-v2-project-card__devices-group">' + html + '</div>';
+      return '<div class="home-project-card__devices-group">' + html + '</div>';
     }
     return html;
   }
@@ -243,9 +243,9 @@
   }
 
   function titleClassName(card) {
-    var cls = 'home-v2-project-card__title';
-    if (card.titleGradient) cls += ' home-v2-project-card__title--gradient';
-    else if (card.titleParts) cls += ' home-v2-project-card__title--multi';
+    var cls = 'home-project-card__title';
+    if (card.titleGradient) cls += ' home-project-card__title--gradient';
+    else if (card.titleParts) cls += ' home-project-card__title--multi';
     return cls;
   }
 
@@ -253,9 +253,9 @@
     var title = '<h3 class="' + titleClassName(card) + '">' + renderTitle(card) + '</h3>';
     if (!comingSoon) return title;
     return (
-      '<div class="home-v2-project-card__heading">' +
+      '<div class="home-project-card__heading">' +
         title +
-        '<span class="home-v2-project-card__chip">Будет позже</span>' +
+        '<span class="home-project-card__chip">Будет позже</span>' +
       '</div>'
     );
   }
@@ -271,13 +271,13 @@
     var rel = external ? ' rel="noopener noreferrer"' : '';
     var target = external ? ' target="_blank"' : '';
     var devices = renderDevices(layer, card);
-    var cls = cardClasses(card) + (disabled ? ' home-v2-project-card--disabled' : '') + (comingSoon ? ' home-v2-project-card--coming-soon' : '');
+    var cls = cardClasses(card) + (disabled ? ' home-project-card--disabled' : '') + (comingSoon ? ' home-project-card--coming-soon' : '');
     var stage =
-      '<div class="home-v2-project-card__stage">' +
-        '<div class="home-v2-project-card__bg" aria-hidden="true">' + renderBg(layer.bg) + '</div>' +
-        '<div class="home-v2-project-card__copy home-v2-project-card__copy--' + tone + '" style="' + boxStyle(text) + '">' +
+      '<div class="home-project-card__stage">' +
+        '<div class="home-project-card__bg" aria-hidden="true">' + renderBg(layer.bg) + '</div>' +
+        '<div class="home-project-card__copy home-project-card__copy--' + tone + '" style="' + boxStyle(text) + '">' +
           renderCardHeading(card, comingSoon) +
-          '<p class="home-v2-project-card__desc">' + escapeHtml(card.desc) + '</p>' +
+          '<p class="home-project-card__desc">' + escapeHtml(card.desc) + '</p>' +
         '</div>' +
         devices +
       '</div>';
@@ -323,14 +323,14 @@
   }
 
   function markProjectCardsPanel(root) {
-    root.classList.add('home-v2-project-cards');
+    root.classList.add('home-project-cards');
   }
 
   function syncResponsiveScreenVideos(root) {
     var mobile = window.matchMedia('(max-width: 991px)').matches;
-    root.querySelectorAll('.home-v2-project-card__device-media--screen-video-responsive').forEach(function (media) {
-      var webVideo = media.querySelector('.home-v2-project-card__device-media-fit--web .home-v2-project-card__device-screen-video');
-      var mobileVideo = media.querySelector('.home-v2-project-card__device-media-fit--mobile .home-v2-project-card__device-screen-video');
+    root.querySelectorAll('.home-project-card__device-media--screen-video-responsive').forEach(function (media) {
+      var webVideo = media.querySelector('.home-project-card__device-media-fit--web .home-project-card__device-screen-video');
+      var mobileVideo = media.querySelector('.home-project-card__device-media-fit--mobile .home-project-card__device-screen-video');
       if (!webVideo || !mobileVideo) return;
       var active = mobile ? mobileVideo : webVideo;
       var idle = mobile ? webVideo : mobileVideo;
@@ -345,7 +345,7 @@
     if (!root) return;
     markProjectCardsPanel(root);
     root.innerHTML = cards.map(renderWorkCard).join('');
-    root.querySelectorAll('.home-v2-project-card__device-video, .home-v2-project-card__device-screen-video').forEach(function (video) {
+    root.querySelectorAll('.home-project-card__device-video, .home-project-card__device-screen-video').forEach(function (video) {
       var p = video.play();
       if (p && p.catch) p.catch(function () {});
     });
@@ -353,17 +353,17 @@
   }
 
   function mountWorkCards() {
-    if (!document.getElementById('home-v2-work-list') && !document.getElementById('home-v2-personal-list')) {
+    if (!document.getElementById('home-work-list') && !document.getElementById('home-personal-list')) {
       return;
     }
     var layers = window.SITE_CARD_LAYERS;
     if (!layers) return;
 
-    mountCards('home-v2-work-list', getWorkCardsWithLayers());
-    mountCards('home-v2-personal-list', attachLayers(PERSONAL_CARDS, layers.personal));
+    mountCards('home-work-list', getWorkCardsWithLayers());
+    mountCards('home-personal-list', attachLayers(PERSONAL_CARDS, layers.personal));
   }
 
-  var WORKS_TAB_KEY = 'home-v2-works-tab';
+  var WORKS_TAB_KEY = 'home-works-tab';
 
   function saveWorksTab(id) {
     try {
@@ -380,8 +380,8 @@
   }
 
   function initWorksTabs() {
-    var tabs = document.querySelectorAll('.home-v2-works__tab');
-    var panelsRoot = document.querySelector('.home-v2-works__panels');
+    var tabs = document.querySelectorAll('.home-works__tab');
+    var panelsRoot = document.querySelector('.home-works__panels');
     if (!tabs.length || !panelsRoot) return;
 
     var FADE_MS = 480;
@@ -397,7 +397,7 @@
         t.setAttribute('aria-selected', active ? 'true' : 'false');
       });
 
-      panelsRoot.querySelectorAll('.home-v2-works__panel').forEach(function (panel) {
+      panelsRoot.querySelectorAll('.home-works__panel').forEach(function (panel) {
         var active = panel.getAttribute('data-panel') === id;
         panel.classList.toggle('is-active', active);
         panel.hidden = !active;
@@ -406,10 +406,10 @@
 
     function restoreSavedTab() {
       var saved = getSavedWorksTab();
-      document.documentElement.classList.remove('home-v2-works-tab--personal');
+      document.documentElement.classList.remove('home-works-tab--personal');
       if (!saved || saved === 'work') return;
 
-      var tab = document.querySelector('.home-v2-works__tab[data-tab="' + saved + '"]');
+      var tab = document.querySelector('.home-works__tab[data-tab="' + saved + '"]');
       if (tab) setActiveTab(tab);
     }
 
@@ -434,8 +434,8 @@
         if (tab.classList.contains('is-active') || transitioning) return;
 
         var id = tab.getAttribute('data-tab');
-        var fromPanel = panelsRoot.querySelector('.home-v2-works__panel.is-active');
-        var toPanel = panelsRoot.querySelector('.home-v2-works__panel[data-panel="' + id + '"]');
+        var fromPanel = panelsRoot.querySelector('.home-works__panel.is-active');
+        var toPanel = panelsRoot.querySelector('.home-works__panel[data-panel="' + id + '"]');
         if (!fromPanel || !toPanel || fromPanel === toPanel) return;
 
         saveWorksTab(id);
@@ -482,7 +482,7 @@
     mountWorkCards();
     initWorksTabs();
     var syncAllScreenVideos = function () {
-      ['home-v2-work-list', 'home-v2-personal-list'].forEach(function (id) {
+      ['home-work-list', 'home-personal-list'].forEach(function (id) {
         var root = document.getElementById(id);
         if (root) syncResponsiveScreenVideos(root);
       });

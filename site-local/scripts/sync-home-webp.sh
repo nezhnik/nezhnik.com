@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Копирует WebP из Cards/Screens/Webp в images/home-v2/devices/ (slug-имена как у PNG).
-# Запуск из site-local/: bash scripts/sync-home-v2-webp.sh
+# Копирует WebP из Cards/Screens/Webp в images/home/devices/ (slug-имена как у PNG).
+# Запуск из site-local/: bash scripts/sync-home-webp.sh
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WEBP_SRC="$(cd "$ROOT/../Cards/Screens/Webp" && pwd)"
-DEVICES="$ROOT/images/home-v2/devices"
-LAYERS="$ROOT/images/home-v2/layers"
+DEVICES="$ROOT/images/home/devices"
+LAYERS="$ROOT/images/home/layers"
 
 mkdir -p "$DEVICES"
 

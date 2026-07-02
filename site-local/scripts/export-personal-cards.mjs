@@ -8,7 +8,7 @@ if (!TOKEN) {
   process.exit(1);
 }
 const FILE = 'khKpO5YkV2bwF3MJUJ4X1b';
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '../images/home-v2');
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '../images/home');
 
 const cards = [
   ['I944:23154;906:22998', 'personal-01.png'],

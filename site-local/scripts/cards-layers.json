@@ -7,7 +7,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-01-bg.png"
+        "src": "images/home/layers/work-01-bg.png"
       },
       "text": {
         "left": 19.1532,
@@ -16,9 +16,9 @@
         "height": 14.1489
       },
       "mac": {
-        "src": "images/home-v2/devices/raif-rafa-brand_desktop.png",
-        "srcMobile": "images/home-v2/devices/raif-rafa-brand_card-mobile.png",
-        "video": "images/home-v2/devices/raif-rafa-brand_desktop.mp4",
+        "src": "images/home/devices/raif-rafa-brand_desktop.png",
+        "srcMobile": "images/home/devices/raif-rafa-brand_card-mobile.png",
+        "video": "images/home/devices/raif-rafa-brand_desktop.mp4",
         "videoScreen": {
           "left": 1.2626,
           "top": 2.957,
@@ -49,7 +49,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-02-bg.png"
+        "src": "images/home/layers/work-02-bg.png"
       },
       "text": {
         "left": 19.1532,
@@ -58,7 +58,7 @@
         "height": 14.1489
       },
       "mac": {
-        "src": "images/home-v2/devices/raif-rafa-app_desktop.png",
+        "src": "images/home/devices/raif-rafa-app_desktop.png",
         "left": 10.0806,
         "top": 21.8085,
         "width": 60.4839,
@@ -66,7 +66,7 @@
       },
       "phones": [
         {
-          "src": "images/home-v2/devices/raif-rafa-app_mobile.png",
+          "src": "images/home/devices/raif-rafa-app_mobile.png",
           "left": 72.631,
           "top": 35.5319,
           "width": 17.2883,
@@ -81,7 +81,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-03-bg.png"
+        "src": "images/home/layers/work-03-bg.png"
       },
       "text": {
         "left": 19.1532,
@@ -90,9 +90,9 @@
         "height": 14.1489
       },
       "mac": {
-        "src": "images/home-v2/devices/raif-search_desktop.png",
-        "srcMobile": "images/home-v2/devices/raif-search_card-mobile.png",
-        "video": "images/home-v2/devices/raif-search_desktop.mp4",
+        "src": "images/home/devices/raif-search_desktop.png",
+        "srcMobile": "images/home/devices/raif-search_card-mobile.png",
+        "video": "images/home/devices/raif-search_desktop.mp4",
         "videoScreen": {
           "left": 1.2626,
           "top": 2.957,
@@ -123,7 +123,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-04-bg.png"
+        "src": "images/home/layers/work-04-bg.png"
       },
       "text": {
         "left": 19.1532,
@@ -132,7 +132,7 @@
         "height": 14.1489
       },
       "mac": {
-        "src": "images/home-v2/devices/raif-servicedesk_desktop.png",
+        "src": "images/home/devices/raif-servicedesk_desktop.png",
         "left": 10.0806,
         "top": 21.8085,
         "width": 79.8387,
@@ -147,7 +147,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-05-bg.png"
+        "src": "images/home/layers/work-05-bg.png"
       },
       "text": {
         "left": 19.1532,
@@ -156,7 +156,7 @@
         "height": 14.1489
       },
       "mac": {
-        "src": "images/home-v2/devices/sberpravo-redesign_desktop.png",
+        "src": "images/home/devices/sberpravo-redesign_desktop.png",
         "left": 10.0806,
         "top": 21.8085,
         "width": 79.8387,
@@ -171,7 +171,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-06-bg.png"
+        "src": "images/home/layers/work-06-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -180,7 +180,7 @@
         "height": 10.5319
       },
       "mac": {
-        "src": "images/home-v2/devices/sberpravo-catalog_desktop.png",
+        "src": "images/home/devices/sberpravo-catalog_desktop.png",
         "left": 10.0806,
         "top": 20.7447,
         "width": 60.4839,
@@ -188,7 +188,7 @@
       },
       "phones": [
         {
-          "src": "images/home-v2/devices/sberpravo-catalog_mobile.png",
+          "src": "images/home/devices/sberpravo-catalog_mobile.png",
           "left": 72.631,
           "top": 35.3191,
           "width": 17.2883,
@@ -203,7 +203,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-07-bg.png"
+        "src": "images/home/layers/work-07-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -212,7 +212,7 @@
         "height": 10.5319
       },
       "mac": {
-        "src": "images/home-v2/devices/csclick_desktop.png",
+        "src": "images/home/devices/csclick_desktop.png",
         "left": 10.0806,
         "top": 20.7447,
         "width": 60.4839,
@@ -220,7 +220,7 @@
       },
       "phones": [
         {
-          "src": "images/home-v2/devices/csclick_mobile.png",
+          "src": "images/home/devices/csclick_mobile.png",
           "left": 72.631,
           "top": 35.3191,
           "width": 17.2883,
@@ -235,7 +235,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-08-bg.png"
+        "src": "images/home/layers/work-08-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -244,7 +244,7 @@
         "height": 10.5319
       },
       "mac": {
-        "src": "images/home-v2/devices/csradar_desktop.png",
+        "src": "images/home/devices/csradar_desktop.png",
         "left": 10.0806,
         "top": 20.7447,
         "width": 60.4839,
@@ -252,7 +252,7 @@
       },
       "phones": [
         {
-          "src": "images/home-v2/devices/csradar_mobile.png",
+          "src": "images/home/devices/csradar_mobile.png",
           "left": 72.631,
           "top": 33.617,
           "width": 17.2883,
@@ -267,7 +267,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-09-bg.png"
+        "src": "images/home/layers/work-09-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -276,7 +276,7 @@
         "height": 10.5319
       },
       "mac": {
-        "src": "images/home-v2/devices/crafter_desktop.png",
+        "src": "images/home/devices/crafter_desktop.png",
         "left": 10.0806,
         "top": 20.7447,
         "width": 60.4839,
@@ -284,7 +284,7 @@
       },
       "phones": [
         {
-          "src": "images/home-v2/devices/crafter_mobile.png",
+          "src": "images/home/devices/crafter_mobile.png",
           "left": 72.631,
           "top": 33.617,
           "width": 17.2883,
@@ -299,7 +299,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-10-bg.png"
+        "src": "images/home/layers/work-10-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -308,7 +308,7 @@
         "height": 10.5319
       },
       "mac": {
-        "src": "images/home-v2/devices/zesklad_desktop.png",
+        "src": "images/home/devices/zesklad_desktop.png",
         "left": 10.0806,
         "top": 20.7447,
         "width": 60.4839,
@@ -316,7 +316,7 @@
       },
       "phones": [
         {
-          "src": "images/home-v2/devices/zesklad_mobile.png",
+          "src": "images/home/devices/zesklad_mobile.png",
           "left": 72.631,
           "top": 33.617,
           "width": 17.2883,
@@ -331,7 +331,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-11-bg.png"
+        "src": "images/home/layers/work-11-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -342,21 +342,21 @@
       "mac": null,
       "phones": [
         {
-          "src": "images/home-v2/devices/smarthome_mobile-1.png",
+          "src": "images/home/devices/smarthome_mobile-1.png",
           "left": 17.2878,
           "top": 23.4593,
           "width": 18.5512,
           "height": 55.1728
         },
         {
-          "src": "images/home-v2/devices/smarthome_mobile-2.png",
+          "src": "images/home/devices/smarthome_mobile-2.png",
           "left": 40.7245,
           "top": 23.4597,
           "width": 18.5512,
           "height": 55.1728
         },
         {
-          "src": "images/home-v2/devices/smarthome_mobile-3.png",
+          "src": "images/home/devices/smarthome_mobile-3.png",
           "left": 64.1611,
           "top": 23.4593,
           "width": 18.5512,
@@ -371,7 +371,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-12-bg.png"
+        "src": "images/home/layers/work-12-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -380,7 +380,7 @@
         "height": 10.5319
       },
       "mac": {
-        "src": "images/home-v2/devices/sibpromstroy_desktop.png",
+        "src": "images/home/devices/sibpromstroy_desktop.png",
         "left": 10.0806,
         "top": 20.7447,
         "width": 79.8387,
@@ -395,7 +395,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-13-bg.png"
+        "src": "images/home/layers/work-13-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -404,7 +404,7 @@
         "height": 10.5319
       },
       "mac": {
-        "src": "images/home-v2/devices/designconference_desktop.png",
+        "src": "images/home/devices/designconference_desktop.png",
         "left": 10.0806,
         "top": 20.7447,
         "width": 79.8387,
@@ -419,7 +419,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/work-14-bg.png"
+        "src": "images/home/layers/work-14-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -428,7 +428,7 @@
         "height": 10.5319
       },
       "mac": {
-        "src": "images/home-v2/devices/glavpivmag_desktop.png",
+        "src": "images/home/devices/glavpivmag_desktop.png",
         "left": 10.0806,
         "top": 20.7447,
         "width": 79.8387,
@@ -445,7 +445,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/personal-01-bg.png"
+        "src": "images/home/layers/personal-01-bg.png"
       },
       "text": {
         "left": 19.1532,
@@ -454,7 +454,7 @@
         "height": 14.1489
       },
       "mac": {
-        "src": "images/home-v2/devices/omonete_desktop.png",
+        "src": "images/home/devices/omonete_desktop.png",
         "left": 10.0806,
         "top": 21.8085,
         "width": 79.8387,
@@ -469,7 +469,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/personal-02-bg.png"
+        "src": "images/home/layers/personal-02-bg.png"
       },
       "text": {
         "left": 19.1532,
@@ -478,7 +478,7 @@
         "height": 14.1489
       },
       "mac": {
-        "src": "images/home-v2/devices/color-game_desktop.png",
+        "src": "images/home/devices/color-game_desktop.png",
         "left": 10.0806,
         "top": 21.8085,
         "width": 79.8387,
@@ -493,7 +493,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/personal-03-bg.png"
+        "src": "images/home/layers/personal-03-bg.png"
       },
       "text": {
         "left": 20.1613,
@@ -502,7 +502,7 @@
         "height": 10.5319
       },
       "mac": {
-        "src": "images/home-v2/devices/basketball_desktop.png",
+        "src": "images/home/devices/basketball_desktop.png",
         "left": 10.0806,
         "top": 20.7447,
         "width": 79.8387,
@@ -517,7 +517,7 @@
         "type": "image",
         "size": "100.0000% 100.0000%",
         "position": "0.0000% 0.0000%",
-        "src": "images/home-v2/layers/personal-04-bg.png"
+        "src": "images/home/layers/personal-04-bg.png"
       },
       "text": {
         "left": 19.1532,
@@ -526,7 +526,7 @@
         "height": 10.7447
       },
       "mac": {
-        "src": "images/home-v2/devices/symbols_desktop.png",
+        "src": "images/home/devices/symbols_desktop.png",
         "left": 10.0806,
         "top": 20.9574,
         "width": 79.8387,

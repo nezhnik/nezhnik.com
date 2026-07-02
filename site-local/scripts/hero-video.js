@@ -17,7 +17,7 @@
   }
 
   function init() {
-    var video = document.querySelector('.home-v2-hero__video');
+    var video = document.querySelector('.home-hero__video');
     if (!video) return;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

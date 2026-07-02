@@ -1,6 +1,6 @@
 # Михаил Нежник — Продуктовый дизайнер
 
-> Михаил Нежник (@nezhnik) — продуктовый дизайнер с 6-летним опытом: FinTech, LegalTech и Логистика. Проектирую сложные B2C-сервисы, внедряю дизайн-процессы, пишу статьи и гайды, нанимаю и управляю командой.
+> Михаил Нежник (@nezhnik) — продуктовый дизайнер с 6-летним опытом: FinTech, LegalTech и Логистика. Проектирую сложные B2C- и B2B-сервисы, внедряю дизайн-процессы, пишу статьи и гайды, нанимаю и управляю командой.
 
 ## Контакты
 
@@ -10,33 +10,59 @@
 
 ## Обо мне
 
-Михаил Нежник (@nezhnik) — продуктовый дизайнер с 6-летним опытом: FinTech, LegalTech и Логистика. Проектирую сложные B2C-сервисы, внедряю дизайн-процессы, пишу статьи и гайды, нанимаю и управляю командой.
+Михаил Нежник (@nezhnik) — продуктовый дизайнер с 6-летним опытом: FinTech, LegalTech и Логистика. Проектирую сложные B2C- и B2B-сервисы, внедряю дизайн-процессы, пишу статьи и гайды, нанимаю и управляю командой.
 
-Опыт: Райффайзенбанк, Сбер, Mish Design.
+## Опыт работы
+
+- Райффайзен банк — старший продуктовый дизайнер (2023 – настоящее время)
+- Сбер — старший UX/UI дизайнер (2022 – 2023)
+- Дом.рф банк — UX/UI дизайнер (2022)
+- Mish — UX/UI дизайнер (2021 – 2022)
+- Фриланс — UX/UI дизайнер (2020 – 2021)
 
 ## Проекты (кейсы на сайте)
 
-- CS Radar — https://nezhnik.com/csradar
-- CS-Клик — https://nezhnik.com/csclick
-- Crafter Logistic — https://nezhnik.com/crafter
-- LegalBPM — https://nezhnik.com/legalbpm
-- SberPravo — https://nezhnik.com/sberpravo
-- ZeСклад — https://nezhnik.com/zesklad
-- Умный дом — https://nezhnik.com/smarthome
-- Сибпромстрой — https://nezhnik.com/sibpromstroy
-- Design Conference — https://nezhnik.com/designconference
-- ГлавПивМаг — https://nezhnik.com/glavpivmag
+### Райффайзен банк
 
-## Другие проекты
+- Раф, айдентика ИИ-ассистента — https://nezhnik.com/raf-identic — айдентика, визуальный стиль и коммуникационная стратегия Рафа, основного ИИ-ассистента для всех сотрудников
+- Раф, ИИ-ассистент — https://nezhnik.com/raf — веб-интерфейс и мобильное приложение ИИ-ассистента
+- Поиск внутренних порталов — https://nezhnik.com/onesearch — редизайн единого поиска для порталов «Инсайдер» и «Сервис-деск»
+- Портал Сервис-деск — https://nezhnik.com/servicedesk — редизайн портала решения рабочих вопросов сотрудников
+
+### Сбер
+
+- LegalBPM — https://nezhnik.com/legalbpm — BPM-система правовых запросов и судебной работы Сбера
+- Сбер Право, каталог — https://nezhnik.com/sberpravo — каталог услуг и набор 3D-иллюстраций юридического сервиса
+- CS-Клик — https://nezhnik.com/csclick — сервис заказа товаров для сотрудников и партнеров
+- CS Radar — https://nezhnik.com/csradar — личные кабинеты логистов и операторов логистической платформы
+
+### Другие компании
+
+- Crafter — https://nezhnik.com/crafter — личные кабинеты логистов и перевозчиков
+- ZeСклад — https://nezhnik.com/zesklad — личный кабинет и сайт сервиса хранения вещей
+- Smart home — https://nezhnik.com/smarthome — концепция приложения умного дома
+- Сибпромстрой — https://nezhnik.com/sibpromstroy — редизайн сайта строительной компании
+- Design Conference — https://nezhnik.com/designconference — лендинг дизайн-конференции
+- ГлавПивМаг — https://nezhnik.com/glavpivmag — главная страница и каталог магазина крафтового пива
+
+## Личные проекты
 
 - Символы для интерфейсов — https://nezhnik.com/symbols/
-- Игра на цветовосприятие — https://nezhnik.com/color/
-- Плагин Basketball для Figma — https://www.figma.com/community/plugin/1518640289187057362
+- Игра на цветовосприятие «Какой цвет отличается?» — https://nezhnik.com/color/
+- Плагин-игра Basketball для Figma — https://www.figma.com/community/plugin/1518640289187057362
 - Каталог монет omonete.ru — https://omonete.ru
+
+## Статьи и публикации
+
+- Ультимативный гайд по работе в Figma (275 000+ взаимодействий) — https://vc.ru/design/1793345-ultimativnyi-gaid-po-rabote-v-figma-organizaciya-proekta-sloi-avtoleiauty-ogranichiteli-komponenty-varianty-i-stili-dlya-novichkov-chainikov-lyubitelei-i-professionalov
+- Ультимативный гайд по анимации в Figma (233 000+ взаимодействий) — https://vc.ru/design/1828042-ultimativnyi-gaid-po-animacii-v-figma-rezhim-prototipirovaniya-izingi-smart-animaciya-tipy-vzaimodeistviya-triggery-i-ih-svoistva-dlya-novichkov-chainikov-lyubitelei-i-professionalov
+- Геральдика: о гербах и флагах, часть 1 — https://vc.ru/design/1747173-geraldika-odna-iz-samyh-tainstvennyh-i-misticheskih-nauk-proshlogo-nastoyashego-i-budushego-chast-1-flag-tebe-v-ruki
+- Геральдика: о гербах и флагах, часть 2 — https://vc.ru/design/1769275-geraldika-odna-iz-samyh-tainstvennyh-i-misticheskih-nauk-proshlogo-nastoyashego-i-budushego-chast-2-flag-vsemu-golova
+- Интервью «Как работать на удалёнке», Журналус (Студия Артемия Лебедева) — https://zhurnalus.artlebedev.ru/longreads/freelance/
 
 ## Навыки
 
-Product design, UX research, UI Kit, discovery, delivery, дизайн-процессы, FinTech, LegalTech, логистика, 3D-иллюстрации, ИИ в дизайне.
+Product design, UX research, UI Kit, discovery, delivery, дизайн-процессы, FinTech, LegalTech, логистика, 3D-иллюстрации, ИИ в дизайне, Figma (эксперт, автор гайдов).
 
 ## Язык
 

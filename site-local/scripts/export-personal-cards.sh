@@ -3,7 +3,7 @@
 set -euo pipefail
 TOKEN="${FIGMA_TOKEN:?Задайте FIGMA_TOKEN: export FIGMA_TOKEN=figd_…}"
 FILE="khKpO5YkV2bwF3MJUJ4X1b"
-OUT="/Users/mihail/Desktop/Мой сайт/site-local/images/home-v2"
+OUT="/Users/mihail/Desktop/Мой сайт/site-local/images/home"
 
 ids=(
   "I944:23154;906:22998:personal-01.png"

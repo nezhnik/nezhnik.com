@@ -219,8 +219,8 @@
       '}',
       '.glass-snapshot-scene .project_card_bento,',
       '.glass-snapshot-scene .project_card_bento *,',
-      '.glass-snapshot-scene .home-v2-project-card,',
-      '.glass-snapshot-scene .home-v2-project-card * {',
+      '.glass-snapshot-scene .home-project-card,',
+      '.glass-snapshot-scene .home-project-card * {',
       '  opacity: 1 !important;',
       '}',
       '.glass-snapshot-scene img {',
@@ -594,7 +594,7 @@
 
   function isSolidGlassButton(btn) {
     if (!btn) return false;
-    if (btn.closest('.home-v2-cta, .footer_cta')) return true;
+    if (btn.closest('.home-cta, .footer_cta')) return true;
     var w = window.innerWidth || document.documentElement.clientWidth || 1280;
     if (w > 991) return false;
     if (!btn.closest('.glass-site-page .header')) return false;

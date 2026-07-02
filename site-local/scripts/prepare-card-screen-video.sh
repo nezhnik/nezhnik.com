@@ -19,7 +19,7 @@ FRAME_MOBILE="${4:-}"
 CRF="${CRF:-18}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DEVICES="$ROOT/images/home-v2/devices"
+DEVICES="$ROOT/images/home/devices"
 WEBP_SRC="$(cd "$ROOT/../Cards/Screens/Webp" && pwd)"
 FFMPEG="${FFMPEG:-/opt/homebrew/bin/ffmpeg}"
 
