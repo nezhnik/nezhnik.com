@@ -158,7 +158,7 @@
       '<div class="home-project-card__device-media-fit' + variantClass + '" style="' + fitStyle + '">' +
         '<div class="home-project-card__device-screen" style="' + screenStyle + '">' +
           '<img class="home-project-card__device-screen-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="eager"/>' +
-          '<video class="home-project-card__device-screen-video" data-liquid-ignore muted playsinline autoplay loop preload="auto">' +
+          '<video class="home-project-card__device-screen-video" data-liquid-ignore muted playsinline loop preload="none">' +
             '<source src="' + escapeHtml(videoSrc) + '" type="video/mp4"/>' +
           '</video>' +
         '</div>' +
@@ -183,7 +183,7 @@
       var poster = imgUrl(posterFromVideo(videoSrc));
       return (
         '<img class="home-project-card__device-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="eager"/>' +
-        '<video class="home-project-card__device-img home-project-card__device-video" data-liquid-ignore muted playsinline autoplay loop preload="metadata">' +
+        '<video class="home-project-card__device-img home-project-card__device-video" data-liquid-ignore muted playsinline loop preload="none">' +
           '<source src="' + escapeHtml(videoSrc) + '" type="video/mp4"/>' +
         '</video>'
       );
@@ -326,17 +326,62 @@
     root.classList.add('home-project-cards');
   }
 
+  function playVideo(video) {
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  /* Ленивый старт видео: preload="none", загрузка и play — только когда карточка
+     подходит к вьюпорту (IntersectionObserver). Разгружает первый экран. */
+  function playCardVideos(card) {
+    card.dataset.videosOn = '1';
+    var mobile = window.matchMedia('(max-width: 991px)').matches;
+    card.querySelectorAll('.home-project-card__device-video, .home-project-card__device-screen-video').forEach(function (video) {
+      var fit = video.closest('.home-project-card__device-media-fit');
+      var responsive = video.closest('.home-project-card__device-media--screen-video-responsive');
+      if (responsive && fit) {
+        var isMobileFit = fit.classList.contains('home-project-card__device-media-fit--mobile');
+        if (isMobileFit !== mobile) return; // неактивный вариант web/mobile не грузим
+      }
+      playVideo(video);
+    });
+  }
+
+  function observeCardVideos(root) {
+    var cards = Array.prototype.filter.call(
+      root.querySelectorAll('.home-project-card'),
+      function (card) { return card.querySelector('video'); }
+    );
+    if (!cards.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      cards.forEach(playCardVideos);
+      return;
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        io.unobserve(entry.target);
+        playCardVideos(entry.target);
+      });
+    }, { rootMargin: '300px 0px' });
+
+    cards.forEach(function (card) { io.observe(card); });
+  }
+
   function syncResponsiveScreenVideos(root) {
     var mobile = window.matchMedia('(max-width: 991px)').matches;
     root.querySelectorAll('.home-project-card__device-media--screen-video-responsive').forEach(function (media) {
+      var card = media.closest('.home-project-card');
+      if (card && !card.dataset.videosOn) return; // ещё не доскроллили — не грузим
       var webVideo = media.querySelector('.home-project-card__device-media-fit--web .home-project-card__device-screen-video');
       var mobileVideo = media.querySelector('.home-project-card__device-media-fit--mobile .home-project-card__device-screen-video');
       if (!webVideo || !mobileVideo) return;
       var active = mobile ? mobileVideo : webVideo;
       var idle = mobile ? webVideo : mobileVideo;
       idle.pause();
-      var p = active.play();
-      if (p && p.catch) p.catch(function () {});
+      playVideo(active);
     });
   }
 
@@ -345,11 +390,7 @@
     if (!root) return;
     markProjectCardsPanel(root);
     root.innerHTML = cards.map(renderWorkCard).join('');
-    root.querySelectorAll('.home-project-card__device-video, .home-project-card__device-screen-video').forEach(function (video) {
-      var p = video.play();
-      if (p && p.catch) p.catch(function () {});
-    });
-    syncResponsiveScreenVideos(root);
+    observeCardVideos(root);
   }
 
   function mountWorkCards() {
