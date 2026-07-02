@@ -594,7 +594,7 @@
 
   function isSolidGlassButton(btn) {
     if (!btn) return false;
-    if (btn.closest('.home-cta, .footer_cta')) return true;
+    if (btn.closest('.home-cta, .footer_cta, .notfound')) return true;
     var w = window.innerWidth || document.documentElement.clientWidth || 1280;
     if (w > 991) return false;
     if (!btn.closest('.glass-site-page .header')) return false;
@@ -1289,7 +1289,11 @@
     }
 
     buttons.forEach(function (btn) {
-      if (btn.classList.contains('liquidGL--css-only')) return;
+      /* css-only (залитые) кнопки: линзы нет, но магнитный ховер за курсором
+         оставляем — как у стеклянных кнопок в шапке */
+      function isCssOnly() {
+        return btn.classList.contains('liquidGL--css-only');
+      }
       var state = { tx: 0, ty: 0, targetX: 0, targetY: 0, active: false, raf: 0 };
       hoverStates.set(btn, state);
 
@@ -1305,13 +1309,13 @@
         if (nearRest) {
           btn.style.transform = '';
           s.tx = 0; s.ty = 0; s.raf = 0;
-          syncLens(btn);
+          if (!isCssOnly()) syncLens(btn);
           return;
         }
 
         btn.style.transform =
           'translate3d(' + s.tx.toFixed(2) + 'px,' + s.ty.toFixed(2) + 'px,0) scale(' + scale + ')';
-        syncLens(btn);
+        if (!isCssOnly()) syncLens(btn);
         s.raf = requestAnimationFrame(tick);
       }
 

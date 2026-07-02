@@ -45,6 +45,7 @@
   line-height: 1.5;
   color: rgba(17, 17, 27, 0.6);
 }
+/* Чёрная залитая кнопка с бликом — как Резюме в мобильной шапке / Телеграм в футере */
 .notfound__btn {
   margin-top: 28px;
   display: inline-flex;
@@ -55,6 +56,60 @@
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.09);
+  --glass-tint-lighten: 0;
+  --glass-tint-darken: 0;
+  --liquidgl-specular-opacity: 0.8;
+}
+/* Специфичность выше, чем у tone-правил из site-core.css —
+   перебивает glass-text-tone из glass-site.js (как у синей кнопки футера) */
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple .liquidGL-tint,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--black .liquidGL-tint,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--white .liquidGL-tint {
+  opacity: 1;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.9)),
+    linear-gradient(180deg, rgba(153, 153, 153, 0.9), rgba(153, 153, 153, 0.9)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75));
+  background-blend-mode: plus-darker, overlay, saturation, normal;
+}
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple .liquidGL-tint::before,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple .liquidGL-tint::after,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--black .liquidGL-tint::before,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--black .liquidGL-tint::after,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--white .liquidGL-tint::before,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--white .liquidGL-tint::after {
+  content: none;
+  display: none;
+}
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple .liquidGL-specular,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--black .liquidGL-specular,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--white .liquidGL-specular {
+  opacity: 0.8;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.14) 22%,
+    transparent 46%,
+    transparent 54%,
+    rgba(255, 255, 255, 0.06) 78%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  mix-blend-mode: soft-light;
+}
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple .liquidGL-rim,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--black .liquidGL-rim,
+.glass-site-page .notfound__btn.liquidGL.liquidGL-apple.glass-text-tone--white .liquidGL-rim {
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.38),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.14);
+}
+.notfound__btn .liquidGL-label,
+.glass-site-page .notfound__btn.glass-text-tone--black .liquidGL-label,
+.glass-site-page .notfound__btn.glass-text-tone--white .liquidGL-label {
+  color: #fff;
+  text-shadow: none;
 }
 @media screen and (max-width: 767px) {
   .notfound__eyes { width: 104px; height: 104px; }
