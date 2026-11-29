@@ -258,9 +258,8 @@ function renderSupport() {
   const contact = $("supportContact");
   if (donationUrl) {
     contact.href = donationUrl;
-    contact.textContent = "Поддержать через CloudTips";
     document.querySelectorAll("[data-donate-link]").forEach((link) => { link.href = donationUrl; });
-    $("supportNote").textContent = "Сумму укажешь на странице оплаты.";
+    $("supportNote").textContent = "Любая сумма через CloudTips";
   }
   $("supportersEmpty").hidden = donations.length > 0;
   const list = $("supportersList");
@@ -472,7 +471,7 @@ function setSide(next) {
 function updateTapHint() {
   $("tapHint").textContent = editing
     ? "Тяните точки или всю зону. Контур остаётся выпуклым. Затем скачайте JSON."
-    : "Нажми на место — увидишь цену и детали. На каждом борту места отдельные.";
+    : "Выберите место на кузове";
 }
 
 function priceOf(cell) {
@@ -596,10 +595,10 @@ function openCell(id) {
     link.textContent = sponsorUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
     sponsor.appendChild(link);
   } else {
-    sponsor.textContent = booked ? booked.brand || "Ссылка появится позже" : "Здесь можешь быть ты";
+    sponsor.textContent = booked ? booked.brand || "Ссылка появится позже" : "Здесь может быть ваш бренд";
   }
   $("priceNote").textContent = booked
-    ? "Это место уже занято. Выбери другое на машине."
+    ? "Это место уже занято. Выберите другое на машине."
     : "Год начнётся после покупки машины. Макет и условия обсудим в Telegram до оплаты.";
   $("telegramContact").hidden = !!booked;
   paintSpotPreview(cell);
@@ -853,6 +852,7 @@ fetch("zones.json").then((r) => (r.ok ? r.json() : null)).then((file) => {
 
 document.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (document.querySelector(".info-dialog[open]")) return;
   if (e.target?.isContentEditable || e.target?.closest?.("input, textarea, select, [contenteditable]")) return;
   const direction = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
   if (!direction || !ready) return;

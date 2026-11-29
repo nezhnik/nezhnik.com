@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dreamcar — моя мечта, твоя наклейка · Михаил Нежник</title>
+  <title>Ваш бренд на моей машине — Михаил Нежник</title>
   <meta name="description" content="Собираю на Mercedes-Benz GLB. Выбери место для своей наклейки или поддержи мечту любой суммой. Личный проект Михаила Нежника." />
   <link rel="stylesheet" href="app.css?v=20261129-7" />
   <link rel="stylesheet" href="site-header.css?v=20261129-4" />
   <link rel="stylesheet" href="music-player.css?v=20261129-4" />
   <link rel="stylesheet" href="liquid-glass.css?v=20261129-2" />
-  <link rel="stylesheet" href="dreamcar-v2.css?v=20261129-1" />
+  <link rel="stylesheet" href="dreamcar-minimal.css?v=20261129-1" />
 </head>
 <body>
   <header class="site-header" data-liquid-ignore aria-label="Михаил Нежник">
@@ -53,13 +53,19 @@
   </header>
 
   <main id="project-content" class="site-header-content" tabindex="-1">
+  <div class="exhibit">
   <section class="hero" aria-labelledby="project-title">
-    <p class="eyebrow">Dreamcar · личный проект Михаила Нежника</p>
-    <h1 id="project-title">Моя мечта. <span>Твоя наклейка.</span></h1>
-    <p class="lead">Собираю на Mercedes-Benz GLB. Выбери место для своего бренда, ника или поддержи мечту любой суммой.</p>
-    <div class="hero-actions">
-      <a class="cta" href="#choose-place">Выбрать место</a>
-      <a class="cta cta--secondary" data-donate-link href="https://pay.cloudtips.ru/p/4f3f700a" target="_blank" rel="noopener noreferrer">Поддержать мечту</a>
+    <div class="hero-copy">
+      <p class="eyebrow">Мечтаю о Mercedes-Benz GLB</p>
+      <h1 id="project-title">Ваш бренд<br>на моей машине.</h1>
+      <p class="lead">Машину ещё предстоит купить.<br>Ваша наклейка поможет это сделать.</p>
+    </div>
+    <div class="fundraising" aria-label="Прогресс сбора">
+      <p class="raised"><strong id="raised">0 ₽</strong><span>из 4 000 000 ₽</span></p>
+      <div class="bar"><i id="bar"></i></div>
+      <p class="goal-meta"><span>Занято <span id="soldCount">0</span> из <span id="cellTotal">98</span> мест</span><span id="goalPct">0%</span></p>
+      <a class="donate-pill" id="supportContact" data-donate-link href="https://pay.cloudtips.ru/p/4f3f700a" target="_blank" rel="noopener noreferrer">Просто поддержать</a>
+      <p class="support-note" id="supportNote">Любая сумма через CloudTips</p>
     </div>
   </section>
 
@@ -97,10 +103,10 @@
         <button type="button" data-side="back" aria-pressed="false">Сзади</button>
         <button type="button" data-side="top" aria-pressed="false">Сверху</button>
       </div>
-      <p class="tap-hint" id="tapHint">Нажми на кузов — найди место для своей идеи.</p>
+      <p class="tap-hint" id="tapHint">Выберите место на кузове</p>
       <details class="place-list" id="placeList">
-        <summary>Выбрать место из списка</summary>
-        <div class="place-list__intro"><span>Места в этом ракурсе</span><span>Цена за год</span></div>
+        <summary>Или из списка</summary>
+        <div class="place-list__intro"><span>Места в этом ракурсе</span><span>За год</span></div>
         <ul id="placeChoices" aria-label="Места в выбранном ракурсе"></ul>
       </details>
       <p class="edit-bar" hidden>
@@ -111,14 +117,12 @@
     </div>
   </section>
 
-  <section class="project-progress content-section" aria-label="Прогресс сбора">
-    <div class="progress-total"><p class="eyebrow">Вместе к мечте</p><p class="raised"><strong id="raised">0 ₽</strong><span>из 4 000 000 ₽</span></p></div>
-    <div class="progress-track">
-      <div class="goal-meta"><span><span id="soldCount">0</span> из <span id="cellTotal">98</span> мест занято</span><span id="goalPct">0%</span></div>
-      <div class="bar"><i id="bar"></i></div>
-      <p>Сейчас — сбор. Дальше — покупка машины и наклейки.</p>
-    </div>
-  </section>
+  <div class="project-links">
+    <button type="button" data-open-dialog="projectInfo">Как это работает</button>
+    <button type="button" data-open-dialog="supportersDialog">Кто поддержал</button>
+    <a href="https://nezhnik.com/" target="_blank" rel="noopener noreferrer">Обо мне</a>
+  </div>
+  </div>
 
   <aside class="panel" id="panel" aria-hidden="true" inert aria-labelledby="panelTitle">
     <div class="panel-head">
@@ -139,74 +143,36 @@
     <a class="cta" id="telegramContact" href="https://t.me/nezhnik" target="_blank" rel="noopener noreferrer">Хочу это место</a>
   </aside>
 
-  <section class="participate content-section" aria-labelledby="participateTitle">
-    <div class="section-heading">
-      <p class="eyebrow">Своё место в этой истории</p>
-      <h2 id="participateTitle">Здесь есть место <br>каждому.</h2>
-      <p class="section-intro">На кузове — <span id="leadCellTotal">98</span> мест. Среди них может быть твоё.</p>
-      <a class="text-link" href="#choose-place">Наклейка от <span id="placementFrom">68 000 ₽</span> за год</a>
-    </div>
-    <div class="participant-grid">
-      <article><span class="participant-tag" aria-hidden="true">@</span><div><h3>Твой канал или бренд</h3><p>Логотип, название, адрес в Telegram. Для большого бизнеса и маленьких проектов.</p></div></article>
-      <article><span class="participant-tag participant-tag--name" aria-hidden="true">Я</span><div><h3>Твоё имя или идея</h3><p>Ник, короткая фраза или своя наклейка. Обсудим, как она будет смотреться на машине.</p></div></article>
-      <article><span class="participant-tag participant-tag--heart" aria-hidden="true">♡</span><div><h3>Твоя поддержка</h3><p>Можно помочь любой суммой. Буду рад каждому, кому откликается эта затея.</p></div></article>
-    </div>
-  </section>
-
-  <section class="support content-section" id="support" aria-labelledby="supportTitle">
-    <div class="support-copy">
-      <p class="eyebrow">Большая мечта складывается из маленьких шагов</p>
-      <h2 id="supportTitle">По чуть-чуть.<br>До целой машины.</h2>
-      <p class="section-intro">Хочется поддержать? Сумму выбираешь ты. Каждый подтверждённый перевод добавлю к общему сбору.</p>
-      <a class="cta support-cta" id="supportContact" data-donate-link href="https://pay.cloudtips.ru/p/4f3f700a" target="_blank" rel="noopener noreferrer">Поддержать через CloudTips</a>
-      <p class="support-note" id="supportNote">Сумму укажешь на странице оплаты.</p>
-    </div>
-    <div class="supporters">
-      <h3>Уже с нами</h3>
-      <p class="supporters-empty" id="supportersEmpty">Первое спасибо может быть тебе.<br>Здесь появятся люди, которые помогли приблизить мечту.</p>
-      <ul id="supportersList" class="supporters-list" hidden></ul>
-      <p class="supporters-privacy">Имя и ссылку добавлю с твоего согласия. Можно остаться анонимно.</p>
-    </div>
-  </section>
-
-  <section class="how content-section" aria-labelledby="howTitle">
-    <p class="eyebrow">От идеи до наклейки</p>
-    <h2 id="howTitle">Всё начинается с одного места.</h2>
-    <ol>
-      <li><strong>Выбираешь место</strong><span>Покрути ракурсы и нажми на кузов. В карточке увидишь участок, цену и срок.</span></li>
-      <li><strong>Обсуждаем в Telegram</strong><span>Согласуем идею, макет и условия размещения до оплаты.</span></li>
-      <li><strong>Наклейка едет со мной</strong><span>После покупки машины размещу её на выбранном месте на один год.</span></li>
+  <dialog class="info-dialog" id="projectInfo" aria-labelledby="infoTitle" data-liquid-ignore>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть">×</button>
+    <h2 id="infoTitle">Ваше место на машине</h2>
+    <p>Бренд, телеграм-канал, имя или своя идея — здесь может быть каждый.</p>
+    <ol class="info-steps">
+      <li>Выберите одно из <span id="leadCellTotal">98</span> мест на кузове.</li>
+      <li>Обсудим макет и условия в Telegram до оплаты.</li>
+      <li>После покупки машины размещу наклейку на один год.</li>
     </ol>
-  </section>
+    <p class="info-note">Места — от <span id="placementFrom">68 000 ₽</span> за год. На каждом борту они продаются отдельно.</p>
+    <a class="dialog-contact" href="https://t.me/nezhnik" target="_blank" rel="noopener noreferrer">Обсудить идею в Telegram</a>
+  </dialog>
 
-  <section class="about-project content-section" aria-labelledby="aboutTitle">
-    <div><p class="eyebrow">Человек за рулём этой идеи</p><h2 id="aboutTitle">Привет, я Миша.</h2><p>Я продуктовый дизайнер, а это мой личный проект и моя мечта о Mercedes-Benz GLB. Работы, опыт и немного больше обо мне — на основном сайте.</p></div>
-    <a class="cta cta--secondary" href="https://nezhnik.com/" target="_blank" rel="noopener noreferrer">Обо мне и моих работах</a>
-  </section>
-
-  <section class="faq content-section" aria-labelledby="faqTitle">
-    <div><p class="eyebrow">До того, как решишь участвовать</p><h2 id="faqTitle">Пара важных деталей.</h2></div>
-    <div class="faq-list">
-      <details><summary>Машина уже куплена?</summary><p>Пока нет. Сейчас собираю на покупку Mercedes-Benz GLB. Цель сбора — 4 000 000 ₽. На странице показан будущий вид машины с наклейками участников.</p></details>
-      <details><summary>Когда начнётся год размещения?</summary><p>После покупки машины, а не в день перевода. Конкретные сроки, макет и условия обсудим в Telegram до оплаты места.</p></details>
-      <details><summary>Можно участвовать без бренда?</summary><p>Конечно. Можно обсудить наклейку с именем, ником или своей идеей. А можно поддержать любой суммой через CloudTips без покупки места.</p></details>
-      <details><summary>Когда появится мой донат?</summary><p>После того, как проверю поступление, добавлю сумму к сбору. Имя и ссылку опубликую только с твоего согласия. Если хочешь передать их или уточнить перевод — <a href="https://t.me/nezhnik" target="_blank" rel="noopener noreferrer">напиши мне в Telegram</a>.</p></details>
-    </div>
-  </section>
-
-  <section class="closing content-section" aria-label="Присоединиться к проекту">
-    <h2>Может, здесь будет твоё имя?</h2>
-    <div class="hero-actions"><a class="cta" href="#choose-place">Выбрать место</a><a class="cta cta--secondary" data-donate-link href="https://pay.cloudtips.ru/p/4f3f700a" target="_blank" rel="noopener noreferrer">Поддержать мечту</a></div>
-  </section>
+  <dialog class="info-dialog" id="supportersDialog" aria-labelledby="supportersTitle" data-liquid-ignore>
+    <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть">×</button>
+    <h2 id="supportersTitle">Спасибо за поддержку</h2>
+    <p class="supporters-empty" id="supportersEmpty">Здесь появятся первые участники.</p>
+    <ul id="supportersList" class="supporters-list" hidden></ul>
+    <p class="info-note">Добавляю переводы после подтверждения. Имя и ссылку публикую с вашего согласия — можно остаться анонимно.</p>
+    <a class="dialog-contact" data-donate-link href="https://pay.cloudtips.ru/p/4f3f700a" target="_blank" rel="noopener noreferrer">Поддержать через CloudTips</a>
+  </dialog>
   </main>
 
-  <footer><a href="https://nezhnik.com/">Михаил Нежник</a><p>Dreamcar · личный сбор на мечту</p><a href="https://t.me/nezhnik" target="_blank" rel="noopener noreferrer">Есть вопрос? Напиши мне</a></footer>
+  <footer><span>Личный проект Михаила Нежника</span><a href="https://t.me/nezhnik" target="_blank" rel="noopener noreferrer">Есть вопрос? Напишите</a></footer>
 
   <div class="toast" data-liquid-ignore id="toast" hidden></div>
   <script src="car-zone-points.js?v=20261129-1"></script>
   <script src="project-data.js?v=20261129-1"></script>
-  <script src="app.js?v=20261129-v2-1"></script>
-  <script src="dreamcar-v2.js?v=20261129-1" defer></script>
+  <script src="app.js?v=20261129-v3-1"></script>
+  <script src="dreamcar-minimal.js?v=20261129-1" defer></script>
   <script src="music-player.js?v=20261129-5" defer></script>
   <script src="scripts/vendor/html2canvas.min.js" defer></script>
   <script src="scripts/vendor/liquidGL.js" defer></script>
