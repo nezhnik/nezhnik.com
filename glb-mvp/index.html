@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GLB — места под рекламу (прототип)</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Моя мечта — купить Mercedes-Benz GLB</p>
+    <h1>Ваш бренд на моей будущей машине.</h1>
+    <p class="lead">93 места на кузове. После покупки обклею на выбранный срок.</p>
+    <p class="raised"><strong id="raised">0 ₽</strong> собрано</p>
+    <p class="goal-meta">
+      <span id="soldCount">0</span> из <span id="cellTotal">90</span> мест · цель 4 000 000 ₽ · <span id="goalPct">0%</span>
+    </p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="views" id="views">
+      <button type="button" data-side="right" class="is-on">Правый борт</button>
+      <button type="button" data-side="left">Левый борт</button>
+      <button type="button" data-side="back">Корма</button>
+      <button type="button" data-side="top">Верх</button>
+    </div>
+    <p class="tap-hint" id="tapHint">Нажмите на место, чтобы забронировать</p>
+    <p class="edit-bar">
+      <button type="button" id="editToggle">Правка ячеек</button>
+      <button type="button" id="editCopy" hidden>Скопировать JSON</button>
+      <button type="button" id="editDownload" hidden>Скачать zones.json</button>
+    </p>
+  </header>
+
+  <section class="machine">
+    <div class="stage" id="stage">
+      <div class="viewport">
+        <div class="scene">
+          <div class="rig" id="rig">
+            <div class="shot is-on" data-side="right">
+              <img class="body" src="images/side.webp" alt="Mercedes-Benz GLB, вид справа" draggable="false" />
+              <img class="wheel rear" src="images/wheel-rear.webp" alt="" draggable="false" />
+              <img class="wheel front" src="images/wheel-front.webp" alt="" draggable="false" />
+            </div>
+            <div class="shot is-flip" data-side="left">
+              <img class="body" src="images/side.webp" alt="Mercedes-Benz GLB, вид слева" draggable="false" />
+              <img class="wheel rear" src="images/wheel-rear.webp" alt="" draggable="false" />
+              <img class="wheel front" src="images/wheel-front.webp" alt="" draggable="false" />
+            </div>
+            <div class="shot" data-side="back">
+              <img class="body" src="images/rear.webp" alt="Mercedes-Benz GLB, вид сзади" draggable="false" />
+            </div>
+            <div class="shot" data-side="top">
+              <img class="body" src="images/top.webp" alt="Mercedes-Benz GLB, вид сверху" draggable="false" />
+            </div>
+          </div>
+            <div class="cells" id="cells"></div>
+            <div class="zones" id="zones" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-hidden="true">
+    <div class="panel-head">
+      <div>
+        <p class="panel-kicker" id="panelKicker">Место на кузове</p>
+        <h2 id="panelTitle">Выберите ячейку</h2>
+        <p class="panel-id" id="panelId">Нажмите на пунктир, чтобы открыть карточку.</p>
+      </div>
+      <button class="close" id="close" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <canvas class="spot-preview" id="spotPreview" width="640" height="400" hidden></canvas>
+    <p class="panel-hint" id="previewHint" hidden>Превью места видно до бронирования. После загрузки логотип можно сдвинуть и изменить размер.</p>
+
+    <div id="bookForm" hidden>
+      <div class="field">
+        <span>Срок размещения на машине</span>
+        <div class="terms" id="terms"></div>
+      </div>
+      <p class="price" id="price"></p>
+      <p class="price-note" id="priceNote"></p>
+
+      <label class="field">
+        <span>Название компании *</span>
+        <input id="brand" type="text" maxlength="40" required placeholder="Например, Пекарня №7" />
+        <em class="field-err" id="brandErr">Введите название компании</em>
+      </label>
+      <label class="field">
+        <span>Почта</span>
+        <input id="email" type="email" placeholder="you@company.com" />
+      </label>
+      <div class="field">
+        <span>Логотип</span>
+        <label class="drop" id="drop">
+          <input id="logo" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" />
+          <span class="drop-idle">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 16V4m0 0 4 4M12 4 8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 16.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <strong>Загрузите логотип</strong>
+            <small>PNG · JPG · SVG</small>
+          </span>
+          <img id="dropPreview" alt="логотип" hidden />
+        </label>
+      </div>
+      <button class="cta" id="book" type="button">Забронировать в прототипе</button>
+    </div>
+
+    <div id="takenBox" hidden>
+      <label class="field">
+        <span>Название компании</span>
+        <input id="takenBrand" type="text" readonly />
+      </label>
+      <label class="field">
+        <span>Срок</span>
+        <input id="takenTerm" type="text" readonly />
+      </label>
+      <label class="field">
+        <span>Оплачено</span>
+        <input id="takenPaid" type="text" readonly />
+      </label>
+    </div>
+  </aside>
+
+  <section class="how">
+    <h2>Как это работает</h2>
+    <ol>
+      <li>
+        <strong>Выберите место</strong>
+        <span>Капот, двери, крылья — чем заметнее зона, тем дороже слот.</span>
+      </li>
+      <li>
+        <strong>Забронируйте срок</strong>
+        <span>От месяца до года. «Навсегда» — отдельный дорогой слот.</span>
+      </li>
+      <li>
+        <strong>После покупки обклею</strong>
+        <span>Винил на реальном GLB. В прототипе оплаты нет.</span>
+      </li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>Цены тестовые, чтобы проверить гипотезу. Не обещаю показы как у щита — обещаю место на кузове и что машина будет ездить.</p>
+  </footer>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
