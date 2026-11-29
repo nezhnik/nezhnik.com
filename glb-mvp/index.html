@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GLB — места под рекламу (прототип)</title>
-  <link rel="stylesheet" href="app.css?v=20261129-2" />
+  <link rel="stylesheet" href="app.css?v=20261129-3" />
   <link rel="stylesheet" href="site-header.css?v=20261129-4" />
   <link rel="stylesheet" href="music-player.css?v=20261129-4" />
   <link rel="stylesheet" href="liquid-glass.css?v=20261129-2" />
@@ -60,11 +60,10 @@
       <span id="soldCount">0</span> из <span id="cellTotal">95</span> мест · цель 4 000 000 ₽ · <span id="goalPct">0%</span>
     </p>
     <div class="bar"><i id="bar"></i></div>
-    <div class="views" id="views">
-      <button type="button" data-side="right" class="is-on">Правый борт</button>
-      <button type="button" data-side="left">Левый борт</button>
-      <button type="button" data-side="back">Корма</button>
-      <button type="button" data-side="top">Верх</button>
+    <div class="views" id="views" role="group" aria-label="Ракурс машины">
+      <button type="button" data-side="side" class="is-on" aria-pressed="true">Сбоку</button>
+      <button type="button" data-side="back" aria-pressed="false">Сзади</button>
+      <button type="button" data-side="top" aria-pressed="false">Сверху</button>
     </div>
     <p class="tap-hint" id="tapHint">Нажмите на место, чтобы забронировать</p>
     <p class="edit-bar">
@@ -79,25 +78,20 @@
       <div class="viewport">
         <div class="scene">
           <div class="rig" id="rig">
-            <div class="shot is-on" data-side="right">
-              <img class="body" src="images/side.webp" alt="Mercedes-Benz GLB, вид справа" draggable="false" />
-              <img class="wheel rear" src="images/wheel-rear.webp" alt="" draggable="false" />
-              <img class="wheel front" src="images/wheel-front.webp" alt="" draggable="false" />
-            </div>
-            <div class="shot is-flip" data-side="left">
-              <img class="body" src="images/side.webp" alt="Mercedes-Benz GLB, вид слева" draggable="false" />
+            <div class="shot is-on" data-side="side">
+              <img class="body" src="images/side.webp" width="2400" height="1500" alt="Mercedes-Benz GLB, общий вид борта" draggable="false" />
               <img class="wheel rear" src="images/wheel-rear.webp" alt="" draggable="false" />
               <img class="wheel front" src="images/wheel-front.webp" alt="" draggable="false" />
             </div>
             <div class="shot" data-side="back">
-              <img class="body" src="images/rear.webp" alt="Mercedes-Benz GLB, вид сзади" draggable="false" />
+              <img class="body" src="images/rear.webp" width="2400" height="1500" alt="Mercedes-Benz GLB, вид сзади" draggable="false" />
             </div>
             <div class="shot" data-side="top">
-              <img class="body" src="images/top.webp" alt="Mercedes-Benz GLB, вид сверху" draggable="false" />
+              <img class="body" src="images/top.webp" width="2400" height="1500" alt="Mercedes-Benz GLB, вид сверху" draggable="false" />
             </div>
-          </div>
             <div class="cells" id="cells"></div>
             <div class="zones" id="zones" hidden></div>
+          </div>
         </div>
       </div>
     </div>
@@ -112,6 +106,7 @@
       </div>
       <button class="close" id="close" type="button" aria-label="Закрыть">×</button>
     </div>
+    <div class="panel-sides" id="panelSides" role="group" aria-label="Сторона кузова" hidden></div>
     <canvas class="spot-preview" id="spotPreview" width="640" height="400" hidden></canvas>
     <p class="panel-hint" id="previewHint" hidden>Превью места видно до бронирования. После загрузки логотип можно сдвинуть и изменить размер.</p>
 
@@ -191,7 +186,8 @@
   </footer>
 
   <div class="toast" data-liquid-ignore id="toast" hidden></div>
-  <script src="app.js"></script>
+  <script src="car-zone-points.js?v=20261129-1"></script>
+  <script src="app.js?v=20261129-3"></script>
   <script src="music-player.js?v=20261129-5" defer></script>
   <script src="scripts/vendor/html2canvas.min.js" defer></script>
   <script src="scripts/vendor/liquidGL.js" defer></script>
