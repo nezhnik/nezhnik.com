@@ -1,12 +1,11 @@
 const GOAL = 4_000_000;
 
-const TERMS = [
-  { id: "1", label: "1 месяц", k: 1, note: "Минимальный срок оклейки после покупки машины." },
-  { id: "3", label: "3 месяца", k: 2.6, note: "Скидка к помесячной цене." },
-  { id: "6", label: "6 месяцев", k: 4.8, note: "Полгода на кузове." },
-  { id: "12", label: "1 год", k: 8.5, note: "Год размещения." },
-  { id: "forever", label: "Навсегда", k: 28, gold: true, note: "Для бренда или человека, который хочет остаться на машине." },
-];
+const ANNUAL_MULTIPLIER = 8.5;
+// Historical records retain their original term; new offers are always annual.
+const LEGACY_TERM_LABELS = new Map([
+  ["1", "1 месяц"], ["3", "3 месяца"], ["6", "6 месяцев"],
+  ["12", "1 год"], ["forever", "Навсегда"],
+]);
 
 // One canonical side image; historical left/right booking IDs stay independent.
 // Только окрашенный металл, куда реально клеится плёнка: по панелям, не через щели.
@@ -204,21 +203,6 @@ function crownEl() {
   return s;
 }
 
-function mark(text, color) {
-  const c = document.createElement("canvas");
-  c.width = 240;
-  c.height = 160;
-  const g = c.getContext("2d");
-  g.fillStyle = color;
-  g.fillRect(0, 0, 240, 160);
-  g.fillStyle = "#fff";
-  g.font = "700 28px ui-sans-serif, sans-serif";
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillText(text, 120, 80);
-  return c.toDataURL("image/png");
-}
-
 let CELLS = buildCells();
 const STORE = "glb-mvp-v1";
 const ZONE_STORE = "glb-mvp-zones-v2";
@@ -226,29 +210,15 @@ let side = "side";
 let ready = false;
 let editing = false;
 let selected = null;
-let termId = "12";
-let logoData = "";
-let logoPose = null;
-let previewMap = null;
-let previewDrag = null;
 let previewImg = null;
 let previewImgSrc = "";
 let previewRevision = 0;
-let draftRevision = 0;
 let bookings = {};
-let bookingsWritable = true;
 try {
   const stored = JSON.parse(localStorage.getItem(STORE) || "{}");
   if (stored && typeof stored === "object" && !Array.isArray(stored)) bookings = stored;
-  else bookingsWritable = false;
 } catch {
-  bookingsWritable = false;
-}
-
-function save() {
-  if (!bookingsWritable) return false;
-  try { localStorage.setItem(STORE, JSON.stringify(bookings)); return true; }
-  catch { return false; }
+  // Existing data is read-only; malformed or unavailable storage is never rewritten.
 }
 
 function bookingFor(cell) {
@@ -401,11 +371,11 @@ function setSide(next) {
 function updateTapHint() {
   $("tapHint").textContent = editing
     ? "Тяните точки или всю зону. Контур остаётся выпуклым. Затем скачайте JSON."
-    : "Нажмите на место, чтобы забронировать." + (side === "side" ? " Сторону кузова можно выбрать в карточке места." : "");
+    : "Нажмите на место, чтобы узнать цену за год." + (side === "side" ? " Сторону кузова можно выбрать в карточке места." : "");
 }
 
-function priceOf(cell, term) {
-  return ZONES[cell.zoneId].base * term.k;
+function priceOf(cell) {
+  return ZONES[cell.zoneId].base * ANNUAL_MULTIPLIER;
 }
 
 function loadPreviewImg(src, done) {
@@ -461,11 +431,8 @@ function paintSpotPreview(cell) {
     ctx.stroke();
     ctx.setLineDash([]);
     const booked = bookingFor(cell);
-    const overlay = (cell.id === selected && logoData) || booked?.logo;
-    const pose = (!booked && cell.id === selected && logoPose) || bookingPose(cell, booked);
-    const canEdit = !booked && !!logoData && cell.id === selected;
-    canvas.classList.toggle("is-edit", canEdit);
-    previewMap = { x, y, w, h, poly, canEdit, px: null };
+    const overlay = booked?.logo;
+    const pose = bookingPose(cell, booked);
     if (!overlay) return;
     loadPreviewImg(overlay, (logo) => {
       if (revision !== previewRevision || selected !== cell.id || side !== currentView) return;
@@ -485,20 +452,6 @@ function paintSpotPreview(cell) {
       ctx.clip();
       ctx.drawImage(logo, lx, ly, lw, lh);
       ctx.restore();
-      if (canEdit) {
-        ctx.strokeStyle = "rgba(47,94,255,.95)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(lx, ly, lw, lh);
-        const hs = 7;
-        for (const [hx, hy] of [[lx, ly], [lx + lw, ly], [lx + lw, ly + lh], [lx, ly + lh]]) {
-          ctx.fillStyle = "#fff";
-          ctx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
-          ctx.strokeStyle = "#2f5eff";
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
-        }
-      }
-      previewMap.px = { rx: lx, ry: ly, dw: lw, dh: lh };
     });
   };
   if (img.complete) draw();
@@ -509,9 +462,6 @@ function openCell(id) {
   const cell = CELLS.find((c) => c.id === id);
   if (!cell?.views[side] || editing) return;
   selected = id;
-  draftRevision++;
-  previewDrag = null;
-  previewMap = null;
   const zone = ZONES[cell.zoneId];
   const booked = bookingFor(cell);
   $("panel").classList.add("is-open");
@@ -519,28 +469,18 @@ function openCell(id) {
   $("panelTitle").textContent = zone.title;
   $("panelId").textContent = "Ячейка " + id;
   renderPanelSides(cell);
-  $("bookForm").hidden = !!booked;
+  $("annualOffer").hidden = !!booked;
   $("takenBox").hidden = !booked;
-  $("previewHint").hidden = !!booked;
-  $("previewHint").textContent = "Превью места видно до бронирования. После загрузки логотип можно сдвинуть и изменить размер.";
-  logoData = "";
-  $("brand").value = "";
-  $("brand").classList.remove("is-err");
-  $("brandErr").classList.remove("is-on");
-  $("email").value = "";
-  $("logo").value = "";
-  resetDrop();
-  logoPose = logoFrame(cell.views[side] || Object.values(cell.views)[0]);
 
   if (booked) {
     $("panelKicker").textContent = booked.termId === "forever" ? "Навсегда" : "Занято";
-    const t = TERMS.find((x) => x.id === booked.termId);
-    $("takenBrand").value = booked.brand || "Без названия";
-    $("takenTerm").value = t ? t.label : "";
-    $("takenPaid").value = money(booked.price);
+    $("takenBrand").textContent = booked.brand || "Без названия";
+    $("takenTerm").textContent = LEGACY_TERM_LABELS.get(String(booked.termId)) || "Сохранённый срок";
+    $("takenPaid").textContent = money(booked.price);
   } else {
     $("panelKicker").textContent = "Свободно";
-    renderTerms();
+    $("price").textContent = money(priceOf(cell));
+    $("priceNote").textContent = "Размещение на 1 год после покупки машины. Условия обсудим в Telegram.";
   }
   paintSpotPreview(cell);
   renderCells();
@@ -561,18 +501,6 @@ function renderPanelSides(cell) {
     button.setAttribute("aria-pressed", String(member.id === selected));
     container.appendChild(button);
   }
-}
-
-function renderTerms() {
-  const cell = CELLS.find((c) => c.id === selected);
-  $("terms").innerHTML = TERMS.map((t) => {
-    const on = t.id === termId ? "is-on" : "";
-    const gold = t.gold ? "is-gold" : "";
-    return `<button type="button" class="${on} ${gold}" data-term="${t.id}">${t.gold ? '<svg class="crown" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 13h12v1.4H2V13Zm.6-7.2 2.6 2.8L8 3.4l2.8 5.2 2.6-2.8V11H2.6V5.8Z"/></svg>' : ""}${t.label}</button>`;
-  }).join("");
-  const term = TERMS.find((t) => t.id === termId);
-  $("price").textContent = money(priceOf(cell, term));
-  $("priceNote").textContent = term.note;
 }
 
 function toast(text) {
@@ -625,19 +553,12 @@ $("views").onclick = (e) => {
 };
 function closePanel(redraw = true) {
   selected = null;
-  draftRevision++;
   previewRevision++;
-  logoData = "";
-  logoPose = null;
   $("panel").classList.remove("is-open");
   $("panel").setAttribute("aria-hidden", "true");
   $("spotPreview").hidden = true;
-  $("spotPreview").classList.remove("is-edit", "is-moving", "is-resize");
-  previewDrag = null;
-  previewMap = null;
   $("panelSides").hidden = true;
-  $("previewHint").hidden = true;
-  $("bookForm").hidden = true;
+  $("annualOffer").hidden = true;
   $("takenBox").hidden = true;
   if (redraw) renderCells();
 }
@@ -650,166 +571,6 @@ $("cells").onclick = (e) => {
   const b = e.target.closest(".cell");
   if (b) openCell(b.dataset.id);
 };
-$("terms").onclick = (e) => {
-  const b = e.target.closest("[data-term]");
-  if (!b) return;
-  e.preventDefault();
-  termId = b.dataset.term;
-  renderTerms();
-};
-function resetDrop() {
-  $("drop").classList.remove("is-on", "is-over");
-  $("dropPreview").hidden = true;
-  $("dropPreview").removeAttribute("src");
-}
-function showLogo(data) {
-  const cell = CELLS.find((c) => c.id === selected);
-  if (!cell?.views[side] || bookingFor(cell)) return;
-  const revision = draftRevision;
-  logoData = data;
-  $("drop").classList.add("is-on");
-  $("dropPreview").hidden = false;
-  $("dropPreview").src = data;
-  $("previewHint").textContent = "Потяните логотип в превью: сдвиг и уголки меняют размер. Картинка остаётся внутри ячейки.";
-  const poly = cell.views[side];
-  loadPreviewImg(data, (logo) => {
-    if (revision !== draftRevision || selected !== cell.id || logoData !== data) return;
-    logoPose = logoFrame(poly, logo.naturalWidth / logo.naturalHeight);
-    paintSpotPreview(cell);
-  });
-}
-function readLogoFile(file) {
-  if (!file || !file.type.startsWith("image/") || !selected) return;
-  const revision = ++draftRevision;
-  const reader = new FileReader();
-  reader.onload = () => { if (revision === draftRevision) showLogo(reader.result); };
-  reader.readAsDataURL(file);
-}
-$("logo").onchange = (e) => readLogoFile(e.target.files?.[0]);
-$("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("is-over"); };
-$("drop").ondragleave = () => $("drop").classList.remove("is-over");
-$("drop").ondrop = (e) => {
-  e.preventDefault();
-  $("drop").classList.remove("is-over");
-  readLogoFile(e.dataTransfer.files?.[0]);
-};
-$("brand").oninput = () => {
-  $("brand").classList.remove("is-err");
-  $("brandErr").classList.remove("is-on");
-};
-$("book").onclick = () => {
-  const cell = CELLS.find((c) => c.id === selected);
-  const term = TERMS.find((t) => t.id === termId);
-  if (!cell?.views[side] || !term || editing) return;
-  if (Object.prototype.hasOwnProperty.call(bookings, cell.id)) {
-    toast("У этого места уже есть сохранённая запись. Она не будет перезаписана.");
-    return;
-  }
-  const brand = $("brand").value.trim();
-  if (!brand) {
-    $("brand").classList.add("is-err");
-    $("brandErr").classList.add("is-on");
-    $("brand").focus();
-    return;
-  }
-  $("brand").classList.remove("is-err");
-  $("brandErr").classList.remove("is-on");
-  bookings[cell.id] = {
-    brand,
-    email: $("email").value.trim(),
-    termId: term.id,
-    price: priceOf(cell, term),
-    logo: logoData || mark(brand.slice(0, 8), term.gold ? "#7a5a12" : "#2c3544"),
-    pose: logoPose,
-    poseSpace: "canonical",
-    aspect: logoPose ? (logoPose.w * 8) / (logoPose.h * 5) : 1,
-  };
-  if (!save()) {
-    delete bookings[cell.id];
-    toast("Не удалось сохранить бронь в браузере. Предыдущие записи не изменены.");
-    return;
-  }
-  renderGoal();
-  openCell(cell.id);
-  toast("В прототипе оплаты нет. Место отмечено только в этом браузере.");
-};
-
-function canvasPt(e) {
-  const c = $("spotPreview");
-  const r = c.getBoundingClientRect();
-  return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
-}
-function hitPreview(p) {
-  const m = previewMap?.px;
-  if (!m || !previewMap.canEdit) return null;
-  const { rx, ry, dw, dh } = m;
-  const pad = 10;
-  const corners = [
-    { mode: "nw", x: rx, y: ry },
-    { mode: "ne", x: rx + dw, y: ry },
-    { mode: "se", x: rx + dw, y: ry + dh },
-    { mode: "sw", x: rx, y: ry + dh },
-  ];
-  for (const h of corners) {
-    if (Math.abs(p.x - h.x) <= pad && Math.abs(p.y - h.y) <= pad) return h;
-  }
-  if (p.x >= rx && p.x <= rx + dw && p.y >= ry && p.y <= ry + dh) return { mode: "move" };
-  return null;
-}
-function applyPreviewPose(next) {
-  if (!previewMap || !poseFits(previewMap.poly, next)) return false;
-  logoPose = next;
-  const cell = CELLS.find((c) => c.id === selected);
-  if (cell) paintSpotPreview(cell);
-  return true;
-}
-{
-  const canvas = $("spotPreview");
-  canvas.onpointerdown = (e) => {
-    if (!previewMap?.canEdit) return;
-    const p = canvasPt(e);
-    const hit = hitPreview(p);
-    if (!hit) return;
-    e.preventDefault();
-    canvas.setPointerCapture(e.pointerId);
-    previewDrag = { mode: hit.mode, x0: p.x, y0: p.y, pose0: { ...logoPose } };
-    canvas.classList.toggle("is-moving", hit.mode === "move");
-    canvas.classList.toggle("is-resize", hit.mode !== "move");
-  };
-  canvas.onpointermove = (e) => {
-    if (!previewDrag) {
-      const hit = previewMap?.canEdit ? hitPreview(canvasPt(e)) : null;
-      canvas.classList.toggle("is-resize", !!(hit && hit.mode !== "move"));
-      return;
-    }
-    const p = canvasPt(e);
-    const { w, h } = previewMap;
-    const ddx = ((p.x - previewDrag.x0) / canvas.width) * w;
-    const ddy = ((p.y - previewDrag.y0) / canvas.height) * h;
-    const o = previewDrag.pose0;
-    let next;
-    if (previewDrag.mode === "move") {
-      next = { ...o, x: o.x + ddx, y: o.y + ddy };
-    } else {
-      const ar = o.w / o.h;
-      const sx = previewDrag.mode.includes("e") ? o.w + ddx : o.w - ddx;
-      const sy = previewDrag.mode.includes("s") ? o.h + ddy : o.h - ddy;
-      const w = Math.abs(sx) > Math.abs(sy * ar) ? sx : sy * ar;
-      const h = w / ar;
-      next = {
-        w, h,
-        x: previewDrag.mode.includes("w") ? o.x + o.w - w : o.x,
-        y: previewDrag.mode.includes("n") ? o.y + o.h - h : o.y,
-      };
-    }
-    applyPreviewPose(next);
-  };
-  canvas.onpointerup = canvas.onpointercancel = () => {
-    previewDrag = null;
-    canvas.classList.remove("is-moving", "is-resize");
-  };
-}
-
 try {
   applyBoxes(JSON.parse(localStorage.getItem(ZONE_STORE)));
 } catch {}
@@ -945,11 +706,7 @@ $("zones").onpointermove = (e) => {
   renderCells();
 };
 $("zones").onpointerup = $("zones").onpointercancel = finishZoneDrag;
-window.addEventListener("resize", () => {
-  finishZoneDrag();
-  previewDrag = null;
-  $("spotPreview").classList.remove("is-moving", "is-resize");
-});
+window.addEventListener("resize", finishZoneDrag);
 
 $("editToggle").onclick = () => {
   closePanel(false);

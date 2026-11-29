@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GLB — места под рекламу (прототип)</title>
-  <link rel="stylesheet" href="app.css?v=20261129-3" />
+  <link rel="stylesheet" href="app.css?v=20261129-4" />
   <link rel="stylesheet" href="site-header.css?v=20261129-4" />
   <link rel="stylesheet" href="music-player.css?v=20261129-4" />
   <link rel="stylesheet" href="liquid-glass.css?v=20261129-2" />
@@ -54,7 +54,7 @@
   <section class="hero" aria-labelledby="project-title">
     <p class="eyebrow">Моя мечта — купить Mercedes-Benz GLB</p>
     <h1 id="project-title">Ваш бренд на моей будущей машине.</h1>
-    <p class="lead"><span id="leadCellTotal">95</span> мест на кузове. После покупки обклею на выбранный срок.</p>
+    <p class="lead"><span id="leadCellTotal">95</span> мест на кузове. Ваш логотип — на год после покупки машины.</p>
     <p class="raised"><strong id="raised">0 ₽</strong> собрано</p>
     <p class="goal-meta">
       <span id="soldCount">0</span> из <span id="cellTotal">95</span> мест · цель 4 000 000 ₽ · <span id="goalPct">0%</span>
@@ -65,7 +65,7 @@
       <button type="button" data-side="back" aria-pressed="false">Сзади</button>
       <button type="button" data-side="top" aria-pressed="false">Сверху</button>
     </div>
-    <p class="tap-hint" id="tapHint">Нажмите на место, чтобы забронировать</p>
+    <p class="tap-hint" id="tapHint">Нажмите на место, чтобы узнать цену за год.</p>
     <p class="edit-bar">
       <button type="button" id="editToggle">Правка ячеек</button>
       <button type="button" id="editCopy" hidden>Скопировать JSON</button>
@@ -108,57 +108,20 @@
     </div>
     <div class="panel-sides" id="panelSides" role="group" aria-label="Сторона кузова" hidden></div>
     <canvas class="spot-preview" id="spotPreview" width="640" height="400" hidden></canvas>
-    <p class="panel-hint" id="previewHint" hidden>Превью места видно до бронирования. После загрузки логотип можно сдвинуть и изменить размер.</p>
-
-    <div id="bookForm" hidden>
-      <div class="field">
-        <span>Срок размещения на машине</span>
-        <div class="terms" id="terms"></div>
-      </div>
+    <div class="annual-offer" id="annualOffer" hidden>
       <p class="price" id="price"></p>
       <p class="price-note" id="priceNote"></p>
-
-      <label class="field">
-        <span>Название компании *</span>
-        <input id="brand" type="text" maxlength="40" required placeholder="Например, Пекарня №7" />
-        <em class="field-err" id="brandErr">Введите название компании</em>
-      </label>
-      <label class="field">
-        <span>Почта</span>
-        <input id="email" type="email" placeholder="you@company.com" />
-      </label>
-      <div class="field">
-        <span>Логотип</span>
-        <label class="drop" id="drop">
-          <input id="logo" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" />
-          <span class="drop-idle">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 16V4m0 0 4 4M12 4 8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M5 16.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
-            <strong>Загрузите логотип</strong>
-            <small>PNG · JPG · SVG</small>
-          </span>
-          <img id="dropPreview" alt="логотип" hidden />
-        </label>
-      </div>
-      <button class="cta" id="book" type="button">Забронировать в прототипе</button>
+      <a class="cta" id="telegramContact" href="https://t.me/nezhnik" target="_blank" rel="noopener noreferrer">Обсудить в Telegram ↗</a>
     </div>
 
-    <div id="takenBox" hidden>
-      <label class="field">
-        <span>Название компании</span>
-        <input id="takenBrand" type="text" readonly />
-      </label>
-      <label class="field">
-        <span>Срок</span>
-        <input id="takenTerm" type="text" readonly />
-      </label>
-      <label class="field">
-        <span>Оплачено</span>
-        <input id="takenPaid" type="text" readonly />
-      </label>
-    </div>
+    <dl class="booking-details" id="takenBox" hidden>
+      <dt>Название компании</dt>
+      <dd id="takenBrand"></dd>
+      <dt>Срок</dt>
+      <dd id="takenTerm"></dd>
+      <dt>Стоимость размещения</dt>
+      <dd id="takenPaid"></dd>
+    </dl>
   </aside>
 
   <section class="how">
@@ -169,12 +132,12 @@
         <span>Капот, двери, крылья — чем заметнее зона, тем дороже слот.</span>
       </li>
       <li>
-        <strong>Забронируйте срок</strong>
-        <span>От месяца до года. «Навсегда» — отдельный дорогой слот.</span>
+        <strong>Напишите в Telegram</strong>
+        <span>Обсудим выбранное место и согласуем логотип.</span>
       </li>
       <li>
         <strong>После покупки обклею</strong>
-        <span>Винил на реальном GLB. В прототипе оплаты нет.</span>
+        <span>Размещу логотип на выбранном месте на один год.</span>
       </li>
     </ol>
   </section>
@@ -187,7 +150,7 @@
 
   <div class="toast" data-liquid-ignore id="toast" hidden></div>
   <script src="car-zone-points.js?v=20261129-1"></script>
-  <script src="app.js?v=20261129-3"></script>
+  <script src="app.js?v=20261129-4"></script>
   <script src="music-player.js?v=20261129-5" defer></script>
   <script src="scripts/vendor/html2canvas.min.js" defer></script>
   <script src="scripts/vendor/liquidGL.js" defer></script>

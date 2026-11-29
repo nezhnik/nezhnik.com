@@ -417,115 +417,19 @@ h1 { margin: 0 auto 12px; font-size: clamp(32px, 6vw, 56px); font-weight: 600; l
   border-radius: 8px;
   background: #111;
 }
-.spot-preview.is-edit { cursor: grab; touch-action: none; }
-.spot-preview.is-moving { cursor: grabbing; }
-.spot-preview.is-resize { cursor: nwse-resize; }
-.panel-hint { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
-.field { display: block; margin: 0 0 14px; text-align: left; }
-.field span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; }
-.field input[type="text"],
-.field input[type="email"] {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: #fff;
-  color: var(--text);
-}
-.field input.is-err { border-color: #c45c26; }
-.field-err {
-  display: none;
-  margin: 6px 0 0;
-  font-style: normal;
-  font-size: 13px;
-  color: #c45c26;
-}
-.field-err.is-on { display: block; }
-.terms { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
-.terms button {
-  border: 1px solid var(--line);
-  background: #fff;
-  color: var(--text);
-  border-radius: 999px;
-  padding: 6px 10px;
-  cursor: pointer;
-  pointer-events: auto;
-}
-.terms button.is-on { border-color: #171a20; border-width: 2px; }
-.terms button.is-gold {
-  border-color: var(--gold);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
+.annual-offer { margin-top: 20px; }
 .price { margin: 0; font-size: 28px; font-weight: 650; letter-spacing: -.03em; }
-.price-note { margin: 4px 0 16px; color: var(--muted); font-size: 13px; }
-.drop {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 132px;
-  padding: 18px 12px;
-  border: 1.5px dashed var(--accent);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--accent);
-  text-align: center;
-  cursor: pointer;
-}
-.drop.is-over { background: #f3f6ff; }
-.drop input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.drop .drop-idle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  text-align: center;
-  pointer-events: none;
-}
-.drop-idle svg { display: block; }
-.drop-idle strong { display: block; font-size: 14px; font-weight: 650; }
-.drop-idle small { display: block; color: var(--muted); font-size: 12px; }
-.drop.is-on .drop-idle { display: none; }
-.drop img {
-  max-width: 100%;
-  max-height: 120px;
-  object-fit: contain;
-  pointer-events: none;
-}
-.preview-wrap { margin: 0 0 14px; display: flex; justify-content: flex-start; }
-.preview {
-  position: relative;
-  width: 96px; height: 72px;
-  border: 1px dashed var(--line);
-  border-radius: 4px;
-  display: grid; place-items: center;
-  overflow: hidden;
-  background: #ececec;
-  color: #888;
-  font-size: 12px;
-}
-.preview img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
+.price-note { margin: 4px 0 20px; color: var(--muted); font-size: 13px; }
+.booking-details { margin: 20px 0 0; }
+.booking-details dt { margin: 16px 0 4px; color: var(--muted); font-size: 13px; }
+.booking-details dd { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
 .cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  text-align: center;
+  text-decoration: none;
   width: 100%;
   border: 0;
   border-radius: 4px;
@@ -535,6 +439,9 @@ h1 { margin: 0 auto 12px; font-size: clamp(32px, 6vw, 56px); font-weight: 600; l
   font-weight: 650;
   cursor: pointer;
 }
+
+.cta:hover { background: #3159c8; }
+.cta:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
 .how {
   max-width: 720px;
