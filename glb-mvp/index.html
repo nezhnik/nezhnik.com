@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GLB — места под рекламу (прототип)</title>
   <link rel="stylesheet" href="app.css?v=20261129-2" />
-  <link rel="stylesheet" href="site-header.css?v=20261129-2" />
-  <link rel="stylesheet" href="music-player.css?v=20261129-2" />
-  <link rel="stylesheet" href="liquid-glass.css?v=20261129-1" />
+  <link rel="stylesheet" href="site-header.css?v=20261129-3" />
+  <link rel="stylesheet" href="music-player.css?v=20261129-3" />
+  <link rel="stylesheet" href="liquid-glass.css?v=20261129-2" />
 </head>
 <body>
-  <a class="site-header__skip" href="#project-content">Перейти к проекту</a>
   <header class="site-header" data-liquid-ignore aria-label="Михаил Нежник">
     <nav class="site-header__nav" aria-label="Основная навигация">
       <a class="site-header__link liquid-glass site-header__link--telegram" href="https://t.me/nezhnik" target="_blank" rel="noopener noreferrer" aria-label="Написать Михаилу в Телеграм — откроется в новой вкладке">
@@ -41,16 +40,12 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </summary>
               <div class="music-player__volume-panel">
-                <label for="musicVolume">Громкость</label><span id="musicVolumeValue">20%</span>
-                <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.2" />
-                <label class="music-player__seek-label" for="musicProgress">Позиция в треке</label>
-                <input class="music-player__progress" id="musicProgress" type="range" min="0" max="100" step="0.1" value="0" aria-label="Позиция в треке" disabled />
-                <p class="music-player__status" id="musicStatus" role="status" aria-live="polite"></p>
-                <button class="music-player__mute" id="musicMute" type="button">Выключить звук</button>
+                <input class="music-player__volume-slider" id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.2" aria-label="Громкость" aria-orientation="vertical" />
               </div>
             </details>
           </div>
         </div>
+        <p class="music-player__status" id="musicStatus" role="status" aria-live="polite"></p>
       </section>
     </nav>
   </header>
@@ -197,9 +192,9 @@
 
   <div class="toast" data-liquid-ignore id="toast" hidden></div>
   <script src="app.js"></script>
-  <script src="music-player.js?v=20261129-2" defer></script>
+  <script src="music-player.js?v=20261129-3" defer></script>
   <script src="scripts/vendor/html2canvas.min.js" defer></script>
   <script src="scripts/vendor/liquidGL.js" defer></script>
-  <script src="liquid-glass.js?v=20261129-1" defer></script>
+  <script src="liquid-glass.js?v=20261129-2" defer></script>
 </body>
 </html>

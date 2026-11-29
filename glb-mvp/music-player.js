@@ -17,12 +17,11 @@
   const artist = get("musicArtist");
   const toggle = get("musicToggle");
   const next = get("musicNext");
-  const progress = get("musicProgress");
   const volume = get("musicVolume");
-  const mute = get("musicMute");
   const status = get("musicStatus");
-  const volumeValue = get("musicVolumeValue");
-  if (![player, audio, title, artist, toggle, next, progress, volume, mute, status].every(Boolean)) return;
+  if (![player, audio, title, artist, toggle, next, volume, status].every(Boolean)) return;
+  const volumePanel = player.querySelector("details.music-player__volume");
+  const volumeSummary = volumePanel?.querySelector("summary");
 
   let saved = {};
   try {
@@ -31,15 +30,35 @@
   } catch { /* Storage may be unavailable or contain an older, invalid value. */ }
 
   const prefs = {
-    index: Number.isInteger(saved.index) && saved.index >= 0 && saved.index < tracks.length ? saved.index : 0,
-    volume: typeof saved.volume === "number" && Number.isFinite(saved.volume)
+    index: Number.isInteger(saved.index) && saved.index >= 0 && saved.index < tracks.length ? saved.index : -1,
+    volume: saved.muted === true ? 0 : typeof saved.volume === "number" && Number.isFinite(saved.volume)
       ? Math.max(0, Math.min(1, saved.volume)) : 0.2,
-    muted: saved.muted === true,
-    paused: saved.paused === true,
   };
   let operation = 0;
   let wantsPlayback = false;
-  let lastAudibleVolume = prefs.volume > 0 ? prefs.volume : 0.2;
+  let userPaused = false;
+  let queue = [];
+
+  function upcomingTrack() {
+    if (!queue.length) {
+      queue = tracks.map((_, index) => index);
+      for (let i = queue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [queue[i], queue[j]] = [queue[j], queue[i]];
+      }
+      // Each round includes every song once; its first song differs from the last.
+      if (queue.length > 1 && queue[0] === prefs.index) {
+        const j = 1 + Math.floor(Math.random() * (queue.length - 1));
+        [queue[0], queue[j]] = [queue[j], queue[0]];
+      }
+    }
+    return queue[0];
+  }
+
+  function takeNextTrack() {
+    upcomingTrack();
+    return queue.shift();
+  }
 
   function persist() {
     try { localStorage.setItem(storageKey, JSON.stringify(prefs)); } catch { /* Playback still works without storage. */ }
@@ -47,11 +66,6 @@
 
   function say(message = "") {
     if (status.textContent !== message) status.textContent = message;
-  }
-
-  function clock(seconds) {
-    const value = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
-    return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
   }
 
   function syncPlayback() {
@@ -65,28 +79,14 @@
     }
   }
 
-  function syncProgress() {
-    const duration = audio.duration;
-    const finiteDuration = Number.isFinite(duration) && duration > 0;
-    const current = Number.isFinite(audio.currentTime) ? Math.max(0, audio.currentTime) : 0;
-    const percentage = finiteDuration ? Math.max(0, Math.min(100, current / duration * 100)) : 0;
-    progress.disabled = !finiteDuration;
-    progress.value = String(percentage);
-    progress.style.setProperty("--progress", `${percentage}%`);
-    player.style.setProperty("--music-progress", `${percentage}%`);
-    progress.setAttribute("aria-valuetext", finiteDuration ? `${clock(current)} из ${clock(duration)}` : "Загрузка длительности");
-  }
-
   function syncVolume() {
-    const silent = audio.muted || audio.volume === 0;
-    player.classList.toggle("is-muted", silent);
-    mute.setAttribute("aria-label", silent ? "Включить звук" : "Выключить звук");
-    mute.setAttribute("aria-pressed", String(silent));
-    mute.title = silent ? "Включить звук" : "Выключить звук";
-    mute.textContent = silent ? "Включить звук" : "Выключить звук";
-    volume.value = String(audio.volume);
-    volume.setAttribute("aria-valuetext", `${Math.round(audio.volume * 100)} процентов`);
-    if (volumeValue) volumeValue.textContent = `${Math.round(audio.volume * 100)}%`;
+    const value = audio.muted ? 0 : audio.volume;
+    const percentage = Math.round(value * 100);
+    player.classList.toggle("is-muted", value === 0);
+    volume.value = String(value);
+    volume.style.setProperty("--volume-percent", `${percentage}%`);
+    volume.setAttribute("aria-valuetext", `${percentage} процентов`);
+    volumeSummary?.setAttribute("aria-label", `Громкость: ${percentage}%`);
   }
 
   function syncMetadata() {
@@ -95,7 +95,7 @@
     title.title = track.title;
     artist.textContent = track.artist;
     artist.title = track.artist;
-    next.title = `Следующий трек: ${tracks[(prefs.index + 1) % tracks.length].title}`;
+    next.title = `Следующий трек: ${tracks[upcomingTrack()].title}`;
     if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
@@ -111,10 +111,7 @@
   async function play(explicit = false) {
     const token = ++operation;
     wantsPlayback = true;
-    if (explicit) {
-      prefs.paused = false;
-      persist();
-    }
+    if (explicit) userPaused = false;
     say();
     player.classList.add("is-loading");
     try {
@@ -142,10 +139,7 @@
     wantsPlayback = false;
     player.classList.remove("is-loading");
     audio.pause();
-    if (explicit) {
-      prefs.paused = true;
-      persist();
-    }
+    if (explicit) userPaused = true;
     say();
     syncPlayback();
   }
@@ -161,14 +155,13 @@
     say();
     syncMetadata();
     syncPlayback();
-    syncProgress();
     persist();
     if (shouldPlay) void play();
   }
 
   function nextTrack() {
     const shouldPlay = wantsPlayback || (!audio.paused && !audio.ended);
-    selectTrack(prefs.index + 1, shouldPlay);
+    selectTrack(takeNextTrack(), shouldPlay);
   }
 
   toggle.addEventListener("click", () => {
@@ -177,7 +170,6 @@
   });
   next.addEventListener("click", nextTrack);
 
-  const volumePanel = player.querySelector("details.music-player__volume");
   document.addEventListener("pointerdown", (event) => {
     if (volumePanel?.open && !volumePanel.contains(event.target)) volumePanel.open = false;
   });
@@ -187,32 +179,9 @@
     if (!Number.isFinite(value)) return;
     audio.volume = Math.max(0, Math.min(1, value));
     audio.muted = false;
-    if (audio.volume > 0) lastAudibleVolume = audio.volume;
     prefs.volume = audio.volume;
-    prefs.muted = false;
     persist();
     syncVolume();
-  });
-  mute.addEventListener("click", () => {
-    if (audio.muted || audio.volume === 0) {
-      if (audio.volume === 0) audio.volume = lastAudibleVolume;
-      audio.muted = false;
-    } else {
-      audio.muted = true;
-    }
-    prefs.volume = audio.volume;
-    prefs.muted = audio.muted;
-    persist();
-    syncVolume();
-  });
-  progress.addEventListener("input", () => {
-    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-    const percentage = Number(progress.value);
-    if (!Number.isFinite(percentage)) return;
-    try {
-      audio.currentTime = Math.max(0, Math.min(100, percentage)) / 100 * audio.duration;
-      syncProgress();
-    } catch { say("Перемотка пока недоступна. Подождите загрузки трека."); }
   });
 
   // The car editor also uses arrow keys: sliders must keep their native keyboard controls.
@@ -249,11 +218,8 @@
     if (wantsPlayback && !audio.paused) player.classList.add("is-loading");
   });
   audio.addEventListener("volumechange", syncVolume);
-  for (const event of ["loadedmetadata", "durationchange", "timeupdate", "seeked", "emptied"]) {
-    audio.addEventListener(event, syncProgress);
-  }
   audio.addEventListener("ended", () => {
-    if (audio.ended && wantsPlayback && !prefs.paused) selectTrack(prefs.index + 1, true);
+    if (audio.ended && wantsPlayback && !userPaused) selectTrack(takeNextTrack(), true);
     else syncPlayback();
   });
   audio.addEventListener("error", () => {
@@ -277,13 +243,13 @@
 
   window.addEventListener("pagehide", () => pause());
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted && !prefs.paused) void play();
+    if (event.persisted && !userPaused) void play();
   });
 
   audio.volume = prefs.volume;
-  audio.muted = prefs.muted;
-  selectTrack(prefs.index, false);
+  audio.muted = false;
+  selectTrack(takeNextTrack(), false);
   syncVolume();
   player.hidden = false;
-  if (!prefs.paused) void play();
+  void play();
 })();
