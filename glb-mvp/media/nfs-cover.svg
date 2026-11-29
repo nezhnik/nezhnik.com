@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="night" x2="1" y2="1"><stop stop-color="#30333b"/><stop offset="1" stop-color="#08090c"/></linearGradient>
+    <linearGradient id="light" x2="1"><stop stop-color="#6acfff"/><stop offset="1" stop-color="#2777ff"/></linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="24" fill="url(#night)"/>
+  <path d="M-20 124 180 35M-20 135 180 46" stroke="url(#light)" stroke-width="4" opacity=".8"/>
+  <path d="m-15 116 200-89" stroke="#fff" stroke-width="1" opacity=".2"/>
+  <text x="18" y="49" fill="#a8b0bf" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.6">DREAMCAR MIX</text>
+  <text x="14" y="99" fill="#fff" font-family="Arial,sans-serif" font-size="49" font-weight="900" font-style="italic" letter-spacing="-4">MW</text>
+  <text x="20" y="138" fill="#a8b0bf" font-family="Arial,sans-serif" font-size="10" letter-spacing="3">2005</text>
+</svg>
