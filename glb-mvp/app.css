@@ -530,6 +530,13 @@ footer {
   .how ol { grid-template-columns: 1fr 1fr 1fr; gap: 28px; text-align: left; }
 }
 
+@media (max-width: 991px) {
+  .hero { margin-bottom: 0; }
+  .scene { transform: none; }
+  .stage { width: 100%; }
+  .machine { padding-top: 0; padding-bottom: 32px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rig, .shot, .cells.is-ready {
     transition: none;
