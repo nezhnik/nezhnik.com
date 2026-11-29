@@ -300,6 +300,22 @@ function renderGoal() {
   $("bar").style.width = Math.min(100, (raised / GOAL) * 100) + "%";
 }
 
+function positionCellTooltip(button) {
+  const tooltip = button?.querySelector(".cell-tooltip");
+  if (!tooltip) return;
+  tooltip.style.setProperty("--tooltip-shift", "0px");
+  const rect = tooltip.getBoundingClientRect();
+  const edge = 12;
+  const shift = Math.max(edge - rect.left, Math.min(0, document.documentElement.clientWidth - edge - rect.right));
+  tooltip.style.setProperty("--tooltip-shift", `${shift}px`);
+}
+
+function positionActiveTooltip() {
+  const button = $("cells").querySelector(".is-taken:hover, .is-taken:focus-visible");
+  if (button) positionCellTooltip(button);
+}
+window.addEventListener("resize", positionActiveTooltip);
+
 function renderCells() {
   $("cells").innerHTML = "";
   if (!ready) return;
@@ -323,8 +339,9 @@ function renderCells() {
     btn.style.clipPath = "polygon(" + rel.map(([x, y]) =>
       x.toFixed(2) + "% " + y.toFixed(2) + "%"
     ).join(",") + ")";
-    btn.title = `${cellTitle(cell)}: ${booked ? booked.brand || "занято" : money(priceOf(cell)) + " за год"}`;
-    btn.setAttribute("aria-label", btn.title);
+    const label = `${cellTitle(cell)}: ${booked ? booked.brand || "занято" : money(priceOf(cell)) + " за год"}`;
+    btn.setAttribute("aria-label", label);
+    if (!booked) btn.title = label;
     if (selected === cell.id) btn.classList.add("is-on");
     if (booked) {
       btn.classList.add("is-taken");
@@ -349,24 +366,32 @@ function renderCells() {
       else img.addEventListener("load", place, { once: true });
       face.appendChild(img);
       btn.appendChild(face);
-      const meta = document.createElement("span");
-      meta.className = "cell-meta";
-      const name = document.createElement("b");
-      name.textContent = booked.brand || "Без названия";
-      const price = document.createElement("i");
+      const tooltip = document.createElement("span");
+      tooltip.className = "cell-tooltip";
+      tooltip.id = `tooltip-${cell.id}`;
+      tooltip.setAttribute("role", "tooltip");
+      btn.setAttribute("aria-describedby", tooltip.id);
+      const heading = document.createElement("span");
+      heading.className = "cell-tooltip__heading";
+      heading.appendChild(document.createTextNode(`${cellTitle(cell)} · `));
+      const price = document.createElement("span");
+      price.className = "cell-tooltip__price";
       if (booked.termId === "forever") {
-        meta.classList.add("is-forever");
-        price.classList.add("is-gold");
+        tooltip.classList.add("is-forever");
+        price.setAttribute("aria-label", `${money(booked.price)}, навсегда`);
         price.append(crownEl(), document.createTextNode(" " + money(booked.price)));
       } else {
         price.textContent = money(booked.price);
       }
-      meta.append(name, price);
-      btn.appendChild(meta);
-      const go = document.createElement("span");
-      go.className = "cell-go";
-      go.textContent = "О спонсоре ↗";
-      btn.appendChild(go);
+      heading.appendChild(price);
+      const sponsor = document.createElement("span");
+      sponsor.className = "cell-tooltip__sponsor";
+      const url = safePublicUrl(booked.sponsorUrl || booked.url || booked.website);
+      sponsor.textContent = "Спонсор: " + (booked.brand || (url && url.replace(/^https?:\/\//, "").replace(/\/$/, "")) || "Не указан");
+      tooltip.append(heading, sponsor);
+      btn.appendChild(tooltip);
+      btn.addEventListener("pointerenter", () => positionCellTooltip(btn));
+      btn.addEventListener("focus", () => positionCellTooltip(btn));
     } else {
       const cx = rel.reduce((s, p) => s + p[0], 0) / rel.length;
       const cy = rel.reduce((s, p) => s + p[1], 0) / rel.length;
@@ -377,6 +402,7 @@ function renderCells() {
     }
     $("cells").appendChild(btn);
   }
+  requestAnimationFrame(positionActiveTooltip);
 }
 
 function setSide(next) {
@@ -505,6 +531,11 @@ function openCell(id) {
   $("panel").inert = false;
   $("panelTitle").textContent = cellTitle(cell);
   $("price").textContent = money(booked?.price ?? priceOf(cell));
+  const term = $("placementTerm");
+  term.replaceChildren();
+  term.classList.toggle("is-forever", booked?.termId === "forever");
+  if (booked?.termId === "forever") term.appendChild(crownEl());
+  term.appendChild(document.createTextNode(LEGACY_TERM_LABELS.get(String(booked?.termId)) || "1 год"));
   $("placementStatus").textContent = booked ? `Выкуплено${booked.brand ? " · " + booked.brand : ""}` : "Доступно для размещения";
   $("placementStatus").classList.toggle("is-taken", !!booked);
   const sponsor = $("placementSponsor");
@@ -521,8 +552,8 @@ function openCell(id) {
     sponsor.textContent = booked ? booked.brand || "Ссылка появится позже" : "Это может быть ваш бренд";
   }
   $("priceNote").textContent = booked
-    ? `Размещение: ${LEGACY_TERM_LABELS.get(String(booked.termId)) || "1 год"}. Место уже занято — выберите другое на машине.`
-    : "Размещение на 1 год после покупки машины. Условия обсудим в Telegram.";
+    ? "Место уже занято — выберите другое на машине."
+    : "Срок начнётся после покупки машины. Условия обсудим в Telegram.";
   $("telegramContact").hidden = !!booked;
   paintSpotPreview(cell);
   renderCells();
