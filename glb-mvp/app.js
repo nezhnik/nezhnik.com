@@ -258,8 +258,9 @@ function renderSupport() {
   const contact = $("supportContact");
   if (donationUrl) {
     contact.href = donationUrl;
-    contact.textContent = "Поддержать проект ↗";
-    $("supportNote").textContent = "Выберите удобную сумму на странице CloudTips.";
+    contact.textContent = "Поддержать через CloudTips";
+    document.querySelectorAll("[data-donate-link]").forEach((link) => { link.href = donationUrl; });
+    $("supportNote").textContent = "Сумму укажешь на странице оплаты.";
   }
   $("supportersEmpty").hidden = donations.length > 0;
   const list = $("supportersList");
@@ -296,6 +297,7 @@ function renderGoal() {
   $("soldCount").textContent = list.length;
   $("cellTotal").textContent = CELLS.length;
   $("leadCellTotal").textContent = CELLS.length;
+  $("placementFrom").textContent = money(Math.min(...CELLS.map(priceOf)));
   $("goalPct").textContent = Math.round((raised / GOAL) * 100) + "%";
   $("bar").style.width = Math.min(100, (raised / GOAL) * 100) + "%";
 }
@@ -320,6 +322,33 @@ function updateCellSelection() {
   $("cells").querySelectorAll(".cell").forEach((button) => {
     button.classList.toggle("is-on", button.dataset.id === selected);
   });
+}
+
+function renderPlaceChoices() {
+  const list = $("placeChoices");
+  list.replaceChildren();
+  const viewCells = CELLS.filter((cell) => cell.views[side]);
+  for (const cell of viewCells) {
+    const peers = viewCells.filter((other) => other.zoneId === cell.zoneId);
+    const booked = bookingFor(cell);
+    const row = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.id = cell.id;
+    const label = document.createElement("span");
+    label.textContent = cellTitle(cell) + (peers.length > 1 ? ` · ${peers.indexOf(cell) + 1}` : "");
+    const price = document.createElement("span");
+    price.textContent = booked ? "Занято" : money(priceOf(cell));
+    button.append(label, price);
+    button.onclick = () => {
+      if (editing) return;
+      $("placeList").open = false;
+      openCell(cell.id);
+      $("close").focus();
+    };
+    row.appendChild(button);
+    list.appendChild(row);
+  }
 }
 
 function renderCells() {
@@ -419,6 +448,7 @@ function renderCells() {
     }
     $("cells").appendChild(btn);
   }
+  renderPlaceChoices();
   requestAnimationFrame(positionActiveTooltip);
 }
 
@@ -442,7 +472,7 @@ function setSide(next) {
 function updateTapHint() {
   $("tapHint").textContent = editing
     ? "Тяните точки или всю зону. Контур остаётся выпуклым. Затем скачайте JSON."
-    : "Нажмите на место, чтобы узнать цену за год. На каждом борту — отдельные места.";
+    : "Нажми на место — увидишь цену и детали. На каждом борту места отдельные.";
 }
 
 function priceOf(cell) {
@@ -566,11 +596,11 @@ function openCell(id) {
     link.textContent = sponsorUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
     sponsor.appendChild(link);
   } else {
-    sponsor.textContent = booked ? booked.brand || "Ссылка появится позже" : "Это может быть ваш бренд";
+    sponsor.textContent = booked ? booked.brand || "Ссылка появится позже" : "Здесь можешь быть ты";
   }
   $("priceNote").textContent = booked
-    ? "Место уже занято — выберите другое на машине."
-    : "Срок начнётся после покупки машины. Условия обсудим в Telegram.";
+    ? "Это место уже занято. Выбери другое на машине."
+    : "Год начнётся после покупки машины. Макет и условия обсудим в Telegram до оплаты.";
   $("telegramContact").hidden = !!booked;
   paintSpotPreview(cell);
   updateCellSelection();
