@@ -231,6 +231,7 @@ function renderGoal() {
   $("raised").textContent = money(raised);
   $("soldCount").textContent = list.length;
   $("cellTotal").textContent = CELLS.length;
+  $("leadCellTotal").textContent = CELLS.length;
   $("goalPct").textContent = Math.round((raised / GOAL) * 100) + "%";
   $("bar").style.width = Math.min(100, (raised / GOAL) * 100) + "%";
 }
