@@ -63,6 +63,18 @@
 .site-header-content > .hero { padding-top: 112px; }
 /* Keep the booking close button below the fixed header. */
 .panel { top: 88px; }
+@media (min-width: 992px) {
+  .panel {
+    --panel-desktop-gap: clamp(16px, 1.5625vw, 32px);
+    right: var(--panel-desktop-gap);
+    bottom: 20px;
+    /* Main-site project cards: css/pages/index.css, .project_card_bento.project. */
+    border: 1px solid #e7e7e9;
+    border-radius: 16px;
+    /* Move both the new inset and the left-hand shadow fully beyond the viewport. */
+    transform: translateX(calc(100% + var(--panel-desktop-gap) + 64px));
+  }
+}
 @media (max-width: 991px) {
   .site-header__nav { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; padding: 16px 24px; }
   .site-header__label { display: none; }

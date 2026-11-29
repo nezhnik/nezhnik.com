@@ -32,7 +32,7 @@
   const prefs = {
     index: Number.isInteger(saved.index) && saved.index >= 0 && saved.index < tracks.length ? saved.index : -1,
     volume: saved.muted === true ? 0 : typeof saved.volume === "number" && Number.isFinite(saved.volume)
-      ? Math.max(0, Math.min(1, saved.volume)) : 0.2,
+      ? Math.max(0, Math.min(1, saved.volume)) : 0.5,
   };
   let operation = 0;
   let wantsPlayback = false;

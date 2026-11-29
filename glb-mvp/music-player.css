@@ -90,7 +90,7 @@
   width: 30px;
   height: 100%;
   border-radius: 16px;
-  background: linear-gradient(to top, #171a20 var(--volume-percent, 20%), #e3e3e8 var(--volume-percent, 20%));
+  background: linear-gradient(to top, #171a20 var(--volume-percent, 50%), #e3e3e8 var(--volume-percent, 50%));
 }
 .music-player__volume-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
