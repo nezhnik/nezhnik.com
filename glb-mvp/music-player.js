@@ -108,7 +108,19 @@
     }
   }
 
+  function stopWaitingForClick() {
+    document.removeEventListener("click", playAfterBlockedAutoplay);
+  }
+
+  function playAfterBlockedAutoplay(event) {
+    if (!event.isTrusted || userPaused || wantsPlayback || !audio.paused || audio.error) return;
+    // Bubble after the page/player action, so Next starts the newly selected song.
+    // play() runs immediately in this real click and removes the retry listener.
+    void play();
+  }
+
   async function play(explicit = false) {
+    stopWaitingForClick();
     const token = ++operation;
     wantsPlayback = true;
     if (explicit) userPaused = false;
@@ -127,7 +139,8 @@
       player.classList.remove("is-loading");
       syncPlayback();
       if (error?.name === "NotAllowedError") {
-        say("Нажмите ▶, чтобы включить музыку");
+        if (!userPaused) document.addEventListener("click", playAfterBlockedAutoplay);
+        say("Нажмите в любом месте страницы или ▶, чтобы включить музыку");
       } else if (error?.name !== "AbortError") {
         say("Не удалось включить трек. Попробуйте ещё раз или переключите песню.");
       }
@@ -135,6 +148,7 @@
   }
 
   function pause(explicit = false) {
+    stopWaitingForClick();
     operation++;
     wantsPlayback = false;
     player.classList.remove("is-loading");
@@ -224,6 +238,7 @@
   });
   audio.addEventListener("error", () => {
     if (!audio.error) return;
+    stopWaitingForClick();
     operation++;
     wantsPlayback = false;
     player.classList.remove("is-loading");
