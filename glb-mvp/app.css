@@ -155,10 +155,17 @@ h1 { margin: 0 auto 12px; font-size: clamp(32px, 6vw, 56px); font-weight: 600; l
 .cell-face {
   position: absolute;
   inset: 0;
-  overflow: visible;
+  overflow: hidden;
 }
 .cell img {
   position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  visibility: hidden;
   object-fit: contain;
   border-radius: 18%;
   display: block;

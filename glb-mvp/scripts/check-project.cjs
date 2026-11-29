@@ -12,7 +12,16 @@ const canvasOps = [];
 class Element {
   constructor() {
     this.children = []; this.dataset = {}; this.style = {}; this.hidden = false;
-    this.classList = { add() {}, remove() {}, toggle() {} };
+    this.className = '';
+    this.classList = {
+      add: (...names) => { this.className = [...new Set([...this.className.split(' ').filter(Boolean), ...names])].join(' '); },
+      remove: (...names) => { this.className = this.className.split(' ').filter(n => !names.includes(n)).join(' '); },
+      toggle: (name, force) => {
+        const on = force ?? !this.className.split(' ').includes(name);
+        on ? this.classList.add(name) : this.classList.remove(name);
+      },
+    };
+    this.listeners = {};
     this.width = 640; this.height = 400; this.complete = true;
     this.naturalWidth = 2400; this.naturalHeight = 1500;
   }
@@ -22,8 +31,10 @@ class Element {
   replaceChildren(...children) { this.children = children; }
   set innerHTML(value) { this.children = []; this.html = value; }
   setAttribute(key, value) { this[key] = value; }
-  addEventListener() {}
-  querySelectorAll() { return []; }
+  addEventListener(name, callback) { (this.listeners[name] ||= []).push(callback); }
+  querySelectorAll(selector) {
+    return selector === '.cell' ? this.children.filter(child => child.className?.split(' ').includes('cell')) : [];
+  }
   querySelector() { return null; }
   getBoundingClientRect() { return { width: 1000, height: 625 }; }
   setPointerCapture() {}
@@ -42,7 +53,12 @@ const context = vm.createContext({
   document: {
     getElementById: id => elements.get(id),
     querySelector: () => new Element(), querySelectorAll: () => [],
-    createElement: () => new Element(), createElementNS: () => new Element(),
+    createElement: (tag) => {
+      const element = new Element();
+      element.tagName = tag.toUpperCase();
+      if (tag === 'img') { element.complete = false; element.naturalWidth = 0; element.naturalHeight = 0; }
+      return element;
+    }, createElementNS: () => new Element(),
     createTextNode: text => ({ textContent: text }), addEventListener() {},
   },
   Image: class extends Element { set src(value) { this._src = value; this.onload?.(); } },
@@ -82,6 +98,33 @@ assert.equal(elements.get('supportersList').children[1].children[0].textContent,
 assert.equal(elements.get('supportersList').children[1].children[0].href, undefined);
 assert.equal(run(`safePublicUrl('javascript:alert(1)')`), null);
 assert.equal(run(`safePublicUrl('https://user:secret@example.com')`), null);
+
+// Cold images must already have a bounded frame before any load event arrives.
+run('ready = true; renderCells()');
+const buttons = [...elements.get('cells').children];
+const logos = buttons.flatMap(button => button.children.flatMap(child => child.children || [])).filter(child => child.tagName === 'IMG');
+assert.ok(logos.length > 0);
+const assertBoundedLogo = img => {
+  const [x, y, w, h] = ['left', 'top', 'width', 'height'].map(key => parseFloat(img.style[key]));
+  assert.ok([x, y, w, h].every(Number.isFinite) && w > 0 && h > 0, 'Logo needs dimensions before loading');
+  assert.ok(x >= 0 && y >= 0 && x + w <= 100.0001 && y + h <= 100.0001, 'Logo must fit its cell');
+};
+for (const logo of logos) {
+  assertBoundedLogo(logo);
+  assert.notEqual(logo.style.visibility, 'visible');
+  logo.naturalWidth = 4096; logo.naturalHeight = 2048; logo.complete = true;
+  for (const callback of logo.listeners.load || []) callback();
+  assertBoundedLogo(logo);
+  assert.equal(logo.style.visibility, 'visible');
+}
+run('openCell("rails-l-0-1")');
+const previewPaints = canvasOps.length;
+for (let i = 0; i < 8; i++) run('openCell("rails-l-0-1")');
+assert.equal(canvasOps.length, previewPaints, 'Repeated selection must not clear the same preview');
+for (let i = 0; i < 8; i++) run('openCell("door-fl-0-0"); openCell("rails-l-0-1"); closePanel()');
+assert.equal(elements.get('cells').children.length, buttons.length);
+buttons.forEach((button, i) => assert.equal(elements.get('cells').children[i], button, 'Opening/closing must retain logo nodes'));
+canvasOps.length = 0;
 run('ready = true; side = "left"; openCell("door-fr-0-0")');
 assert.equal(elements.get('telegramContact').hidden, true);
 assert.equal(elements.get('placementSponsor').children[0].href, 'https://t.me/example');
@@ -104,4 +147,4 @@ assert.equal(run('JSON.stringify(ZONES["fender-l"].pts) === JSON.stringify(ZONES
 assert.equal(run('CELLS.length'), 98);
 assert.ok(writes.every(([key]) => key === 'glb-mvp-zones-v2'));
 assert.equal(run(`localStorage.getItem('glb-mvp-v1')`), legacy);
-console.log('PASS: 98 independent slots, mirrored geometry, legacy records, sponsor preview, links and confirmed donations.');
+console.log('PASS: mirrored slots, legacy data, donations, bounded cold logos and stable nodes/previews on repeated clicks.');

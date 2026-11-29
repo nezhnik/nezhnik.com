@@ -316,6 +316,12 @@ function positionActiveTooltip() {
 }
 window.addEventListener("resize", positionActiveTooltip);
 
+function updateCellSelection() {
+  $("cells").querySelectorAll(".cell").forEach((button) => {
+    button.classList.toggle("is-on", button.dataset.id === selected);
+  });
+}
+
 function renderCells() {
   $("cells").innerHTML = "";
   if (!ready) return;
@@ -350,11 +356,12 @@ function renderCells() {
       const face = document.createElement("span");
       face.className = "cell-face";
       const img = document.createElement("img");
-      if (booked.logo) img.src = booked.logo;
       img.alt = booked.brand || "логотип";
-      const place = () => {
-        const aspect = booked.aspect || (img.naturalWidth / img.naturalHeight) || 1;
-        const sq = fitPose(poly, bookingPose(cell, booked), aspect);
+      // Capture this view before an asynchronous load can outlive a view switch.
+      const pose = bookingPose(cell, booked);
+      const storedAspect = Number.isFinite(booked.aspect) && booked.aspect > 0 ? booked.aspect : null;
+      const place = (aspect) => {
+        const sq = fitPose(poly, pose, aspect);
         img.style.left = ((sq.x - bb.x) / bb.w) * 100 + "%";
         img.style.top = ((sq.y - bb.y) / bb.h) * 100 + "%";
         img.style.width = (sq.w / bb.w) * 100 + "%";
@@ -362,8 +369,18 @@ function renderCells() {
         const short = Math.min(sq.w, sq.h);
         img.style.borderRadius = `${(0.18 * short / sq.w) * 100}% / ${(0.18 * short / sq.h) * 100}%`;
       };
-      if (img.complete && img.naturalWidth) place();
-      else img.addEventListener("load", place, { once: true });
+      const reveal = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        place(storedAspect || img.naturalWidth / img.naturalHeight);
+        img.style.visibility = "visible";
+      };
+      // Never insert an image with intrinsic, unconstrained dimensions.
+      place(storedAspect || (validPose(pose) ? pose.w * 8 / (pose.h * 5) : 1));
+      img.addEventListener("load", reveal, { once: true });
+      if (booked.logo) {
+        img.src = booked.logo;
+        if (img.complete && img.naturalWidth) reveal();
+      }
       face.appendChild(img);
       btn.appendChild(face);
       const tooltip = document.createElement("span");
@@ -523,7 +540,7 @@ function paintSpotPreview(cell) {
 
 function openCell(id) {
   const cell = CELLS.find((c) => c.id === id);
-  if (!cell?.views[side] || editing) return;
+  if (!cell?.views[side] || editing || selected === id) return;
   selected = id;
   const booked = bookingFor(cell);
   $("panel").classList.add("is-open");
@@ -556,7 +573,7 @@ function openCell(id) {
     : "Срок начнётся после покупки машины. Условия обсудим в Telegram.";
   $("telegramContact").hidden = !!booked;
   paintSpotPreview(cell);
-  renderCells();
+  updateCellSelection();
 }
 
 function toast(text) {
@@ -607,14 +624,14 @@ $("views").onclick = (e) => {
   const b = e.target.closest("button");
   if (b) setSide(b.dataset.side);
 };
-function closePanel(redraw = true) {
+function closePanel(updateSelection = true) {
   selected = null;
   previewRevision++;
   $("panel").classList.remove("is-open");
   $("panel").setAttribute("aria-hidden", "true");
   $("panel").inert = true;
   $("spotPreview").hidden = true;
-  if (redraw) renderCells();
+  if (updateSelection) updateCellSelection();
 }
 $("close").onclick = () => closePanel();
 $("cells").onclick = (e) => {
