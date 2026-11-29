@@ -21,7 +21,6 @@
   const volume = get("musicVolume");
   const mute = get("musicMute");
   const status = get("musicStatus");
-  const time = get("musicTime");
   const volumeValue = get("musicVolumeValue");
   if (![player, audio, title, artist, toggle, next, progress, volume, mute, status].every(Boolean)) return;
 
@@ -76,7 +75,6 @@
     progress.style.setProperty("--progress", `${percentage}%`);
     player.style.setProperty("--music-progress", `${percentage}%`);
     progress.setAttribute("aria-valuetext", finiteDuration ? `${clock(current)} из ${clock(duration)}` : "Загрузка длительности");
-    if (time) time.textContent = `${clock(current)} / ${finiteDuration ? clock(duration) : "—:—"}`;
   }
 
   function syncVolume() {
@@ -104,7 +102,7 @@
           title: track.title,
           artist: track.artist,
           album: "Need for Speed: Most Wanted",
-          artwork: [{ src: new URL("media/nfs-cover.svg", document.baseURI).href, sizes: "any", type: "image/svg+xml" }],
+          artwork: [{ src: new URL("media/nfs-playlist.png", document.baseURI).href, sizes: "240x240", type: "image/png" }],
         });
       } catch { /* Unsupported metadata must not prevent normal playback. */ }
     }
@@ -178,6 +176,11 @@
     else void play(true);
   });
   next.addEventListener("click", nextTrack);
+
+  const volumePanel = player.querySelector("details.music-player__volume");
+  document.addEventListener("pointerdown", (event) => {
+    if (volumePanel?.open && !volumePanel.contains(event.target)) volumePanel.open = false;
+  });
 
   volume.addEventListener("input", () => {
     const value = Number(volume.value);

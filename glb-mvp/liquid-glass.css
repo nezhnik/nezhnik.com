@@ -1,0 +1,107 @@
+/* Shared nezhnik.com glass: tint, polished rim, specular light and refraction.
+   The CSS surface remains usable before WebGL is ready and if it is unavailable. */
+.dreamcar-glass-canvas {
+  /* Until the first lens mask is installed, this full-viewport GPU layer is empty. */
+  clip-path: inset(0 0 100% 0);
+  -webkit-clip-path: inset(0 0 100% 0);
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.liquid-glass {
+  --glass-ink: #11111b;
+  --glass-muted: #5d5d67;
+  --glass-highlight-x: 30%;
+  --glass-highlight-y: 15%;
+  isolation: isolate;
+  color: var(--glass-ink) !important;
+  background: rgba(255, 255, 255, .78) !important;
+  border: 1px solid rgba(255, 255, 255, .38) !important;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, .09),
+    inset 1px 1px 0 rgba(255, 255, 255, .55),
+    inset -1px -1px 0 rgba(255, 255, 255, .18) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  pointer-events: auto !important;
+}
+
+.liquid-glass::before,
+.liquid-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.liquid-glass::before {
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, .48),
+    rgba(255, 255, 255, .10) 22%,
+    transparent 46%, transparent 54%,
+    rgba(255, 255, 255, .05) 78%,
+    rgba(255, 255, 255, .22));
+  opacity: .8;
+}
+
+.liquid-glass::after {
+  background: radial-gradient(ellipse at var(--glass-highlight-x) var(--glass-highlight-y),
+    rgba(255, 255, 255, .24), transparent 65%);
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+
+.liquid-glass.glass-ready {
+  /* More protection under labels, while the perimeter keeps its refracted edge. */
+  background:
+    radial-gradient(ellipse at center, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, .28) 48%, transparent 88%),
+    linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .18)) !important;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, .85), 0 0 6px rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.liquid-glass.glass-ready.glass-ink-light {
+  --glass-ink: #fff;
+  --glass-muted: rgba(255, 255, 255, .82);
+  background:
+    radial-gradient(ellipse at center, rgba(17, 17, 27, .2) 0%, rgba(17, 17, 27, .2) 48%, transparent 88%),
+    linear-gradient(180deg, rgba(17, 17, 27, .30), rgba(17, 17, 27, .18)) !important;
+  border-color: rgba(255, 255, 255, .15) !important;
+  text-shadow: 0 1px 3px rgba(17, 17, 27, .65), 0 0 6px rgba(17, 17, 27, .4);
+}
+
+.liquid-glass .music-player__artist { color: var(--glass-muted); }
+.liquid-glass .music-player__button { color: var(--glass-ink); }
+.liquid-glass.glass-ready.glass-ink-light .site-header__icon { filter: brightness(0) invert(1); }
+.liquid-glass.glass-ready .site-header__wordmark {
+  /* The name is SVG paths, so text-shadow alone does not protect its lettering. */
+  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, .85)) drop-shadow(0 0 3px rgba(255, 255, 255, .55));
+}
+.liquid-glass.glass-ready.glass-ink-light .site-header__wordmark {
+  filter: drop-shadow(0 1px 2px rgba(17, 17, 27, .65)) drop-shadow(0 0 3px rgba(17, 17, 27, .4));
+}
+
+@media (max-width: 991px) {
+  .liquid-glass.glass-ready:not(.glass-ink-light) {
+    background:
+      radial-gradient(ellipse at center, rgba(255, 255, 255, .32) 0%, rgba(255, 255, 255, .32) 48%, transparent 88%),
+      linear-gradient(180deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, .22)) !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .liquid-glass:hover::after { opacity: 1; }
+  .liquid-glass:hover { box-shadow: 0 7px 32px rgba(0, 0, 0, .11),
+    inset 1px 1px 0 rgba(255, 255, 255, .7),
+    inset -1px -1px 0 rgba(255, 255, 255, .22) !important; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass:not(.glass-ready) { background: rgba(255, 255, 255, .96) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass::after { transition: none; }
+}
