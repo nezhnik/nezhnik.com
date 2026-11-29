@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GLB — места под рекламу (прототип)</title>
-  <link rel="stylesheet" href="app.css?v=20261129-4" />
+  <link rel="stylesheet" href="app.css?v=20261129-5" />
   <link rel="stylesheet" href="site-header.css?v=20261129-4" />
   <link rel="stylesheet" href="music-player.css?v=20261129-4" />
   <link rel="stylesheet" href="liquid-glass.css?v=20261129-2" />
@@ -54,14 +54,15 @@
   <section class="hero" aria-labelledby="project-title">
     <p class="eyebrow">Моя мечта — купить Mercedes-Benz GLB</p>
     <h1 id="project-title">Ваш бренд на моей будущей машине.</h1>
-    <p class="lead"><span id="leadCellTotal">95</span> мест на кузове. Ваш логотип — на год после покупки машины.</p>
+    <p class="lead"><span id="leadCellTotal">98</span> мест на кузове. Ваш логотип — на год после покупки машины.</p>
     <p class="raised"><strong id="raised">0 ₽</strong> собрано</p>
     <p class="goal-meta">
-      <span id="soldCount">0</span> из <span id="cellTotal">95</span> мест · цель 4 000 000 ₽ · <span id="goalPct">0%</span>
+      <span id="soldCount">0</span> из <span id="cellTotal">98</span> мест · цель 4 000 000 ₽ · <span id="goalPct">0%</span>
     </p>
     <div class="bar"><i id="bar"></i></div>
     <div class="views" id="views" role="group" aria-label="Ракурс машины">
-      <button type="button" data-side="side" class="is-on" aria-pressed="true">Сбоку</button>
+      <button type="button" data-side="right" class="is-on" aria-pressed="true">Правый борт</button>
+      <button type="button" data-side="left" aria-pressed="false">Левый борт</button>
       <button type="button" data-side="back" aria-pressed="false">Сзади</button>
       <button type="button" data-side="top" aria-pressed="false">Сверху</button>
     </div>
@@ -78,8 +79,13 @@
       <div class="viewport">
         <div class="scene">
           <div class="rig" id="rig">
-            <div class="shot is-on" data-side="side">
-              <img class="body" src="images/side.webp" width="2400" height="1500" alt="Mercedes-Benz GLB, общий вид борта" draggable="false" />
+            <div class="shot is-on" data-side="right">
+              <img class="body" src="images/side.webp" width="2400" height="1500" alt="Mercedes-Benz GLB, правый борт" draggable="false" />
+              <img class="wheel rear" src="images/wheel-rear.webp" alt="" draggable="false" />
+              <img class="wheel front" src="images/wheel-front.webp" alt="" draggable="false" />
+            </div>
+            <div class="shot is-flip" data-side="left">
+              <img class="body" src="images/side.webp" width="2400" height="1500" alt="Mercedes-Benz GLB, левый борт" draggable="false" />
               <img class="wheel rear" src="images/wheel-rear.webp" alt="" draggable="false" />
               <img class="wheel front" src="images/wheel-front.webp" alt="" draggable="false" />
             </div>
@@ -97,31 +103,22 @@
     </div>
   </section>
 
-  <aside class="panel" id="panel" aria-hidden="true">
+  <aside class="panel" id="panel" aria-hidden="true" inert aria-labelledby="panelTitle">
     <div class="panel-head">
       <div>
         <p class="panel-kicker" id="panelKicker">Место на кузове</p>
         <h2 id="panelTitle">Выберите ячейку</h2>
-        <p class="panel-id" id="panelId">Нажмите на пунктир, чтобы открыть карточку.</p>
       </div>
       <button class="close" id="close" type="button" aria-label="Закрыть">×</button>
     </div>
-    <div class="panel-sides" id="panelSides" role="group" aria-label="Сторона кузова" hidden></div>
     <canvas class="spot-preview" id="spotPreview" width="640" height="400" hidden></canvas>
-    <div class="annual-offer" id="annualOffer" hidden>
-      <p class="price" id="price"></p>
-      <p class="price-note" id="priceNote"></p>
-      <a class="cta" id="telegramContact" href="https://t.me/nezhnik" target="_blank" rel="noopener noreferrer">Обсудить в Telegram ↗</a>
-    </div>
-
-    <dl class="booking-details" id="takenBox" hidden>
-      <dt>Название компании</dt>
-      <dd id="takenBrand"></dd>
-      <dt>Срок</dt>
-      <dd id="takenTerm"></dd>
-      <dt>Стоимость размещения</dt>
-      <dd id="takenPaid"></dd>
+    <dl class="placement-details">
+      <div><dt>Цена</dt><dd class="placement-price" id="price"></dd></div>
+      <div><dt>Статус</dt><dd class="placement-status" id="placementStatus"></dd></div>
+      <div><dt>Спонсор</dt><dd id="placementSponsor"></dd></div>
     </dl>
+    <p class="price-note" id="priceNote"></p>
+    <a class="cta" id="telegramContact" href="https://t.me/nezhnik" target="_blank" rel="noopener noreferrer">Обсудить в Telegram ↗</a>
   </aside>
 
   <section class="how">
@@ -142,6 +139,41 @@
     </ol>
   </section>
 
+  <section class="participate content-section" aria-labelledby="participateTitle">
+    <p class="eyebrow">Кто может участвовать</p>
+    <h2 id="participateTitle">Любой. Даже ты.</h2>
+    <p class="section-intro">Большой бренд, небольшой канал или человек, которому просто близка эта мечта.</p>
+    <div class="participant-grid">
+      <article>
+        <h3>Телеграм-каналы</h3>
+        <p>Логотип, название или адрес вашего канала — пусть о нём узнают и за пределами ленты.</p>
+      </article>
+      <article>
+        <h3>Компании и бренды</h3>
+        <p>От локального бизнеса до крупных компаний. Выберите место на машине для своего бренда.</p>
+      </article>
+      <article>
+        <h3>И просто люди</h3>
+        <p>Ваше имя, ник или своя идея для наклейки. А ещё можно поддержать мечту любой суммой.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="support content-section" aria-labelledby="supportTitle">
+    <div class="support-copy">
+      <p class="eyebrow">Маленький вклад — тоже вклад</p>
+      <h2 id="supportTitle">Просто поддержать</h2>
+      <p class="section-intro">Можно помочь любой суммой, без покупки места на машине. Каждый перевод приближает эту мечту.</p>
+      <a class="cta support-cta" id="supportContact" href="https://pay.cloudtips.ru/p/4f3f700a" target="_blank" rel="noopener noreferrer">Поддержать проект ↗</a>
+      <p class="support-note" id="supportNote">Выберите удобную сумму на странице CloudTips.</p>
+    </div>
+    <div class="supporters">
+      <h3>Спасибо за поддержку</h3>
+      <p class="supporters-empty" id="supportersEmpty">Здесь появятся первые участники. Имя и ссылку опубликую только с вашего согласия — можно остаться анонимным.</p>
+      <ul id="supportersList" class="supporters-list" hidden></ul>
+    </div>
+  </section>
+
   </main>
 
   <footer>
@@ -150,7 +182,8 @@
 
   <div class="toast" data-liquid-ignore id="toast" hidden></div>
   <script src="car-zone-points.js?v=20261129-1"></script>
-  <script src="app.js?v=20261129-4"></script>
+  <script src="project-data.js?v=20261129-1"></script>
+  <script src="app.js?v=20261129-5"></script>
   <script src="music-player.js?v=20261129-5" defer></script>
   <script src="scripts/vendor/html2canvas.min.js" defer></script>
   <script src="scripts/vendor/liquidGL.js" defer></script>

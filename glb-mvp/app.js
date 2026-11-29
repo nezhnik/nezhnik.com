@@ -77,7 +77,12 @@ const SIDE_PAIRS = [
   ["rails-l", "rails-r"],
 ];
 const SIDE_SRC = Object.fromEntries(SIDE_PAIRS.map(([a, b]) => [b, a]));
-const VIEWS = ["side", "back", "top"];
+const VIEWS = ["right", "left", "back", "top"];
+
+// Geometry is edited once in the source image's coordinates.
+function viewPoints(points, view = side) {
+  return points.map(([x, y]) => [view === "left" ? 100 - x : x, y]);
+}
 
 function syncMirror() {
   for (const [from, to] of SIDE_PAIRS) {
@@ -161,12 +166,12 @@ function validPose(pose) {
   return pose && [pose.x, pose.y, pose.w, pose.h].every(Number.isFinite) && pose.w > 0 && pose.h > 0;
 }
 function bookingPose(cell, booked) {
-  const pose = booked?.pose;
+  let pose = booked?.pose;
   if (!validPose(pose)) return null;
   if (cell.physicalSide === "left" && booked.poseSpace !== "canonical") {
-    return { ...pose, x: 100 - pose.x - pose.w };
+    pose = { ...pose, x: 100 - pose.x - pose.w };
   }
-  return pose;
+  return side === "left" ? { ...pose, x: 100 - pose.x - pose.w } : pose;
 }
 function bounds(poly) {
   const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
@@ -180,11 +185,14 @@ function buildCells() {
     const [cols, rows] = zone.grid;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const views = {};
-        const view = zone.sides.some((s) => s === "left" || s === "right") ? "side" : zone.sides[0];
-        views[view] = cellQuad(zone.pts, cols, rows, c, r);
-        const physicalSide = zone.sides.length === 1 && view === "side" ? zone.sides[0] : null;
-        cells.push({ id: `${zoneId}-${r}-${c}`, groupId: `${SIDE_SRC[zoneId] || zoneId}-${r}-${c}`, zoneId, physicalSide, views });
+        const canonical = cellQuad(zone.pts, cols, rows, c, r);
+        for (const view of zone.sides) {
+          // Shared legacy bumper IDs stay on the right; the left gets new IDs.
+          const extraLeft = zone.sides.length > 1 && view === "left";
+          const id = `${zoneId}${extraLeft ? "-left" : ""}-${r}-${c}`;
+          const physicalSide = ["right", "left"].includes(view) ? view : null;
+          cells.push({ id, zoneId, physicalSide, views: { [view]: viewPoints(canonical, view) } });
+        }
       }
     }
   }
@@ -206,7 +214,7 @@ function crownEl() {
 let CELLS = buildCells();
 const STORE = "glb-mvp-v1";
 const ZONE_STORE = "glb-mvp-zones-v2";
-let side = "side";
+let side = "right";
 let ready = false;
 let editing = false;
 let selected = null;
@@ -221,31 +229,69 @@ try {
   // Existing data is read-only; malformed or unavailable storage is never rewritten.
 }
 
+function safePublicUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}
+
+const content = typeof DREAMCAR_CONTENT !== "undefined" ? DREAMCAR_CONTENT : {};
+// Public records override the same local prototype ID only in memory.
+for (const [id, entry] of Object.entries(content.placements || {})) {
+  if (entry?.confirmed === true && CELLS.some((cell) => cell.id === id)
+    && Number.isFinite(entry.price) && entry.price > 0) {
+    bookings[id] = { termId: "12", ...entry };
+  }
+}
+const donationIds = new Set();
+const donations = (Array.isArray(content.donations) ? content.donations : []).filter((entry) => {
+  if (!entry || entry.confirmed !== true || typeof entry.id !== "string" || !entry.id.trim()
+    || !Number.isFinite(entry.amount) || entry.amount <= 0 || donationIds.has(entry.id)) return false;
+  donationIds.add(entry.id);
+  return true;
+});
+
+function renderSupport() {
+  const donationUrl = safePublicUrl(content.donationUrl);
+  const contact = $("supportContact");
+  if (donationUrl) {
+    contact.href = donationUrl;
+    contact.textContent = "Поддержать проект ↗";
+    $("supportNote").textContent = "Выберите удобную сумму на странице CloudTips.";
+  }
+  $("supportersEmpty").hidden = donations.length > 0;
+  const list = $("supportersList");
+  list.replaceChildren();
+  list.hidden = donations.length === 0;
+  for (const donation of donations) {
+    const item = document.createElement("li");
+    const label = donation.publishName === true && donation.name ? donation.name : "Анонимный участник";
+    const url = donation.publishName === true ? safePublicUrl(donation.url) : null;
+    const name = document.createElement(url ? "a" : "span");
+    name.textContent = label;
+    if (url) { name.href = url; name.target = "_blank"; name.rel = "noopener noreferrer"; }
+    const amount = document.createElement("strong");
+    amount.textContent = money(donation.amount);
+    item.append(name, amount);
+    list.appendChild(item);
+  }
+}
+
 function bookingFor(cell) {
   const entry = bookings[cell.id];
   return entry && typeof entry === "object" && !Array.isArray(entry) ? entry : null;
 }
-function cellGroups(view = side) {
-  const groups = new Map();
-  for (const cell of CELLS) {
-    if (!cell.views[view]) continue;
-    if (!groups.has(cell.groupId)) groups.set(cell.groupId, []);
-    groups.get(cell.groupId).push(cell);
-  }
-  return [...groups.values()];
-}
-function shownCell(group) {
-  return group.find((cell) => cell.id === selected) || group.find(bookingFor) || group[0];
-}
-function sideLabel(cell) { return cell.physicalSide === "left" ? "Левый" : "Правый"; }
-function groupDescription(group) {
-  if (group.length === 1) return `${ZONES[group[0].zoneId].title}: ${bookingFor(group[0]) ? "занято" : "свободно"}`;
-  return group.map((cell) => `${ZONES[cell.zoneId].title}: ${bookingFor(cell) ? "занято" : "свободно"}`).join(". ");
+function cellTitle(cell) {
+  const zone = ZONES[cell.zoneId];
+  return zone.title + (zone.sides.length > 1 ? (cell.physicalSide === "left" ? " слева" : " справа") : "");
 }
 
 function renderGoal() {
-  const list = Object.values(bookings).filter((b) => b && typeof b === "object" && !Array.isArray(b));
-  const raised = list.reduce((s, b) => s + (Number.isFinite(b.price) ? b.price : 0), 0);
+  const list = CELLS.map(bookingFor).filter(Boolean);
+  const raised = list.reduce((s, b) => s + (Number.isFinite(b.price) ? b.price : 0), 0)
+    + donations.reduce((sum, donation) => sum + donation.amount, 0);
   $("raised").textContent = money(raised);
   $("soldCount").textContent = list.length;
   $("cellTotal").textContent = CELLS.length;
@@ -257,20 +303,16 @@ function renderGoal() {
 function renderCells() {
   $("cells").innerHTML = "";
   if (!ready) return;
-  for (const group of cellGroups()) {
-    const cell = shownCell(group);
+  for (const cell of CELLS) {
     const poly = cell.views[side];
     if (!poly) continue;
     const bb = bounds(poly);
     if (bb.w < 0.2 || bb.h < 0.2) continue;
     const booked = bookingFor(cell);
-    const bookedCount = group.filter(bookingFor).length;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "cell";
     btn.dataset.id = cell.id;
-    btn.dataset.group = cell.groupId;
-    btn.classList.toggle("is-partial", group.length === 2 && bookedCount === 1);
     btn.style.left = bb.x + "%";
     btn.style.top = bb.y + "%";
     btn.style.width = bb.w + "%";
@@ -281,7 +323,7 @@ function renderCells() {
     btn.style.clipPath = "polygon(" + rel.map(([x, y]) =>
       x.toFixed(2) + "% " + y.toFixed(2) + "%"
     ).join(",") + ")";
-    btn.title = groupDescription(group);
+    btn.title = `${cellTitle(cell)}: ${booked ? booked.brand || "занято" : money(priceOf(cell)) + " за год"}`;
     btn.setAttribute("aria-label", btn.title);
     if (selected === cell.id) btn.classList.add("is-on");
     if (booked) {
@@ -290,14 +332,8 @@ function renderCells() {
       btn.style.clipPath = "";
       const face = document.createElement("span");
       face.className = "cell-face";
-      const cx = rel.reduce((s, p) => s + p[0], 0) / rel.length;
-      const cy = rel.reduce((s, p) => s + p[1], 0) / rel.length;
-      const dash = rel.map(([x, y]) =>
-        (x + (cx - x) * 0.08).toFixed(2) + "," + (y + (cy - y) * 0.08).toFixed(2)
-      ).join(" ");
-      face.innerHTML = `<svg class="cell-dash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${dash}"/></svg>`;
       const img = document.createElement("img");
-      img.src = booked.logo;
+      if (booked.logo) img.src = booked.logo;
       img.alt = booked.brand || "логотип";
       const place = () => {
         const aspect = booked.aspect || (img.naturalWidth / img.naturalHeight) || 1;
@@ -329,7 +365,7 @@ function renderCells() {
       btn.appendChild(meta);
       const go = document.createElement("span");
       go.className = "cell-go";
-      go.textContent = "Перейти ↗";
+      go.textContent = "О спонсоре ↗";
       btn.appendChild(go);
     } else {
       const cx = rel.reduce((s, p) => s + p[0], 0) / rel.length;
@@ -337,15 +373,7 @@ function renderCells() {
       const dash = rel.map(([x, y]) =>
         (x + (cx - x) * 0.08).toFixed(2) + "," + (y + (cy - y) * 0.08).toFixed(2)
       ).join(" ");
-      btn.innerHTML = `<svg class="cell-dash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${dash}"/></svg><span class="plus">+</span>`;
-    }
-    if (group.length === 2 && bookedCount > 0) {
-      const availability = document.createElement("span");
-      availability.className = "cell-availability";
-      availability.textContent = `${bookedCount}/2`;
-      availability.title = `Занято ${bookedCount} из 2 сторон`;
-      availability.setAttribute("aria-hidden", "true");
-      btn.appendChild(availability);
+      btn.innerHTML = `<svg class="cell-dash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${dash}"/></svg>`;
     }
     $("cells").appendChild(btn);
   }
@@ -371,7 +399,7 @@ function setSide(next) {
 function updateTapHint() {
   $("tapHint").textContent = editing
     ? "Тяните точки или всю зону. Контур остаётся выпуклым. Затем скачайте JSON."
-    : "Нажмите на место, чтобы узнать цену за год." + (side === "side" ? " Сторону кузова можно выбрать в карточке места." : "");
+    : "Нажмите на место, чтобы узнать цену за год. На каждом борту — отдельные места.";
 }
 
 function priceOf(cell) {
@@ -416,21 +444,30 @@ function paintSpotPreview(cell) {
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#111";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, x / 100 * iw, y / 100 * ih, w / 100 * iw, h / 100 * ih, 0, 0, canvas.width, canvas.height);
+    ctx.save();
+    if (currentView === "left") {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+    }
+    const sourceX = currentView === "left" ? 100 - x - w : x;
+    ctx.drawImage(img, sourceX / 100 * iw, y / 100 * ih, w / 100 * iw, h / 100 * ih, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
     canvas.hidden = false;
-    ctx.strokeStyle = "rgba(255,255,255,.9)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    poly.forEach(([px, py], i) => {
-      const dx = ((px - x) / w) * canvas.width;
-      const dy = ((py - y) / h) * canvas.height;
-      i ? ctx.lineTo(dx, dy) : ctx.moveTo(dx, dy);
-    });
-    ctx.closePath();
-    ctx.stroke();
-    ctx.setLineDash([]);
     const booked = bookingFor(cell);
+    if (!booked) {
+      ctx.strokeStyle = "rgba(255,255,255,.65)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      poly.forEach(([px, py], i) => {
+        const dx = ((px - x) / w) * canvas.width;
+        const dy = ((py - y) / h) * canvas.height;
+        i ? ctx.lineTo(dx, dy) : ctx.moveTo(dx, dy);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     const overlay = booked?.logo;
     const pose = bookingPose(cell, booked);
     if (!overlay) return;
@@ -462,45 +499,33 @@ function openCell(id) {
   const cell = CELLS.find((c) => c.id === id);
   if (!cell?.views[side] || editing) return;
   selected = id;
-  const zone = ZONES[cell.zoneId];
   const booked = bookingFor(cell);
   $("panel").classList.add("is-open");
   $("panel").setAttribute("aria-hidden", "false");
-  $("panelTitle").textContent = zone.title;
-  $("panelId").textContent = "Ячейка " + id;
-  renderPanelSides(cell);
-  $("annualOffer").hidden = !!booked;
-  $("takenBox").hidden = !booked;
-
-  if (booked) {
-    $("panelKicker").textContent = booked.termId === "forever" ? "Навсегда" : "Занято";
-    $("takenBrand").textContent = booked.brand || "Без названия";
-    $("takenTerm").textContent = LEGACY_TERM_LABELS.get(String(booked.termId)) || "Сохранённый срок";
-    $("takenPaid").textContent = money(booked.price);
+  $("panel").inert = false;
+  $("panelTitle").textContent = cellTitle(cell);
+  $("price").textContent = money(booked?.price ?? priceOf(cell));
+  $("placementStatus").textContent = booked ? `Выкуплено${booked.brand ? " · " + booked.brand : ""}` : "Доступно для размещения";
+  $("placementStatus").classList.toggle("is-taken", !!booked);
+  const sponsor = $("placementSponsor");
+  sponsor.replaceChildren();
+  const sponsorUrl = safePublicUrl(booked?.sponsorUrl || booked?.url || booked?.website);
+  if (booked && sponsorUrl) {
+    const link = document.createElement("a");
+    link.href = sponsorUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = sponsorUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    sponsor.appendChild(link);
   } else {
-    $("panelKicker").textContent = "Свободно";
-    $("price").textContent = money(priceOf(cell));
-    $("priceNote").textContent = "Размещение на 1 год после покупки машины. Условия обсудим в Telegram.";
+    sponsor.textContent = booked ? booked.brand || "Ссылка появится позже" : "Это может быть ваш бренд";
   }
+  $("priceNote").textContent = booked
+    ? `Размещение: ${LEGACY_TERM_LABELS.get(String(booked.termId)) || "1 год"}. Место уже занято — выберите другое на машине.`
+    : "Размещение на 1 год после покупки машины. Условия обсудим в Telegram.";
+  $("telegramContact").hidden = !!booked;
   paintSpotPreview(cell);
   renderCells();
-}
-
-function renderPanelSides(cell) {
-  const container = $("panelSides");
-  container.innerHTML = "";
-  const group = CELLS.filter((candidate) => candidate.groupId === cell.groupId);
-  container.hidden = group.length < 2;
-  if (container.hidden) return;
-  for (const member of group) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.cellId = member.id;
-    button.textContent = `${sideLabel(member)} — ${bookingFor(member) ? "занято" : "свободно"}`;
-    button.classList.toggle("is-on", member.id === selected);
-    button.setAttribute("aria-pressed", String(member.id === selected));
-    container.appendChild(button);
-  }
 }
 
 function toast(text) {
@@ -556,17 +581,11 @@ function closePanel(redraw = true) {
   previewRevision++;
   $("panel").classList.remove("is-open");
   $("panel").setAttribute("aria-hidden", "true");
+  $("panel").inert = true;
   $("spotPreview").hidden = true;
-  $("panelSides").hidden = true;
-  $("annualOffer").hidden = true;
-  $("takenBox").hidden = true;
   if (redraw) renderCells();
 }
 $("close").onclick = () => closePanel();
-$("panelSides").onclick = (event) => {
-  const button = event.target.closest("[data-cell-id]");
-  if (button && button.dataset.cellId !== selected) openCell(button.dataset.cellId);
-};
 $("cells").onclick = (e) => {
   const b = e.target.closest(".cell");
   if (b) openCell(b.dataset.id);
@@ -612,8 +631,8 @@ function renderZones() {
   svg.setAttribute("preserveAspectRatio", "none");
   svg.classList.add("zone-svg");
   for (const [id, zone] of Object.entries(ZONES)) {
-    if (!zone.sides.includes(side === "side" ? "right" : side)) continue;
-    const pts = zone.pts;
+    if (!zone.sides.includes(side)) continue;
+    const pts = viewPoints(zone.pts);
     const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
     poly.setAttribute("points", pts.map((p) => p.join(",")).join(" "));
     poly.dataset.id = id;
@@ -639,7 +658,7 @@ function renderZones() {
 }
 
 function paintZone(id) {
-  const pts = ZONES[id].pts;
+  const pts = viewPoints(ZONES[id].pts);
   const poly = $("zones").querySelector(`polygon[data-id="${id}"]`);
   if (poly) poly.setAttribute("points", pts.map((p) => p.join(",")).join(" "));
   $("zones").querySelectorAll(`.zone-pt[data-id="${id}"]`).forEach((h) => {
@@ -687,7 +706,7 @@ $("zones").onpointerdown = (e) => {
 };
 $("zones").onpointermove = (e) => {
   if (!drag) return;
-  const dx = ((e.clientX - drag.px) / drag.rw) * 100;
+  const dx = ((e.clientX - drag.px) / drag.rw) * 100 * (side === "left" ? -1 : 1);
   const dy = ((e.clientY - drag.py) / drag.rh) * 100;
   const pts = drag.pts.map((p) => p.slice());
   if (drag.i == null) pts.forEach((p) => { p[0] += dx; p[1] += dy; });
@@ -764,6 +783,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 renderGoal();
+renderSupport();
 updateTapHint();
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
