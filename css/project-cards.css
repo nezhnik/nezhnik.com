@@ -1,0 +1,63 @@
+/* «Ещё проекты» — обёртка панели. Карточки = тот же компонент, что на главной:
+   renderWorkCard (work-cards.js) + все стили/брейкпoинты из css/pages/home.css (.home-project-card*) */
+
+/* Hero cover на страницах кейсов — те же скругления, что у карточек на главной */
+.glass-snapshot-scene {
+  --v2-radius: clamp(32px, 2.34vw, 48px);
+}
+
+/* Hero — заголовок и метаданные по центру на всех страницах проектов */
+.main-screen.project .text_block_main.project,
+.main-screen.project .logo-or-project-name.project,
+.main-screen.project .div-block-11.project {
+  align-items: center;
+  text-align: center;
+}
+
+.main-screen.project .h1.project {
+  text-align: center;
+}
+
+.main-screen.project .p_card_timeandcompany.project {
+  text-align: center;
+}
+
+.glass-snapshot-scene .image-main.project:not(._100) {
+  border-radius: var(--v2-radius);
+}
+
+@media screen and (max-width: 767px) {
+  .glass-snapshot-scene {
+    --v2-radius: 24px;
+  }
+}
+
+.more-peojects.project {
+  /* Как main.home: один слой боковых отступов, те же переменные */
+  --v2-pad: clamp(16px, 1.5625vw, 32px);
+  --v2-cards-gap: clamp(16px, 2.2vw + 8px, 48px);
+  --v2-radius: clamp(32px, 2.34vw, 48px);
+  --v2-max: 1984px;
+  padding-left: var(--v2-pad) !important;
+  padding-right: var(--v2-pad) !important;
+  box-sizing: border-box;
+}
+
+.more-peojects .home-works__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-cards-gap);
+  align-self: stretch;
+  width: 100%;
+  max-width: var(--v2-max);
+  margin-inline: auto;
+  padding-left: 0;
+  padding-right: 0;
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 767px) {
+  .more-peojects.project {
+    --v2-radius: 24px;
+  }
+}
