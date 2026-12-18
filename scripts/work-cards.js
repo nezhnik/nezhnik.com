@@ -424,17 +424,21 @@
 
     var FADE_MS = 480;
     var transitioning = false;
-    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    function setActiveTab(tab) {
-      var id = tab.getAttribute('data-tab');
-
+    function selectTab(tab) {
+      tab.parentElement.classList.toggle('is-personal', tab.getAttribute('data-tab') === 'personal');
       tabs.forEach(function (t) {
         var active = t === tab;
         t.classList.toggle('is-active', active);
         t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.tabIndex = active ? 0 : -1;
       });
+    }
 
+    function setActiveTab(tab) {
+      var id = tab.getAttribute('data-tab');
+      selectTab(tab);
       panelsRoot.querySelectorAll('.home-works__panel').forEach(function (panel) {
         var active = panel.getAttribute('data-panel') === id;
         panel.classList.toggle('is-active', active);
@@ -467,7 +471,17 @@
       transitioning = false;
     }
 
-    tabs.forEach(function (tab) {
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('keydown', function (event) {
+        var next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        if (transitioning) return;
+        var target = tabs[(next + tabs.length) % tabs.length];
+        target.focus();
+        target.click();
+      });
+
       tab.addEventListener('click', function () {
         if (tab.classList.contains('is-active') || transitioning) return;
 
@@ -478,17 +492,12 @@
 
         saveWorksTab(id);
 
-        tabs.forEach(function (t) {
-          var active = t === tab;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-
-        if (reducedMotion) {
+        if (reducedMotion.matches) {
           setActiveTab(tab);
           return;
         }
 
+        selectTab(tab);
         transitioning = true;
         fromPanel.hidden = false;
         toPanel.hidden = false;

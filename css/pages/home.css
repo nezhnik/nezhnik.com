@@ -258,28 +258,66 @@ main.glass-snapshot-scene.home {
 }
 
 /* Works */
+/* A single moving lens keeps the selected project group distinct. */
 .home-works__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(24px, 2.34vw, 40px);
-  margin-bottom: var(--v2-tabs-gap);
+  --rail: 5px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: var(--rail);
+  margin: 0 auto var(--v2-tabs-gap);
+  border-radius: 999px;
+  background: linear-gradient(175deg, #e8ebf0, #f3f5f8);
+  box-shadow: inset 0 1px 3px #14213616, inset 0 0 0 1px #0e234306;
+}
+
+.home-works__tabs::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: var(--rail);
+  bottom: var(--rail);
+  left: var(--rail);
+  width: calc(50% - var(--rail));
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 82% 115%, #ccdeef69, transparent 53%),
+    linear-gradient(155deg, #fff 9%, #ffffff90 53%, #fff 98%);
+  box-shadow:
+    inset 1px 1.5px 1px #fff, inset -1px -1px 1px #fff,
+    inset 0 -4px 8px -4px #63749142, 0 2px 6px #293a5921, 0 0 0 .6px #243d5412;
+  transition: transform .42s cubic-bezier(.27, 1.35, .39, 1);
+}
+
+.home-works__tabs.is-personal::before,
+html.home-works-tab--personal .home-works__tabs::before {
+  transform: translateX(100%);
 }
 
 .home-works__tab {
+  position: relative;
   display: inline-flex;
+  justify-content: center;
   align-items: center;
-  gap: var(--v2-head-gap);
-  padding: 0;
+  white-space: nowrap;
+  min-height: 44px;
+  gap: clamp(5px, 1.4vw, 12px);
+  padding: clamp(8px, 1vw, 16px) clamp(10px, 3.2vw, 36px);
   border: 0;
+  border-radius: inherit;
   background: none;
   cursor: pointer;
   font-family: Montserrat, sans-serif;
   font-weight: 600;
-  font-size: var(--v2-head-size);
+  font-size: clamp(16px, 4.9vw, min(32px, var(--v2-head-size)));
   line-height: 1.15;
-  color: var(--v2-muted);
-  transition: color 0.2s ease;
+  color: #5e6270;
+  transition: color .2s ease, transform .2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .home-works__tab.is-active {
@@ -287,16 +325,37 @@ main.glass-snapshot-scene.home {
 }
 
 .home-works__tab-icon {
-  width: var(--v2-icon-size);
-  max-width: var(--v2-icon-size);
+  width: 1.1em;
   height: auto;
   flex: 0 0 auto;
-  filter: saturate(0.45);
-  transition: filter 0.2s ease;
+  filter: saturate(.45);
+  transition: filter .2s ease;
 }
 
 .home-works__tab.is-active .home-works__tab-icon {
   filter: none;
+}
+
+.home-works__tab:focus-visible {
+  outline: 2px solid #087bd8;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .home-works__tab:hover { color: #11111b; }
+  .home-works__tab:hover .home-works__tab-icon { filter: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-works__tab:active { transform: scale(.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-works__tabs::before, .home-works__tab, .home-works__tab-icon { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .home-works__tab.is-active { outline: 2px solid Highlight; }
 }
 
 .home-works__panels {
@@ -1128,10 +1187,6 @@ html.home-works-tab--personal .home-works__panels #home-personal-list {
     white-space: normal;
   }
 
-  .home-works__tabs {
-    gap: 20px;
-  }
-
   .home-project-card__stage {
     aspect-ratio: auto;
     height: 42vh;
@@ -1248,65 +1303,6 @@ html.home-works-tab--personal .home-works__panels #home-personal-list {
 
 .home-cta .button_primary_header .liquidGL-label--telegram {
   gap: 8px;
-}
-
-.home-cta .button_primary_header.liquidGL--primary {
-  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.09);
-  --glass-tint-lighten: 0;
-  --glass-tint-darken: 0;
-  --liquidgl-specular-opacity: 0.8;
-}
-
-/* Синее стекло как в мобильном хедере — перебивает glass-text-tone из glass-site.js */
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary .liquidGL-tint,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--black .liquidGL-tint,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--white .liquidGL-tint {
-  opacity: 1;
-  background:
-    linear-gradient(180deg, rgba(0, 145, 255, 0.9), rgba(0, 145, 255, 0.9)),
-    linear-gradient(180deg, rgba(153, 153, 153, 0.9), rgba(153, 153, 153, 0.9)),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75));
-  background-blend-mode: plus-darker, overlay, saturation, normal;
-}
-
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary .liquidGL-tint::before,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary .liquidGL-tint::after,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--black .liquidGL-tint::before,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--black .liquidGL-tint::after,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--white .liquidGL-tint::before,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--white .liquidGL-tint::after {
-  content: none;
-  display: none;
-}
-
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary .liquidGL-specular,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--black .liquidGL-specular,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--white .liquidGL-specular {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.44) 0%,
-    rgba(255, 255, 255, 0.14) 22%,
-    transparent 46%,
-    transparent 54%,
-    rgba(255, 255, 255, 0.06) 78%,
-    rgba(255, 255, 255, 0.3) 100%
-  );
-}
-
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary .liquidGL-rim,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--black .liquidGL-rim,
-.glass-site-page .home-cta .button_primary_header.liquidGL.liquidGL-apple.liquidGL--primary.glass-text-tone--white .liquidGL-rim {
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.38),
-    inset -1px -1px 0 rgba(255, 255, 255, 0.14);
-}
-
-.home-cta .button_primary_header.liquidGL--primary .liquidGL-label,
-.glass-site-page .home-cta .button_primary_header.liquidGL--primary.glass-text-tone--black .liquidGL-label,
-.glass-site-page .home-cta .button_primary_header.liquidGL--primary.glass-text-tone--white .liquidGL-label {
-  color: #fff;
-  text-shadow: none;
 }
 
 .home-cta .button_primary_header.liquidGL--primary .telegram-icon {

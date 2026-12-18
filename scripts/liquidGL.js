@@ -72,22 +72,31 @@
   class liquidGLRenderer {
     constructor(snapshotSelector, snapshotResolution = 1.0, rendererOptions = {}) {
       this._autoRecapture = rendererOptions.autoRecapture !== false;
+      this._autoRender = rendererOptions.autoRender !== false;
       this._deferSnapshot = rendererOptions.deferSnapshot === true;
+      this._onSnapshotClone = rendererOptions.onSnapshotClone;
       this.canvas = document.createElement("canvas");
       this.canvas.style.cssText = `position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;`;
       this.canvas.setAttribute("data-liquid-ignore", "");
-      document.body.appendChild(this.canvas);
-
       const ctxAttribs = {
         alpha: true,
         premultipliedAlpha: true,
         preserveDrawingBuffer: true,
       };
-      this.gl =
-        this.canvas.getContext("webgl2", ctxAttribs) ||
-        this.canvas.getContext("webgl", ctxAttribs) ||
-        this.canvas.getContext("experimental-webgl", ctxAttribs);
-      if (!this.gl) throw new Error("liquidGL: WebGL unavailable");
+      // Only install the canvas and listeners once the real context can draw.
+      try {
+        this.gl =
+          this.canvas.getContext("webgl2", ctxAttribs) ||
+          this.canvas.getContext("webgl", ctxAttribs) ||
+          this.canvas.getContext("experimental-webgl", ctxAttribs);
+        if (!this.gl) return;
+        this._initGL();
+      } catch (error) {
+        console.warn("liquidGL: Could not initialize the renderer.", error);
+        this.program = null;
+        return;
+      }
+      document.body.appendChild(this.canvas);
 
       this.lenses = [];
       this.texture = null;
@@ -97,27 +106,19 @@
       this.startTime = Date.now();
       this._scrollUpdateCounter = 0;
 
-      this._initGL();
-
       this.snapshotTarget =
         document.querySelector(snapshotSelector) || document.body;
       if (!this.snapshotTarget) this.snapshotTarget = document.body;
 
       this._isScrolling = false;
-      let lastScrollY = window.scrollY;
       let scrollTimeout;
-      const scrollCheck = () => {
-        if (window.scrollY !== lastScrollY) {
-          this._isScrolling = true;
-          lastScrollY = window.scrollY;
-          clearTimeout(scrollTimeout);
-          scrollTimeout = setTimeout(() => {
-            this._isScrolling = false;
-          }, 200);
-        }
-        requestAnimationFrame(scrollCheck);
-      };
-      requestAnimationFrame(scrollCheck);
+      window.addEventListener("scroll", () => {
+        this._isScrolling = true;
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+          this._isScrolling = false;
+        }, 200);
+      }, { passive: true });
 
       const onResize = debounce(() => {
         if (this._capturing || this._isScrolling) return;
@@ -173,6 +174,19 @@
         this.snapshotTarget.querySelectorAll("video")
       );
       this._videoNodes = this._videoNodes.filter((v) => !this._isIgnored(v));
+      if (!this._autoRender && this._videoNodes.length) {
+        this._pendingVideos = new WeakSet();
+        this._videoNodes.forEach((video) => {
+          const refresh = () => {
+            if (!this.useExternalTicker && this._videoUnderLens(video.getBoundingClientRect())) {
+              this.render();
+            }
+          };
+          for (const event of ["loadeddata", "playing", "seeked", "pause"]) {
+            video.addEventListener(event, refresh);
+          }
+        });
+      }
       this._tmpCanvas = document.createElement("canvas");
       this._tmpCtx = this._tmpCanvas.getContext("2d");
 
@@ -241,15 +255,19 @@
     _initGL() {
       const vsSource = `
         attribute vec2 a_position;
-        varying vec2 v_uv;
+        varying mediump vec2 v_uv;
         void main(){
           v_uv = (a_position + 1.0) * 0.5;
           gl_Position = vec4(a_position, 0.0, 1.0);
         }`;
 
       const fsSource = `
-        precision mediump float;
-        varying vec2 v_uv;
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+        varying mediump vec2 v_uv;
         uniform sampler2D u_tex;
         uniform vec2  u_resolution;
         uniform vec2  u_textureResolution;
@@ -261,6 +279,7 @@
         uniform float u_radius;
         uniform float u_time;
         uniform bool  u_specular;
+        uniform vec2  u_light;
         uniform float u_revealProgress;
         uniform int   u_revealType;
         uniform float u_tiltX;
@@ -274,33 +293,15 @@
         uniform float u_bevelApple;
         uniform float u_saturationBoost;
 
-        float udRoundBox( vec2 p, vec2 b, float r ) {
-          return length(max(abs(p)-b+r,0.0))-r;
-        }
-
         float random(vec2 st) {
           return fract(sin(dot(st.xy, vec2(12.9898,78.233))) * 43758.5453123);
         }
 
-        float edgeFactor(vec2 uv, float radius_px){
-          vec2 p_px = (uv - 0.5) * u_resolution;
-          vec2 b_px = 0.5 * u_resolution;
-          float d = -udRoundBox(p_px, b_px, radius_px);
-          float bevel_px = u_bevelWidth * min(u_resolution.x, u_resolution.y);
-          return 1.0 - smoothstep(0.0, bevel_px, d);
-        }
-        void main(){
+        vec4 classicSurface(float sdfIn, float bevel_px){
           vec2 p = v_uv - 0.5;
           p.x *= u_resolution.x / u_resolution.y;
 
-          vec2 p_px = (v_uv - 0.5) * u_resolution;
-          vec2 b_px = 0.5 * u_resolution;
-          float dmask = udRoundBox(p_px, b_px, u_radius);
-          float sdfIn = max(0.0, -dmask);
-          float bevel_px = u_bevelWidth * min(u_resolution.x, u_resolution.y);
-
-          float edge = edgeFactor(v_uv, u_radius);
-          float min_dimension = min(u_resolution.x, u_resolution.y);
+          float edge = 1.0 - smoothstep(0.0, bevel_px, sdfIn);
           float offsetAmt = (edge * u_refraction + pow(edge, 10.0) * u_bevelDepth);
           float vx = v_uv.x - 0.5;
           float vy = v_uv.y - 0.5;
@@ -308,23 +309,9 @@
           float ayNorm = abs(vy);
           float dist = length(p);
           float centreBlend = smoothstep(0.15, 0.45, dist);
-          float capFeatherBase = smoothstep(0.0, max(4.0, bevel_px * 1.15), sdfIn);
-          float capAx = smoothstep(0.52, 0.9, axNorm);
-          float capFeather = u_bevelApple > 0.5
-            ? mix(1.0, capFeatherBase, capAx * 0.9)
-            : capFeatherBase;
+          float capFeather = smoothstep(0.0, max(4.0, bevel_px * 1.15), sdfIn);
           vec2 bezelOffset;
-
-          if (u_bevelApple > 0.5) {
-            float sdfEps = 1.4;
-            float sdf0 = udRoundBox(p_px, b_px, u_radius);
-            float sdfX = udRoundBox(p_px + vec2(sdfEps, 0.0), b_px, u_radius);
-            float sdfY = udRoundBox(p_px + vec2(0.0, sdfEps), b_px, u_radius);
-            vec2 sdfGrad = vec2(sdfX - sdf0, sdfY - sdf0);
-            float gradLen = length(sdfGrad);
-            vec2 sdfNormal = gradLen > 0.0005 ? normalize(sdfGrad) : vec2(0.0);
-            bezelOffset = sdfNormal * offsetAmt * capFeather * 0.92;
-          } else if (u_bevelFlat > 0.5) {
+          if (u_bevelFlat > 0.5) {
             float signY = vy > 0.0 ? 1.0 : -1.0;
             bezelOffset = vec2(0.0, signY * offsetAmt * 0.58 * capFeather);
           } else {
@@ -344,12 +331,9 @@
           float lensMask = u_lensConcave > 0.5 ? concaveMask : lensDome;
           float lensStrength = u_centerRefraction * lensMask;
           float lensSign = u_lensConcave > 0.5 ? -1.0 : 1.0;
-          vec2 domeOffset = vec2(0.0);
-          if (u_bevelApple < 0.5) {
-            domeOffset = u_bevelFlat > 0.5
-              ? vec2(0.0, vy * lensStrength * 0.28 * lensSign * capFeather)
-              : vec2(vx * lensStrength * 0.32 * lensSign, vy * lensStrength * 0.22 * lensSign);
-          }
+          vec2 domeOffset = u_bevelFlat > 0.5
+            ? vec2(0.0, vy * lensStrength * 0.28 * lensSign * capFeather)
+            : vec2(vx * lensStrength * 0.32 * lensSign, vy * lensStrength * 0.22 * lensSign);
           vec2 offset = bezelOffset + domeOffset;
 
           float tiltRefractionScale = 0.05;
@@ -365,9 +349,9 @@
           vec2 refracted = mapped + offset - tiltOffset;
 
           float oob = max(max(-refracted.x, refracted.x - 1.0), max(-refracted.y, refracted.y - 1.0));
-          float oobFade = (u_bevelFlat > 0.5 || u_bevelApple > 0.5) ? 0.05 : 0.01;
+          float oobFade = (u_bevelFlat > 0.5) ? 0.05 : 0.01;
           float blend = 1.0 - smoothstep(0.0, oobFade, oob);
-          float refractMix = blend * ((u_bevelFlat > 0.5 || u_bevelApple > 0.5) ? capFeather : 1.0);
+          float refractMix = blend * ((u_bevelFlat > 0.5) ? capFeather : 1.0);
           vec2 sampleUV = mix(mapped, refracted, refractMix);
 
           vec4 baseCol   = texture2D(u_tex, mapped);
@@ -400,54 +384,111 @@
               refrCol = baseCol;
           }
 
-          float diff = clamp(length(refrCol.rgb - baseCol.rgb) * 4.0, 0.0, 1.0);
-
-          float antiHalo = (1.0 - centreBlend) * diff;
-
-          vec4 final = refrCol;
-
-          float rimEdge = 1.0 - smoothstep(0.0, bevel_px * 1.05, sdfIn);
-
+          vec4 color = refrCol;
           if (u_bevelFlat > 0.5) {
             float edgePreserve = smoothstep(0.0, max(4.5, bevel_px * 0.9), sdfIn);
-            final = mix(baseCol, refrCol, edgePreserve);
-          } else if (u_bevelApple > 0.5) {
-            float axDiag = abs(vx - vy);
-            float light135 = clamp(1.0 - axDiag * 1.35, 0.0, 1.0);
-            light135 = mix(0.38, 1.0, light135);
-            float rimLight = rimEdge * light135;
-            vec3 chromaRim = (refrCol.rgb - baseCol.rgb) * rimLight * 0.2;
-            final.rgb += chromaRim;
-            final.rgb += rimLight * refrCol.rgb * 0.04;
+            color = mix(baseCol, refrCol, edgePreserve);
           }
-
-          if (u_saturationBoost > 1.001) {
-            float luma = dot(final.rgb, vec3(0.299, 0.587, 0.114));
-            final.rgb = mix(vec3(luma), final.rgb, u_saturationBoost);
-          }
-
-          float inShape = (u_bevelFlat > 0.5 || u_bevelApple > 0.5)
-            ? 1.0 - smoothstep(-1.0, 1.0, dmask)
-            : 1.0 - step(0.0, dmask);
 
           if (u_specular) {
             vec2 lp1 = vec2(sin(u_time*0.2), cos(u_time*0.3))*0.6 + 0.5;
             vec2 lp2 = vec2(sin(u_time*-0.4+1.5), cos(u_time*0.25-0.5))*0.6 + 0.5;
             float h = 0.0;
-            h += smoothstep(0.4,0.0,distance(v_uv, lp1))*0.1;
-            h += smoothstep(0.5,0.0,distance(v_uv, lp2))*0.08;
-            final.rgb += h;
+            h += (1.0 - smoothstep(0.0,0.4,distance(v_uv, lp1)))*0.1;
+            h += (1.0 - smoothstep(0.0,0.5,distance(v_uv, lp2)))*0.08;
+            color.rgb += h;
           }
 
-          if (u_revealType == 1) {
-              final.rgb *= u_revealProgress;
-              final.a  *= u_revealProgress;
+          return color;
+        }
+
+        // p and the normal both point down the screen in Y, like the snapshot.
+        // Work in lens pixels until the last step, independently of page length.
+        vec4 glassSurface(vec2 p, vec2 normal, float depth, float bevel, float size) {
+          vec2 uvPerPx = u_bounds.zw / u_resolution;
+          vec2 mapped = u_bounds.xy + 0.5 * u_bounds.zw
+                      + p * uvPerPx / max(0.68, u_magnify);
+          float t = clamp(1.0 - depth / bevel, 0.0, 1.0);
+          float slope = t * t * (2.0 - t);
+          float facing = sqrt(max(0.0, 1.0 - slope * slope));
+
+          // Follow the inward ray through a rounded glass shoulder (IOR 1.49).
+          // The shoulder meets the flat face with zero slope.
+          vec3 ray = refract(vec3(0.0, 0.0, -1.0),
+                             vec3(normal * slope, facing), 1.0 / 1.49);
+          float thickness = size * clamp(40.0 * u_refraction
+                              + 3.0 * u_bevelDepth * slope * slope, -0.4, 0.4);
+          vec2 bend = ray.xy * (thickness / max(0.5, -ray.z));
+          vec2 tilt = tan(radians(vec2(u_tiltY, -u_tiltX))) * size * 0.25;
+          vec2 uv = mapped + (bend - tilt) * uvPerPx;
+
+          // Stable five-tap softening. Preserve a clear centre at zero frost.
+          vec4 col = texture2D(u_tex, uv);
+          if (u_frost > 0.0) {
+            vec2 r = uvPerPx * (size * 0.055 * u_frost);
+            col = col * 0.4 + 0.15 * (
+                texture2D(u_tex, uv + r) + texture2D(u_tex, uv - r)
+              + texture2D(u_tex, uv + vec2(r.x, -r.y))
+              + texture2D(u_tex, uv + vec2(-r.x, r.y)));
+          }
+          // Blue bends slightly more than red, only along the curved rim.
+          if (slope > 0.0) {
+            vec2 split = bend * uvPerPx * 0.065;
+            vec2 rb = vec2(texture2D(u_tex, uv - split).r, texture2D(u_tex, uv + split).b);
+            col.rb = mix(col.rb, rb, 0.45 * slope);
+          }
+          if (col.a < 0.1) col = texture2D(u_tex, mapped);
+
+          col.rgb *= col.a;
+          if (u_specular) {
+            // Fixed upper-left key and a softer reflected light opposite it.
+            // Optional pointer coordinates use the same screen axes as p.
+            vec2 light = normalize(vec2(-0.57, -0.82)
+                                  + 0.65 * clamp(u_light, -1.0, 1.0));
+            float alignment = dot(normal, light);
+            float key = pow(max(0.0, alignment), 8.0);
+            float fill = pow(max(0.0, -alignment), 12.0);
+            float fresnel = 0.04 + 0.96 * pow(1.0 - facing, 5.0);
+            float glint = slope * (fresnel + 0.38 * key + 0.19 * fill);
+            float shade = 0.10 * slope * (1.0 - 0.85 * key);
+
+            // Premultiplied layers also work over transparent snapshot regions.
+            col = mix(col, vec4(0.08, 0.10, 0.16, 1.0), shade);
+            col = mix(col, vec4(1.0), min(0.85, glint));
+          }
+          return col;
+        }
+
+        void main(){
+          vec2 p_px = (v_uv - 0.5) * vec2(1.0, -1.0) * u_resolution;
+          float size = min(u_resolution.x, u_resolution.y);
+          float radius = clamp(u_radius, 0.0, 0.5 * size);
+          vec2 q = abs(p_px) - 0.5 * u_resolution + radius;
+          vec2 radial = max(q, 0.0);
+          float len = length(radial);
+          float dmask = len + min(max(q.x, q.y), 0.0) - radius;
+          float sdfIn = max(0.0, -dmask);
+          float bevel_px = max(0.001, u_bevelWidth * size);
+          vec4 color;
+
+          if (u_bevelApple > 0.5) {
+            // Analytic gradient of the rounded rectangle's signed distance.
+            vec2 axis = q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+            vec2 normal = sign(p_px) * (len > 0.0 ? radial / max(len, 0.0001) : axis);
+            color = glassSurface(p_px, normal, sdfIn, bevel_px, size);
+          } else {
+            color = classicSurface(sdfIn, bevel_px);
           }
 
-          final.rgb *= inShape;
-          final.a   *= inShape;
-
-          gl_FragColor = final;
+          if (u_saturationBoost > 1.001) {
+            float luma = dot(color.rgb, vec3(0.299, 0.587, 0.114));
+            color.rgb = clamp(mix(vec3(luma), color.rgb, u_saturationBoost), 0.0, color.a);
+          }
+          float inShape = (u_bevelFlat > 0.5 || u_bevelApple > 0.5)
+            ? 1.0 - smoothstep(-1.0, 1.0, dmask)
+            : 1.0 - step(0.0, dmask);
+          if (u_revealType == 1) inShape *= u_revealProgress;
+          gl_FragColor = color * inShape;
         }`;
 
       this.program = createProgram(this.gl, vsSource, fsSource);
@@ -481,6 +522,7 @@
         radius: gl.getUniformLocation(this.program, "u_radius"),
         time: gl.getUniformLocation(this.program, "u_time"),
         specular: gl.getUniformLocation(this.program, "u_specular"),
+        light: gl.getUniformLocation(this.program, "u_light"),
         revealProgress: gl.getUniformLocation(this.program, "u_revealProgress"),
         revealType: gl.getUniformLocation(this.program, "u_revealType"),
         tiltX: gl.getUniformLocation(this.program, "u_tiltX"),
@@ -513,8 +555,6 @@
     async captureSnapshot() {
       if (this._capturing || typeof html2canvas === "undefined") return;
       this._capturing = true;
-
-      const undos = [];
 
       const attemptCapture = async (
         attempt = 1,
@@ -558,9 +598,6 @@
           }
           this.scaleFactor = Math.max(0.1, scale);
 
-          this.canvas.style.visibility = "hidden";
-          undos.push(() => (this.canvas.style.visibility = "visible"));
-
           const lensElements = this.lenses
             .flatMap((lens) => [lens.el, lens._shadowEl])
             .filter(Boolean);
@@ -599,6 +636,7 @@
           const snapCanvas = await html2canvas(this.snapshotTarget, {
             allowTaint: false,
             useCORS: true,
+            imageTimeout: 5000,
             backgroundColor: null,
             removeContainer: true,
             width: fullW,
@@ -607,6 +645,7 @@
             scrollY: 0,
             scale: scale,
             ignoreElements: ignoreElementsFunc,
+            onclone: this._onSnapshotClone,
           });
 
           this._uploadTexture(snapCanvas);
@@ -624,9 +663,6 @@
             return false;
           }
         } finally {
-          for (let i = undos.length - 1; i >= 0; i--) {
-            undos[i]();
-          }
           this._capturing = false;
         }
       };
@@ -723,12 +759,11 @@
       const time = (Date.now() - this.startTime) / 1000;
       gl.uniform1f(this.u.time, time);
 
-      this._updateDynamicVideos();
-
-      this._updateDynamicNodes();
+      this.lenses.forEach((lens) => lens.updateMetrics());
+      if (this._videoNodes.length) this._updateDynamicVideos();
+      if (this._dynamicNodes.length) this._updateDynamicNodes();
 
       this.lenses.forEach((lens) => {
-        lens.updateMetrics();
         if (lens._mirrorActive && lens._mirrorClipUpdater) {
           lens._mirrorClipUpdater();
         }
@@ -782,7 +817,7 @@
     _renderLens(lens) {
       const gl = this.gl;
       const rect = lens.rectPx;
-      if (!rect) return;
+      if (!rect || rect.width < 1 || rect.height < 1) return;
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
 
@@ -810,6 +845,9 @@
         this.canvas.height - (rect.top + overscrollY + rect.height) * dpr;
       const w = rect.width * dpr;
       const h = rect.height * dpr;
+      if (x + w <= 0 || y + h <= 0 || x >= this.canvas.width || y >= this.canvas.height) {
+        return;
+      }
 
       gl.viewport(x, y, w, h);
       gl.uniform2f(this.u.res, w, h);
@@ -837,6 +875,7 @@
       gl.uniform1f(this.u.frost, lens.options.frost);
       gl.uniform1f(this.u.radius, lens.radiusGl);
       gl.uniform1i(this.u.specular, lens.options.specular ? 1 : 0);
+      gl.uniform2f(this.u.light, lens.lightX || 0, lens.lightY || 0);
       gl.uniform1f(this.u.revealProgress, lens._revealProgress || 1.0);
       gl.uniform1i(this.u.revealType, lens.revealTypeIndex || 0);
 
@@ -900,8 +939,31 @@
     }
 
     /* ----------------------------- */
+    _videoUnderLens(rect) {
+      if (rect.width <= 0 || rect.height <= 0) return false;
+      return this.lenses.some(({ rectPx: lens }) => lens &&
+        Math.max(0, rect.left, lens.left) < Math.min(innerWidth, rect.right, lens.left + lens.width) &&
+        Math.max(0, rect.top, lens.top) < Math.min(innerHeight, rect.bottom, lens.top + lens.height)
+      );
+    }
+
+    // On-demand mode only keeps drawing while a lens covers playing media.
+    _nextVideoFrame(video) {
+      if (this._autoRender || this.useExternalTicker || video.paused || video.ended ||
+          this._pendingVideos.has(video)) return;
+      this._pendingVideos.add(video);
+      const redraw = () => {
+        this._pendingVideos.delete(video);
+        if (!this.useExternalTicker && this._videoUnderLens(video.getBoundingClientRect())) {
+          this.render();
+        }
+      };
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(redraw);
+      else requestAnimationFrame(redraw);
+    }
+
     _updateDynamicVideos() {
-      if (this._isScrolling && this._scrollUpdateCounter % 2 !== 0) return;
+      if (this._autoRender && this._isScrolling && this._scrollUpdateCounter % 2 !== 0) return;
       if (
         !this.texture ||
         !this.staticSnapshotCanvas ||
@@ -922,6 +984,8 @@
         if (this._isIgnored(vid) || vid.readyState < 2) return;
 
         const rect = vid.getBoundingClientRect();
+        if (!this._videoUnderLens(rect)) return;
+        this._nextVideoFrame(vid);
         const texX = (rect.left - snapRect.left) * this.scaleFactor;
         const texY = (rect.top - snapRect.top) * this.scaleFactor;
         const texW = rect.width * this.scaleFactor;
@@ -1618,7 +1682,7 @@
         brPx = parseFloat(brRaw);
       }
       const maxAllowedCss = Math.min(rect.width, rect.height) * 0.5;
-      this.radiusCss = Math.min(brPx, maxAllowedCss);
+      this.radiusCss = Math.min(Math.max(0, brPx || 0), maxAllowedCss);
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       this.radiusGl = this.radiusCss * dpr;
@@ -2130,23 +2194,25 @@
       bevelApple: false,
       saturationBoost: 1.0,
       autoRecapture: true,
+      autoRender: true,
       deferSnapshot: false,
       on: {},
     };
     const options = { ...defaults, ...userOptions };
 
-    if (typeof window.__liquidGLNoWebGL__ === "undefined") {
-      const testCanvas = document.createElement("canvas");
-      const testCtx =
-        testCanvas.getContext("webgl2") ||
-        testCanvas.getContext("webgl") ||
-        testCanvas.getContext("experimental-webgl");
-      window.__liquidGLNoWebGL__ = !testCtx;
+    let renderer = window.__liquidGLRenderer__;
+    if (!renderer && !window.__liquidGLNoWebGL__) {
+      renderer = new liquidGLRenderer(options.snapshot, options.resolution, {
+        autoRecapture: options.autoRecapture,
+        autoRender: options.autoRender,
+        deferSnapshot: options.deferSnapshot,
+        onSnapshotClone: options.onSnapshotClone,
+      });
+      window.__liquidGLNoWebGL__ = !renderer.program;
+      if (renderer.program) window.__liquidGLRenderer__ = renderer;
     }
 
-    const noWebGL = window.__liquidGLNoWebGL__;
-
-    if (noWebGL) {
+    if (window.__liquidGLNoWebGL__) {
       console.warn(
         "liquidGL: WebGL not available – falling back to CSS backdrop-filter."
       );
@@ -2163,15 +2229,6 @@
         : Array.from(fallbackNodes);
     }
 
-    let renderer = window.__liquidGLRenderer__;
-    if (!renderer) {
-      renderer = new liquidGLRenderer(options.snapshot, options.resolution, {
-        autoRecapture: options.autoRecapture,
-        deferSnapshot: options.deferSnapshot,
-      });
-      window.__liquidGLRenderer__ = renderer;
-    }
-
     const nodeList = document.querySelectorAll(options.target);
     if (!nodeList || nodeList.length === 0) {
       console.warn(
@@ -2184,7 +2241,7 @@
       renderer.addLens(el, options)
     );
 
-    if (!renderer._rafId && !renderer.useExternalTicker) {
+    if (renderer._autoRender && !renderer._rafId && !renderer.useExternalTicker) {
       const loop = () => {
         renderer.render();
         renderer._rafId = requestAnimationFrame(loop);

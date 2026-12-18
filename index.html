@@ -34,9 +34,9 @@
 <link href="images/home/misha-nezhnik-poster.webp" rel="preload" as="image" type="image/webp"/>
 <link href="fonts-local.css?v=20260702" rel="stylesheet" type="text/css"/>
 <link href="css/pages/index.css?v=20260702" rel="stylesheet" type="text/css"/>
-<link href="css/site-core.css?v=20260702" rel="stylesheet" type="text/css"/>
-<link href="css/pages/home.css?v=20261219" rel="stylesheet" type="text/css"/>
-<link href="scripts/liquidGL.js?v=20260702" rel="preload" as="script"/>
+<link href="css/site-core.css?v=20261219g" rel="stylesheet" type="text/css"/>
+<link href="css/pages/home.css?v=20261219g" rel="stylesheet" type="text/css"/>
+<link href="scripts/liquidGL.js?v=20261219g" rel="preload" as="script"/>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var scene = document.querySelector('.glass-snapshot-scene');
@@ -210,15 +210,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <section class="home-works" id="works">
 <div class="home-works__tabs" role="tablist" aria-label="Проекты">
-<button class="home-works__tab is-active" type="button" role="tab" aria-selected="true" data-tab="work"><img alt="" class="home-works__tab-icon" src="images/home/works-icon.png" width="44" height="44"/>Рабочие</button>
-<button class="home-works__tab" type="button" role="tab" aria-selected="false" data-tab="personal"><img alt="" class="home-works__tab-icon" src="images/home/personal-icon.png" width="44" height="44"/>Личные</button>
+<button class="home-works__tab is-active" type="button" role="tab" id="tab-work" aria-controls="home-work-list" aria-selected="true" tabindex="0" data-tab="work"><img alt="" class="home-works__tab-icon" src="images/home/works-icon.png" width="44" height="44"/>Рабочие</button>
+<button class="home-works__tab" type="button" role="tab" id="tab-personal" aria-controls="home-personal-list" aria-selected="false" tabindex="-1" data-tab="personal"><img alt="" class="home-works__tab-icon" src="images/home/personal-icon.png" width="44" height="44"/>Личные</button>
 </div>
 <!--
   Карточка: __stage > __bg + __copy (HTML) + __device(s). Слои: cards-layers.js
 -->
 <div class="home-works__panels">
-<div class="home-works__panel is-active" role="tabpanel" data-panel="work" id="home-work-list"></div>
-<div class="home-works__panel" role="tabpanel" data-panel="personal" id="home-personal-list" hidden></div>
+<div class="home-works__panel is-active" role="tabpanel" aria-labelledby="tab-work" data-panel="work" id="home-work-list"></div>
+<div class="home-works__panel" role="tabpanel" aria-labelledby="tab-personal" data-panel="personal" id="home-personal-list" hidden></div>
 </div>
 <noscript>
 <ul>
@@ -326,10 +326,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <script src="scripts/site-images.js?v=20260702" defer></script>
 <script src="scripts/cards-layers.js?v=20261219gh" defer></script>
-<script src="scripts/work-cards.js?v=20261219gh" defer></script>
+<script src="scripts/work-cards.js?v=20261219g" defer></script>
 <script src="scripts/hero-video.js?v=20260702" defer></script>
 <script src="scripts/html2canvas.min.js?v=20260702" defer></script>
-<script src="scripts/liquidGL.js?v=20260702" defer></script>
-<script src="scripts/glass-site.js?v=20260702" defer></script>
+<script src="scripts/liquidGL.js?v=20261219g" defer></script>
+<script src="scripts/glass-controls.js?v=20261219g" defer></script>
+<script src="scripts/glass-site.js?v=20261219g" defer></script>
 </body>
 </html>

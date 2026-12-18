@@ -1,27 +1,17 @@
-/**
- * liquidGL — интеграция на дубль главной (glass-site/).
- * Snapshot: один полный final-снимок всей .glass-snapshot-scene (вся высота, все img eager).
- *
- * Перенос на прод (nezhnik.com): вынести glass-site.js/css + scripts/ в общий бандл;
- * на страницах со стеклом — .glass-snapshot-scene, .liquidGL-apple, локальные img (без CDN);
- * Spline/тяжёлые блоки — data-liquid-ignore + отложенная загрузка.
- */
+/* Shared refraction layer for the fixed header. In-flow actions use native
+ * backdrop-filter so they stay inside the page's stacking context. */
 (function () {
   'use strict';
 
   var PARAMS = {
-    borderRadius: 300,
-    refraction: 0.0045,
-    bevelDepth: 0,
-    bevelWidth: 0.11,
-    magnify: 1.02,
-    saturationBoost: 1.15,
-    frost: 0.55,
+    refraction: 0.0065,
+    bevelDepth: 0.012,
+    bevelWidth: 0.185,
+    magnify: 1.035,
+    saturationBoost: 1.12,
+    frost: 0.42,
     resolution: 1.35,
-    tintOpacity: 0,
-    specularOpacity: 0.5,
-    tiltFactor: 4,
-    specular: false,
+    specular: true,
     shadow: false,
     tilt: false
   };
@@ -34,23 +24,12 @@
   var TONE_LUM_TO_WHITE = 0.36;
   var TONE_LUM_TO_BLACK = 0.52;
   var TONE_LUM_SMOOTH = 0.12;
-  var BACKDROP_FILL_SMOOTH = 0.2;
-  var BACKDROP_LIGHTEN_MAX = 0.28;
-  var BACKDROP_DARKEN_MAX = 0.24;
-  var BACKDROP_DARK_FAINT_LIGHTEN = 0.09;
   var lastToneScrollY = -1;
-  var inited = false;
   var snapshotReady = false;
-  var resetLiquidHoverOnScroll = null;
   var recaptureScrollTimer = null;
 
-  /* Apple CSS specular — только opacity блика, WebGL-физика из PARAMS */
-  var APPLE_GLASS_SPECULAR = {
-    light: 0.8,
-    dark: 0.6
-  };
-
-  var MAX_FINAL_RECAPTURES = 10;
+  var LENSES = '.header .liquidGL-apple';
+  var MAX_FINAL_RECAPTURES = 3;
 
   var SNAPSHOT = {
     phase: 'idle',
@@ -59,87 +38,10 @@
     resizeHooked: false
   };
 
-  var captureStyleEl = null;
   var splineActivated = false;
 
   function getRenderer() {
     return window.__liquidGLRenderer__ || null;
-  }
-
-  function forEachLens(fn) {
-    var renderer = getRenderer();
-    if (!renderer || !renderer.lenses) return;
-    renderer.lenses.forEach(fn);
-  }
-
-  function setCssVar(name, value) {
-    document.documentElement.style.setProperty(name, String(value));
-  }
-
-  function applyBorderRadius(value) {
-    var px = value + 'px';
-    document.querySelectorAll('.liquidGL-apple:not(.liquidGL--icon)').forEach(function (el) {
-      el.style.borderRadius = px;
-    });
-    forEachLens(function (lens) {
-      lens.updateMetrics();
-    });
-  }
-
-  function applyCssLayers() {
-    setCssVar('--liquidgl-radius', PARAMS.borderRadius + 'px');
-    setCssVar('--liquidgl-tint-opacity', PARAMS.tintOpacity);
-    setCssVar('--liquidgl-specular-opacity', PARAMS.specularOpacity);
-    applyBorderRadius(PARAMS.borderRadius);
-  }
-
-  function applyLensOptions() {
-    forEachLens(function (lens) {
-      lens.options.refraction = PARAMS.refraction;
-      lens.options.bevelDepth = PARAMS.bevelDepth;
-      lens.options.bevelWidth = PARAMS.bevelWidth;
-      lens.options.magnify = PARAMS.magnify;
-      lens.options.centerRefraction = 0;
-      lens.options.lensSpread = 0;
-      lens.options.lensCurve = 0;
-      lens.options.lensConcave = false;
-      lens.options.bevelFlat = false;
-      lens.options.bevelApple = true;
-      lens.options.saturationBoost = PARAMS.saturationBoost;
-      lens.options.frost = PARAMS.frost;
-      lens.options.tiltFactor = PARAMS.tiltFactor;
-      lens.options.specular = PARAMS.specular;
-      lens.setShadow(PARAMS.shadow);
-      lens.setTilt(PARAMS.tilt);
-    });
-  }
-
-  function syncCanvasLayer() {
-    var renderer = getRenderer();
-    if (!renderer || !renderer.canvas) return;
-    var maxZ = 0;
-    renderer.lenses.forEach(function (lens) {
-      var node = lens.el;
-      while (node && node !== document.body) {
-        var style = window.getComputedStyle(node);
-        if (style.position !== 'static' && style.zIndex !== 'auto') {
-          var z = parseInt(style.zIndex, 10);
-          if (!isNaN(z) && z > maxZ) maxZ = z;
-        }
-        node = node.parentElement;
-      }
-    });
-    renderer.canvas.style.zIndex = String(maxZ > 0 ? maxZ - 1 : 4);
-  }
-
-  function forceReveal(renderer) {
-    if (!renderer) return;
-    renderer.lenses.forEach(function (lens) {
-      lens._revealProgress = 1;
-      lens.el.style.opacity = lens.originalOpacity || '1';
-      if (lens._shadowEl) lens._shadowEl.style.opacity = '1';
-    });
-    if (renderer.canvas) renderer.canvas.style.opacity = '1';
   }
 
   function getScene() {
@@ -162,7 +64,7 @@
     var imgs = getSceneImages(scene);
     if (!imgs.length) return true;
     return imgs.every(function (img) {
-      return img.complete && img.naturalWidth > 0;
+      return img.complete;
     });
   }
 
@@ -207,64 +109,17 @@
     });
   }
 
-  function injectCaptureStyles() {
-    if (captureStyleEl) return;
-    captureStyleEl = document.createElement('style');
-    captureStyleEl.id = 'glass-capture-fix';
-    captureStyleEl.textContent = [
-      '.glass-snapshot-scene [data-w-id] {',
-      '  opacity: 1 !important;',
-      '  transform: none !important;',
-      '  filter: none !important;',
-      '}',
-      '.glass-snapshot-scene .project_card_bento,',
-      '.glass-snapshot-scene .project_card_bento *,',
-      '.glass-snapshot-scene .home-project-card,',
-      '.glass-snapshot-scene .home-project-card * {',
-      '  opacity: 1 !important;',
-      '}',
-      '.glass-snapshot-scene img {',
-      '  visibility: visible !important;',
-      '}',
-      '.glass-snapshot-scene video[data-liquid-ignore] {',
-      '  visibility: hidden !important;',
-      '  opacity: 0 !important;',
-      '}',
-      '.glass-snapshot-scene [data-liquid-poster] {',
-      '  visibility: visible !important;',
-      '  opacity: 1 !important;',
-      '}'
+  // Only the detached capture gets still images. Never flash the live video.
+  function prepareCapture(doc) {
+    var style = doc.createElement('style');
+    style.textContent = [
+      '.glass-snapshot-scene [data-w-id] { opacity:1!important; transform:none!important; filter:none!important }',
+      '.glass-snapshot-scene :is(.project_card_bento,.home-project-card),',
+      '.glass-snapshot-scene :is(.project_card_bento,.home-project-card) * { opacity:1!important }',
+      '.glass-snapshot-scene img { visibility:visible!important }',
+      '.glass-snapshot-scene [data-liquid-poster] { opacity:1!important }'
     ].join('\n');
-    document.head.appendChild(captureStyleEl);
-  }
-
-  function removeCaptureStyles() {
-    if (!captureStyleEl) return;
-    captureStyleEl.remove();
-    captureStyleEl = null;
-  }
-
-  function whenWebflowReady(callback) {
-    if (document.documentElement.classList.contains('w-mod-ix')) {
-      callback();
-      return;
-    }
-
-    var done = false;
-    function finish() {
-      if (done) return;
-      done = true;
-      observer.disconnect();
-      callback();
-    }
-
-    var observer = new MutationObserver(finish);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
-
-    setTimeout(finish, 3500);
+    doc.head.appendChild(style);
   }
 
   function forceLoadImage(img, timeoutMs) {
@@ -276,27 +131,17 @@
     var src = img.currentSrc || img.src;
     if (!src) return Promise.resolve();
 
+    if (img.complete) return Promise.resolve();
     return new Promise(function (resolve) {
-      var settled = false;
-
+      var timer = setTimeout(finish, timeoutMs);
       function finish() {
-        if (settled) return;
-        settled = true;
-        if (img.decode) {
-          img.decode().then(resolve).catch(resolve);
-        } else {
-          resolve();
-        }
+        clearTimeout(timer);
+        img.removeEventListener('load', finish);
+        img.removeEventListener('error', finish);
+        resolve();
       }
-
-      if (img.complete && img.naturalWidth > 0) {
-        finish();
-        return;
-      }
-
-      img.addEventListener('load', finish, { once: true });
-      img.addEventListener('error', finish, { once: true });
-      setTimeout(finish, timeoutMs);
+      img.addEventListener('load', finish);
+      img.addEventListener('error', finish);
     });
   }
 
@@ -356,55 +201,25 @@
     var stableFrames = isQuick ? 1 : 6;
     var stableAttempts = isQuick ? 12 : 80;
 
-    function runReady() {
-      primeSceneImages(scene, mode);
-      if (!isQuick) reloadCorsImages(scene);
+    primeSceneImages(scene, mode);
+    if (!isQuick) reloadCorsImages(scene);
 
-      var waits = [preloadSceneImages(scene, mode, imgTimeout)];
+    var waits = [preloadSceneImages(scene, mode, imgTimeout)];
 
-      if (!isQuick && document.fonts && document.fonts.ready) {
-        waits.push(document.fonts.ready.catch(function () {}));
-      }
+    if (!isQuick && document.fonts && document.fonts.ready) {
+      waits.push(document.fonts.ready.catch(function () {}));
+    }
 
-      Promise.all(waits).then(function () {
+    Promise.all(waits).then(function () {
+      requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            whenLayoutStable(callback, {
-              minStableFrames: stableFrames,
-              maxAttempts: stableAttempts
-            });
+          whenLayoutStable(callback, {
+            minStableFrames: stableFrames,
+            maxAttempts: stableAttempts
           });
         });
       });
-    }
-
-    if (isQuick) {
-      runReady();
-      return;
-    }
-
-    whenWebflowReady(runReady);
-  }
-
-  function wrapCapture(renderer) {
-    var nativeCapture = renderer.captureSnapshot.bind(renderer);
-
-    renderer.captureSnapshot = function () {
-      injectCaptureStyles();
-      return Promise.resolve().then(function () {
-        return new Promise(function (resolve) {
-          requestAnimationFrame(function () {
-            requestAnimationFrame(resolve);
-          });
-        });
-      }).then(function () {
-        return nativeCapture();
-      }).finally(function () {
-        removeCaptureStyles();
-      });
-    };
-
-    renderer._originalCaptureSnapshot = renderer.captureSnapshot;
+    });
   }
 
   function unlockCapture(renderer) {
@@ -517,26 +332,43 @@
 
     SNAPSHOT.resizeHooked = true;
     var lastH = getSceneHeight();
+    var lastW = scene.clientWidth;
+    var selected = scene.querySelector('.home-works__tab.is-active');
+    var refreshTimer;
 
-    new ResizeObserver(function () {
-      if (SNAPSHOT.phase !== 'done') return;
-      var renderer = getRenderer();
-      if (!renderer || renderer._capturing || renderer._recapturePending) return;
+    // A crossfade changes the height every frame. Wait for the final panel
+    // and also catch equal-height switches, which ResizeObserver won't see.
+    function scheduleRefresh() {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(function () {
+        var renderer = getRenderer();
+        if (!renderer || !renderer.texture) return;
+        var next = scene.querySelector('.home-works__tab.is-active');
+        var h = getSceneHeight();
+        if (next === selected && Math.abs(h - lastH) < 80 && lastW === scene.clientWidth) return;
+        if (scene.querySelector('.home-works__panels.is-crossfading') ||
+            renderer._capturing || renderer._recapturePending) {
+          scheduleRefresh();
+          return;
+        }
+        selected = next;
+        lastH = h;
+        lastW = scene.clientWidth;
+        SNAPSHOT.finalAttempts = 0;
+        requestFinalCapture();
+      }, 160);
+    }
 
-      var h = getSceneHeight();
-      if (Math.abs(h - lastH) < 80) return;
-      lastH = h;
-
-      SNAPSHOT.phase = 'final';
-      SNAPSHOT.finalAttempts = 0;
-      requestFinalCapture();
-    }).observe(scene);
+    new ResizeObserver(scheduleRefresh).observe(scene);
+    if (selected) {
+      new MutationObserver(scheduleRefresh).observe(selected.parentElement, { attributes: true, attributeFilter: ['class'] });
+    }
   }
 
   function lockSnapshotAfterUpload(renderer) {
     if (!renderer || renderer._uploadHooked) return;
     renderer._uploadHooked = true;
-    wrapCapture(renderer);
+    renderer._originalCaptureSnapshot = renderer.captureSnapshot;
 
     var originalUpload = renderer._uploadTexture.bind(renderer);
 
@@ -544,11 +376,9 @@
       if (!srcCanvas || !srcCanvas.width) return;
       originalUpload(srcCanvas);
 
-      applyLensOptions();
-      syncCanvasLayer();
-      renderer.render();
-      forceReveal(renderer);
-      document.querySelectorAll('.liquidGL-apple').forEach(function (btn) {
+      if (!renderer.texture || renderer.gl.isContextLost()) return;
+      document.body.classList.add('glass-optics-ready');
+      document.querySelectorAll(LENSES).forEach(function (btn) {
         var state = toneState.get(btn);
         if (state) state.lum = null;
       });
@@ -563,7 +393,6 @@
 
       whenLayoutStable(function () {
         if (shouldFinalizeCapture(renderer)) {
-          applyLensOptions();
           renderer.render();
           freezeCapture(renderer);
           watchSceneResize();
@@ -592,145 +421,15 @@
     return 'black';
   }
 
-  function isSolidGlassButton(btn) {
-    if (!btn) return false;
-    if (btn.closest('.home-cta, .footer_cta, .notfound')) return true;
-    var w = window.innerWidth || document.documentElement.clientWidth || 1280;
-    if (w > 991) return false;
-    if (!btn.closest('.glass-site-page .header')) return false;
-    if (btn.classList.contains('liquidGL--primary') && btn.querySelector('.liquidGL-label--telegram')) {
-      return true;
+  // Increase contrast only on midtones. Keep bright and dark scenes clear.
+  function applyButtonTextTone(btn, tone, lum) {
+    var white = tone === 'white';
+    btn.classList.toggle('glass-text-tone--white', white);
+    var amount = white ? .16 + .54 * lum : .12 + .48 * (1 - lum);
+    var veil = amount.toFixed(2);
+    if (btn.style.getPropertyValue('--glass-veil') !== veil) {
+      btn.style.setProperty('--glass-veil', veil);
     }
-    return !!btn.querySelector('.liquidGL-label--resume');
-  }
-
-  function markSolidGlassButtons() {
-    document.querySelectorAll('.liquidGL-apple').forEach(function (btn) {
-      if (isSolidGlassButton(btn)) {
-        btn.classList.add('liquidGL--css-only');
-      } else {
-        btn.classList.remove('liquidGL--css-only');
-      }
-    });
-  }
-
-  function shouldUseAppleGlassPreset(btn, tone) {
-    if (!btn) return null;
-    if (btn.classList.contains('liquidGL--css-only')) return null;
-    if (isSolidGlassButton(btn)) return null;
-    if (tone === 'white') return 'dark';
-    if (tone === 'black') return 'light';
-    return null;
-  }
-
-  function applyLensGlassForButton(btn, tone) {
-    var renderer = getRenderer();
-    if (!renderer || !btn || btn.classList.contains('liquidGL--css-only')) return;
-
-    var preset = shouldUseAppleGlassPreset(btn, tone);
-
-    renderer.lenses.forEach(function (lens) {
-      if (lens.el !== btn) return;
-
-      lens.options.frost = PARAMS.frost;
-      lens.options.refraction = PARAMS.refraction;
-      lens.options.bevelDepth = PARAMS.bevelDepth;
-      lens.options.bevelWidth = PARAMS.bevelWidth;
-      lens.options.magnify = PARAMS.magnify;
-      lens.options.saturationBoost = PARAMS.saturationBoost;
-      lens.options.specular = PARAMS.specular;
-
-      if (preset === 'light') {
-        btn.style.setProperty('--liquidgl-specular-opacity', String(APPLE_GLASS_SPECULAR.light));
-      } else if (preset === 'dark') {
-        btn.style.setProperty('--liquidgl-specular-opacity', String(APPLE_GLASS_SPECULAR.dark));
-      } else {
-        btn.style.setProperty('--liquidgl-specular-opacity', String(PARAMS.specularOpacity));
-      }
-    });
-
-    renderer.render();
-  }
-
-  function applyButtonShadow(btn) {
-    if (!btn) return;
-    if (btn.classList.contains('liquidGL--css-only')) {
-      btn.style.setProperty('--liquidgl-shadow', 'rgba(0, 0, 0, 0.09)');
-      return;
-    }
-    if (shouldUseAppleGlassPreset(btn, getButtonTone(btn))) {
-      btn.style.removeProperty('--liquidgl-shadow');
-      return;
-    }
-    var label = btn.querySelector('.liquidGL-label');
-    if (!label) return;
-    var rgb = getComputedStyle(label).color.match(/\d+/g);
-    if (!rgb || rgb.length < 3) return;
-    var lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
-    btn.style.setProperty('--liquidgl-shadow', lum > 0.6 ? '#BCBCBC' : '#F5F5F5');
-  }
-
-  function applyButtonTextTone(btn, tone) {
-    if (!btn || (tone !== 'black' && tone !== 'white')) return;
-    if (btn.classList.contains('liquidGL--css-only')) {
-      if (btn.querySelector('.liquidGL-label--telegram') || btn.querySelector('.liquidGL-label--resume')) {
-        tone = 'white';
-      }
-      btn.classList.remove('glass-text-tone--black', 'glass-text-tone--white');
-      btn.classList.add('glass-text-tone--' + tone);
-      applyButtonShadow(btn);
-      return;
-    }
-    var next = 'glass-text-tone--' + tone;
-    if (btn.classList.contains(next)) {
-      applyButtonShadow(btn);
-      applyLensGlassForButton(btn, tone);
-      return;
-    }
-    btn.classList.remove('glass-text-tone--black', 'glass-text-tone--white');
-    btn.classList.add(next);
-    applyButtonShadow(btn);
-    applyLensGlassForButton(btn, tone);
-  }
-
-  function backdropStrengthFromFill(fill, isLight) {
-    if (isLight || fill >= 0.42) {
-      var lightT = Math.max(0, Math.min(1, (fill - 0.4) / 0.45));
-      return {
-        lighten: Math.min(BACKDROP_LIGHTEN_MAX, 0.12 + lightT * (BACKDROP_LIGHTEN_MAX - 0.12)),
-        darken: 0
-      };
-    }
-
-    var darkK = Math.min(1, (0.42 - fill) / 0.32);
-    return {
-      lighten: 0.055 + darkK * (BACKDROP_DARK_FAINT_LIGHTEN - 0.055),
-      darken: Math.min(BACKDROP_DARKEN_MAX * 0.12, darkK * BACKDROP_DARKEN_MAX * 0.1)
-    };
-  }
-
-  function smoothBackdropFill(btn, fill) {
-    var state = toneState.get(btn);
-    if (!state || state.backdropFill === undefined || state.backdropFill === null) {
-      return fill;
-    }
-    return state.backdropFill + (fill - state.backdropFill) * BACKDROP_FILL_SMOOTH;
-  }
-
-  function applyButtonBackdropTone(btn, bg, nextTone) {
-    if (!btn) return;
-    if (shouldUseAppleGlassPreset(btn, nextTone || getButtonTone(btn))) return;
-
-    var rawFill = bg && bg.fill !== undefined ? bg.fill : 0.56;
-    var state = toneState.get(btn) || { tone: getButtonTone(btn), lum: null };
-    var fill = smoothBackdropFill(btn, rawFill);
-    var strength = backdropStrengthFromFill(fill, bg && bg.isLight);
-
-    state.backdropFill = fill;
-    toneState.set(btn, state);
-
-    btn.style.setProperty('--glass-tint-lighten', strength.lighten.toFixed(3));
-    btn.style.setProperty('--glass-tint-darken', strength.darken.toFixed(3));
   }
 
   function toneFromMedianLuminance(lum) {
@@ -1053,7 +752,6 @@
     if (!state) return;
     state.lum = null;
     state.smoothedLum = null;
-    state.backdropFill = null;
   }
 
   function sampleButtonMedianLuminance(btn, renderer) {
@@ -1165,45 +863,19 @@
     var renderer = getRenderer();
     if (!renderer || !renderer.staticSnapshotCanvas) return;
 
-    var buttons = document.querySelectorAll('.liquidGL-apple');
-    if (!buttons.length) return;
-
-    if (shouldFreezeTone(renderer)) {
-      var kept = false;
-      buttons.forEach(function (btn) {
-        var prev = toneState.get(btn);
-        if (!prev || prev.lum === null || prev.lum === undefined || !prev.tone) return;
-        kept = true;
-        applyButtonBackdropTone(btn, {
-          fill: prev.lum,
-          isLight: prev.lum >= TONE_LUM_THRESHOLD,
-          isDark: prev.lum < TONE_LUM_THRESHOLD
-        }, prev.tone);
-        applyButtonTextTone(btn, prev.tone);
-      });
-      if (kept) return;
-    }
-
-    buttons.forEach(function (btn) {
-      if (btn.classList.contains('liquidGL--css-only')) return;
+    if (shouldFreezeTone(renderer)) return;
+    document.querySelectorAll(LENSES).forEach(function (btn) {
+      if (window.innerWidth <= 991 && !btn.classList.contains('liquidGL-logo')) return;
       var rawLum = sampleButtonMedianLuminance(btn, renderer);
       var currentTone = getButtonTone(btn);
       var smoothedLum = smoothToneLuminance(btn, rawLum);
-      var isLight = smoothedLum >= TONE_LUM_THRESHOLD;
       var nextTone = resolveButtonTone(smoothedLum, currentTone);
-      var state = toneState.get(btn) || { tone: currentTone, lum: null, smoothedLum: null };
-
-      applyButtonBackdropTone(btn, {
-        fill: smoothedLum,
-        isLight: isLight,
-        isDark: !isLight
-      }, nextTone);
-
+      var state = toneState.get(btn) || {};
       state.lum = rawLum;
       state.smoothedLum = smoothedLum;
       state.tone = nextTone;
       toneState.set(btn, state);
-      applyButtonTextTone(btn, nextTone);
+      applyButtonTextTone(btn, nextTone, smoothedLum);
     });
   }
 
@@ -1219,6 +891,7 @@
     if (toneEndTimer) clearTimeout(toneEndTimer);
     toneEndTimer = setTimeout(function () {
       toneEndTimer = 0;
+      document.querySelectorAll(LENSES).forEach(resetButtonToneSmoothing);
       updateTextToneFromBackground();
     }, 220);
   }
@@ -1233,196 +906,39 @@
       if (needsUpdate) scheduleTextToneUpdate();
     }, { threshold: [0, 0.2, 0.6] });
 
-    document.querySelectorAll('.liquidGL-apple:not(.liquidGL--css-only)').forEach(function (btn) {
+    document.querySelectorAll(LENSES).forEach(function (btn) {
       toneViewportObserver.observe(btn);
     });
   }
 
   function scheduleScrollSync() {
-    if (scrollRaf) return;
+    if (scrollRaf || !getRenderer() || !getRenderer().texture) return;
     scrollRaf = requestAnimationFrame(function () {
       scrollRaf = 0;
       var scrollY = getPageScrollY();
       var renderer = getRenderer();
 
-      if (resetLiquidHoverOnScroll) resetLiquidHoverOnScroll();
-
       if (!shouldFreezeTone(renderer)) {
         if (lastToneScrollY >= 0 && scrollY < lastToneScrollY - 6) {
-          document.querySelectorAll('.liquidGL-apple').forEach(function (btn) {
+          document.querySelectorAll(LENSES).forEach(function (btn) {
             if (isViewportAnchored(btn)) resetButtonToneSmoothing(btn);
           });
         }
         if (lastToneScrollY < 0 || Math.abs(scrollY - lastToneScrollY) > 120) {
-          document.querySelectorAll('.liquidGL-apple').forEach(resetButtonToneSmoothing);
+          document.querySelectorAll(LENSES).forEach(resetButtonToneSmoothing);
         }
       }
       lastToneScrollY = scrollY;
       if (renderer && renderer.texture) {
-        renderer.lenses.forEach(function (lens) {
-          lens.updateMetrics();
-        });
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (renderer.canvas.width !== Math.floor(innerWidth * dpr) ||
+            renderer.canvas.height !== Math.floor(innerHeight * dpr)) {
+          renderer._resizeCanvas();
+        }
         renderer.render();
       }
       maybeRecaptureOnScrollMismatch();
       scheduleTextToneUpdate();
-    });
-  }
-
-  function initLiquidHover() {
-    var buttons = document.querySelectorAll('.liquidGL-apple');
-    if (!buttons.length) return;
-
-    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var hoverScale = reducedMotion ? 1.012 : 1.024;
-    var maxFollow = reducedMotion ? 0 : 4.5;
-    var isTouchUI = window.matchMedia('(hover: none), (pointer: coarse)').matches;
-    var hoverStates = new WeakMap();
-
-    function syncLens(btn) {
-      var renderer = getRenderer();
-      if (!renderer) return;
-      renderer.lenses.forEach(function (lens) {
-        if (lens.el === btn) lens.updateMetrics();
-      });
-      renderer.render();
-    }
-
-    buttons.forEach(function (btn) {
-      /* css-only (залитые) кнопки: линзы нет, но магнитный ховер за курсором
-         оставляем — как у стеклянных кнопок в шапке */
-      function isCssOnly() {
-        return btn.classList.contains('liquidGL--css-only');
-      }
-      var state = { tx: 0, ty: 0, targetX: 0, targetY: 0, active: false, raf: 0 };
-      hoverStates.set(btn, state);
-
-      function tick() {
-        var s = hoverStates.get(btn);
-        s.tx += (s.targetX - s.tx) * 0.16;
-        s.ty += (s.targetY - s.ty) * 0.16;
-        var scale = s.active ? hoverScale : 1;
-        var nearRest = !s.active &&
-          Math.abs(s.tx) < 0.04 && Math.abs(s.ty) < 0.04 &&
-          Math.abs(s.targetX) < 0.04 && Math.abs(s.targetY) < 0.04;
-
-        if (nearRest) {
-          btn.style.transform = '';
-          s.tx = 0; s.ty = 0; s.raf = 0;
-          if (!isCssOnly()) syncLens(btn);
-          return;
-        }
-
-        btn.style.transform =
-          'translate3d(' + s.tx.toFixed(2) + 'px,' + s.ty.toFixed(2) + 'px,0) scale(' + scale + ')';
-        if (!isCssOnly()) syncLens(btn);
-        s.raf = requestAnimationFrame(tick);
-      }
-
-      function startTick() {
-        var s = hoverStates.get(btn);
-        if (!s.raf) s.raf = requestAnimationFrame(tick);
-      }
-
-      function activateHover() {
-        hoverStates.get(btn).active = true;
-        btn.classList.add('liquidGL--lift');
-        startTick();
-      }
-
-      function deactivateHover() {
-        var s = hoverStates.get(btn);
-        s.active = false;
-        s.targetX = 0;
-        s.targetY = 0;
-        btn.classList.remove('liquidGL--lift');
-        startTick();
-      }
-
-      function updateFollow(clientX, clientY) {
-        var s = hoverStates.get(btn);
-        if (!s.active || !maxFollow) return;
-        var rect = btn.getBoundingClientRect();
-        var cx = rect.left + rect.width * 0.5;
-        var cy = rect.top + rect.height * 0.5;
-        s.targetX = Math.max(-1, Math.min(1, (clientX - cx) / (rect.width * 0.5))) * maxFollow;
-        s.targetY = Math.max(-1, Math.min(1, (clientY - cy) / (rect.height * 0.5))) * maxFollow;
-        startTick();
-      }
-
-      if (isTouchUI) {
-        btn.addEventListener('touchstart', function (e) {
-          if (!e.touches.length) return;
-          activateHover();
-          updateFollow(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-
-        btn.addEventListener('touchmove', function (e) {
-          if (!hoverStates.get(btn).active || !e.touches.length) return;
-          updateFollow(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-
-        btn.addEventListener('touchend', deactivateHover);
-        btn.addEventListener('touchcancel', deactivateHover);
-      } else {
-        btn.addEventListener('mouseenter', activateHover);
-
-        btn.addEventListener('mousemove', function (e) {
-          updateFollow(e.clientX, e.clientY);
-        });
-
-        btn.addEventListener('mouseleave', deactivateHover);
-      }
-    });
-
-    resetLiquidHoverOnScroll = function () {
-      buttons.forEach(function (btn) {
-        var s = hoverStates.get(btn);
-        if (!s) return;
-        if (!s.active && !s.raf && !btn.style.transform && !btn.classList.contains('liquidGL--lift')) {
-          return;
-        }
-        if (s.raf) cancelAnimationFrame(s.raf);
-        s.raf = 0;
-        s.active = false;
-        s.targetX = 0;
-        s.targetY = 0;
-        s.tx = 0;
-        s.ty = 0;
-        btn.style.transform = '';
-        btn.classList.remove('liquidGL--lift');
-      });
-    };
-  }
-
-  function onLiquidGLReady() {
-    if (inited) return;
-    inited = true;
-    document.body.classList.add('liquidgl-ready');
-    document.querySelectorAll('.liquidGL-apple').forEach(function (el) {
-      el.style.pointerEvents = 'auto';
-    });
-    document.querySelectorAll('.liquidGL-apple').forEach(function (el) {
-      if (el.classList.contains('liquidGL--css-only')) {
-        el.style.setProperty('--glass-tint-lighten', '0');
-        el.style.setProperty('--glass-tint-darken', '0');
-        applyButtonTextTone(el, 'white');
-        toneState.set(el, { tone: 'white', lum: null });
-        applyButtonShadow(el);
-        return;
-      }
-      el.classList.add('glass-text-tone--black');
-      el.style.setProperty('--glass-tint-lighten', '0.18');
-      el.style.setProperty('--glass-tint-darken', '0');
-      toneState.set(el, { tone: 'black', lum: null });
-    });
-    applyLensOptions();
-    syncCanvasLayer();
-    initLiquidHover();
-    initToneViewportWatch();
-    scheduleTextToneUpdate();
-    requestAnimationFrame(function () {
-      document.querySelectorAll('.liquidGL-apple').forEach(applyButtonShadow);
     });
   }
 
@@ -1437,16 +953,15 @@
       return;
     }
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      PARAMS.tilt = false;
+    if (window.matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)').matches) {
+      return;
     }
-
-    applyCssLayers();
-    markSolidGlassButtons();
 
     liquidGL({
       snapshot: '.glass-snapshot-scene',
-      target: '.liquidGL-apple:not(.liquidGL--css-only)',
+      target: LENSES,
+      onSnapshotClone: prepareCapture,
+      autoRender: false,
       autoRecapture: false,
       deferSnapshot: true,
       resolution: PARAMS.resolution,
@@ -1466,31 +981,33 @@
       specular: PARAMS.specular,
       reveal: 'none',
       tilt: PARAMS.tilt,
-      tiltFactor: PARAMS.tiltFactor,
-      on: { init: onLiquidGLReady }
+      tiltFactor: 0
     });
 
-    lockSnapshotAfterUpload(getRenderer());
-    onLiquidGLReady();
-    forceReveal(getRenderer());
+    var renderer = getRenderer();
+    if (!renderer || !renderer.lenses.length) return;
+    renderer.canvas.setAttribute('aria-hidden', 'true');
+    renderer.canvas.style.zIndex = '4'; // above main (0), below the fixed header (5)
+    renderer.canvas.addEventListener('webglcontextlost', function () {
+      document.body.classList.remove('glass-optics-ready');
+      renderer.canvas.hidden = true;
+      renderer.texture = null;
+      renderer.staticSnapshotCanvas = null;
+      document.querySelectorAll(LENSES).forEach(function (btn) {
+        btn.classList.remove('glass-text-tone--white');
+        btn.style.removeProperty('--glass-veil');
+      });
+    });
+    lockSnapshotAfterUpload(renderer);
+    initToneViewportWatch();
     startSnapshotPipeline();
   }
 
-  function applyDeviceParams() {
-    var w = window.innerWidth || document.documentElement.clientWidth || 1280;
-    if (w < 768) {
-      PARAMS.resolution = 1;
-      PARAMS.frost = 0.45;
-      PARAMS.tilt = false;
-    } else if (w < 1200) {
-      PARAMS.resolution = 1.35;
-    } else {
-      PARAMS.resolution = 1.35;
-    }
-  }
-
   function scheduleLiquidGLInit() {
-    applyDeviceParams();
+    if (window.innerWidth < 768) {
+      PARAMS.resolution = 1;
+      PARAMS.frost = 0.35;
+    }
     var run = function () {
       initLiquidGL();
     };
