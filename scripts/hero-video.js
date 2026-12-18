@@ -1,188 +1,199 @@
-/**
- * Hero-видео: чёрный фон → пауза 300 мс → появление 500 мс → анимация → исчезновение 500 мс → loop.
- *
- * Первый цикл: готовность видео → пауза 1 с → старт. После конца — пауза 1 с → loop.
- */
+/* One second before each loop, then 300 ms of black and 500 ms fades in video time. */
 (function () {
   'use strict';
 
-  var HOLD_SEC = 0.3;
-  var FADE_SEC = 0.5;
-  var PLAYBACK_RATE = 0.9;
-  var START_DELAY_MS = 1000;
-  var END_HOLD_MS = 1000;
-
-  function clamp01(n) {
-    return Math.min(1, Math.max(0, n));
-  }
-
   function init() {
-    var video = document.querySelector('.home-hero__video');
+    const video = document.querySelector('.home-hero__video');
     if (!video) return;
+    const poster = document.querySelector('.home-hero__poster');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const useVideoFrames = typeof video.requestVideoFrameCallback === 'function' &&
+      typeof video.cancelVideoFrameCallback === 'function';
+    const HOLD = .3, FADE = .5, DELAY = 1000, LOAD_TIMEOUT = 2500;
+    let inView = false, away = false, active = false, stalled = false;
+    let phase = 'loading', attempt = 0, frame = null, timer = null;
+    let remaining = DELAY, deadline = 0;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      video.style.opacity = '1';
-      video.loop = true;
-      video.play().catch(function () {});
-      return;
+    // Own autoplay so the browser cannot start a second cycle during the hold.
+    video.autoplay = false;
+    video.loop = false;
+    video.muted = true;
+    video.playsInline = true;
+    video.playbackRate = .9;
+    if (!video.paused) video.pause();
+
+    function opacity(value) {
+      const next = String(Math.round(value * 10000) / 10000);
+      if (video.style.opacity !== next) video.style.opacity = next;
+    }
+    opacity(0);
+
+    function showPoster() {
+      opacity(0);
+      if (poster) poster.style.visibility = 'visible';
     }
 
-    var rafId = 0;
-    var ticking = false;
-    var begun = false;
-    var scheduled = false;
-    var startTimer = 0;
-    var endTimer = 0;
-    var cycleDuration = 0;
-
-    function playVideo() {
-      var p = video.play();
-      if (p && p.catch) p.catch(function () {});
+    function stopFrames() {
+      if (frame === null) return;
+      if (useVideoFrames) video.cancelVideoFrameCallback(frame);
+      else cancelAnimationFrame(frame);
+      frame = null;
     }
 
-    /** Один раз на canplaythrough — когда файл уже в буфере. */
-    function lockDuration() {
-      if (cycleDuration > 0) return cycleDuration;
+    function draw(time) {
+      if (!active || phase !== 'playing' || video.paused || video.ended) return;
+      const duration = video.duration;
+      const untilEnd = Number.isFinite(duration) && duration > 0 ? duration - time : Infinity;
+      opacity(Math.max(0, Math.min(1, (time - HOLD) / FADE, untilEnd / FADE)));
+      if (frame !== null) return;
+      // timeupdate wakes the fade-out. No polling in the middle of the video.
+      if (time >= HOLD + FADE && untilEnd > FADE + .4) return;
+      frame = useVideoFrames ? video.requestVideoFrameCallback(onFrame) : requestAnimationFrame(onFrame);
+    }
 
-      var d = video.duration;
-      if (!isFinite(d) || d <= 0) return 0;
+    function onFrame(now, metadata) {
+      frame = null;
+      draw(metadata ? metadata.mediaTime : video.currentTime);
+    }
 
-      if (video.seekable.length > 0) {
-        var seekEnd = video.seekable.end(video.seekable.length - 1);
-        if (seekEnd > 0 && seekEnd < d - 0.05) d = seekEnd;
+    function clearTimer() {
+      window.clearTimeout(timer);
+      timer = null;
+    }
+
+    function suspend() {
+      ++attempt;
+      clearTimer();
+      stopFrames();
+      if (!video.paused) video.pause();
+    }
+
+    function failed(permanent) {
+      phase = permanent ? 'error' : 'blocked';
+      suspend();
+      showPoster();
+    }
+
+    function onStall() {
+      // Some mobile browsers leave play() pending instead of rejecting it.
+      stalled = true;
+      showPoster();
+    }
+
+    function play() {
+      phase = 'playing';
+      stalled = false;
+      const id = ++attempt;
+      clearTimer();
+      timer = window.setTimeout(onStall, LOAD_TIMEOUT);
+      // A late rejection from a suspended play() must not stop a newer attempt.
+      function rejected() {
+        if (id === attempt) failed(Boolean(video.error));
       }
-
-      cycleDuration = d;
-      return cycleDuration;
-    }
-
-    function opacityAt(t, duration) {
-      var holdEnd = HOLD_SEC;
-      var fadeInEnd = holdEnd + FADE_SEC;
-      var fadeOutStart = duration - FADE_SEC;
-
-      if (t < holdEnd) return 0;
-      if (t < fadeInEnd) return clamp01((t - holdEnd) / FADE_SEC);
-      if (t >= fadeOutStart) return clamp01((duration - t) / FADE_SEC);
-      return 1;
-    }
-
-    function updateOpacity() {
-      if (!cycleDuration) {
-        video.style.opacity = '0';
-        return;
+      try {
+        const promise = video.play();
+        if (promise) promise.catch(rejected);
+      } catch (e) {
+        rejected();
       }
-      video.style.opacity = String(opacityAt(video.currentTime, cycleDuration));
     }
 
-    function tick() {
-      updateOpacity();
-      rafId = requestAnimationFrame(tick);
+    function schedule() {
+      clearTimer();
+      phase = 'delay';
+      opacity(0);
+      if (!active) return;
+      deadline = performance.now() + remaining;
+      timer = window.setTimeout(function () {
+        if (video.currentTime > 0) video.currentTime = 0;
+        play();
+      }, remaining);
     }
 
-    function startTick() {
-      if (ticking) return;
-      ticking = true;
-      rafId = requestAnimationFrame(tick);
+    function ready() {
+      if (phase === 'loading') schedule();
     }
 
-    function stopTick() {
-      ticking = false;
-      cancelAnimationFrame(rafId);
-    }
-
-    function restart() {
-      video.currentTime = 0;
-      video.style.opacity = '0';
-      playVideo();
-      startTick();
-    }
-
-    function begin() {
-      if (begun) return;
-      if (lockDuration() <= 0) {
-        video.addEventListener('durationchange', begin, { once: true });
-        return;
+    function sync() {
+      const next = inView && !document.hidden && !away && !reduced.matches;
+      if (reduced.matches) showPoster();
+      if (active === next) return;
+      active = next;
+      if (!active) {
+        if (phase === 'delay') remaining = Math.max(0, deadline - performance.now());
+        suspend();
+      } else if (phase === 'playing' || phase === 'blocked') {
+        play();
+      } else if (phase === 'delay' || (phase === 'loading' && video.readyState >= 1)) {
+        schedule();
+      } else if (phase === 'loading') {
+        // iOS may wait for play() before dispatching its readiness events.
+        timer = window.setTimeout(function () { showPoster(); ready(); }, LOAD_TIMEOUT);
       }
-
-      begun = true;
-      video.playbackRate = PLAYBACK_RATE;
-      video.removeAttribute('poster');
-      video.currentTime = 0;
-      video.style.opacity = '0';
-      playVideo();
-      startTick();
     }
 
-    function scheduleStart() {
-      if (scheduled || begun) return;
-      scheduled = true;
-      startTimer = window.setTimeout(begin, START_DELAY_MS);
-    }
-
-    function onReady() {
-      if (scheduled || begun) return;
-      scheduleStart();
-    }
-
-    function onEnded() {
-      if (video.currentTime > 0) {
-        cycleDuration = video.currentTime;
-      }
-      stopTick();
-      video.pause();
-      video.style.opacity = '0';
-      if (endTimer) window.clearTimeout(endTimer);
-      endTimer = window.setTimeout(function () {
-        endTimer = 0;
-        restart();
-      }, END_HOLD_MS);
-    }
-
-    video.style.opacity = '0';
-    video.playbackRate = PLAYBACK_RATE;
-    video.removeAttribute('loop');
-    video.addEventListener('ended', onEnded);
-
-    ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough'].forEach(function (eventName) {
-      video.addEventListener(eventName, onReady, { once: true });
+    video.addEventListener('loadedmetadata', ready);
+    video.addEventListener('canplay', ready);
+    video.addEventListener('playing', function () {
+      if (!active || phase !== 'playing' || video.paused) return;
+      clearTimer();
+      stalled = false;
+      if (poster) poster.style.visibility = 'hidden';
+      draw(video.currentTime);
     });
-
-    if (video.readyState >= 2) onReady();
-
-    // iOS Safari часто не шлёт canplaythrough — страховка по таймеру.
-    window.setTimeout(function () {
-      if (!begun) onReady();
-    }, 2500);
-
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && video.paused && begun) playVideo();
+    video.addEventListener('timeupdate', function () {
+      if (timer === null && frame === null) draw(video.currentTime);
     });
+    video.addEventListener('waiting', function () {
+      if (!active || phase !== 'playing' || video.paused) return;
+      stopFrames();
+      if (timer === null) timer = window.setTimeout(onStall, LOAD_TIMEOUT);
+    });
+    video.addEventListener('pause', function () {
+      if (!video.paused) return;
+      stopFrames();
+      if (active && phase === 'playing' && !video.ended) failed(false);
+    });
+    video.addEventListener('ended', function () {
+      if (phase !== 'playing') return;
+      stopFrames();
+      remaining = DELAY;
+      schedule();
+    });
+    // With a nested <source>, the error may be dispatched on that source only.
+    video.addEventListener('error', function () { failed(true); }, true);
+    if (video.error) failed(true);
 
-    function retryAfterGesture() {
-      if (begun) return;
-      begin();
-      if (begun) {
-        document.removeEventListener('pointerdown', retryAfterGesture, true);
-        document.removeEventListener('touchstart', retryAfterGesture, true);
-      }
+    function retry() {
+      if (active && (phase === 'blocked' || (phase === 'playing' && stalled))) play();
+    }
+    for (const type of ['touchend', 'click', 'keydown']) {
+      document.addEventListener(type, retry, { capture: true, passive: true });
     }
 
-    document.addEventListener('pointerdown', retryAfterGesture, true);
-    document.addEventListener('touchstart', retryAfterGesture, true);
-
-    window.addEventListener('pagehide', function () {
-      cancelAnimationFrame(rafId);
-      if (startTimer) window.clearTimeout(startTimer);
-      if (endTimer) window.clearTimeout(endTimer);
-      document.removeEventListener('pointerdown', retryAfterGesture, true);
-      document.removeEventListener('touchstart', retryAfterGesture, true);
-    });
+    function checkViewport() {
+      const r = video.getBoundingClientRect();
+      inView = r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+      sync();
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        const last = entries[entries.length - 1];
+        inView = last.isIntersecting && last.intersectionRatio > 0;
+        sync();
+      }, { threshold: .0001 }).observe(video);
+    } else {
+      window.addEventListener('scroll', checkViewport, { passive: true });
+      window.addEventListener('resize', checkViewport);
+    }
+    document.addEventListener('visibilitychange', checkViewport);
+    window.addEventListener('pagehide', function () { away = true; sync(); });
+    window.addEventListener('pageshow', function () { away = false; checkViewport(); });
+    if (reduced.addEventListener) reduced.addEventListener('change', sync);
+    else reduced.addListener(sync);
+    checkViewport();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

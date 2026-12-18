@@ -75,6 +75,7 @@
       this._autoRender = rendererOptions.autoRender !== false;
       this._deferSnapshot = rendererOptions.deferSnapshot === true;
       this._onSnapshotClone = rendererOptions.onSnapshotClone;
+      this.headerOnly = !!rendererOptions.headerOnly;
       this.canvas = document.createElement("canvas");
       this.canvas.style.cssText = `position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;`;
       this.canvas.setAttribute("data-liquid-ignore", "");
@@ -82,6 +83,8 @@
         alpha: true,
         premultipliedAlpha: true,
         preserveDrawingBuffer: true,
+        depth: !this.headerOnly,
+        antialias: !this.headerOnly,
       };
       // Only install the canvas and listeners once the real context can draw.
       try {
@@ -109,6 +112,15 @@
       this.snapshotTarget =
         document.querySelector(snapshotSelector) || document.body;
       if (!this.snapshotTarget) this.snapshotTarget = document.body;
+
+      // The fixed header supplies a small atlas of its own. It needs no page
+      // clone, fullscreen buffer, worker, video observer or animation loop.
+      if (this.headerOnly) {
+        this.canvas.hidden = true;
+        this.canvas.style.zIndex = '4';
+        this.canvas.setAttribute('aria-hidden', 'true');
+        return;
+      }
 
       this._isScrolling = false;
       let scrollTimeout;
@@ -443,6 +455,34 @@
 
           col.rgb *= col.a;
           if (u_specular) {
+            // Reflect nearby colour just inside the contour. Project from the
+            // actual rim, independent of the magnification of the image below.
+            if (slope > 0.0 && depth > 0.0) {
+              vec2 tangent = vec2(-normal.y, normal.x);
+              float reach = size * (0.09 + 0.09 * slope);
+              vec2 probe = u_bounds.xy + 0.5 * u_bounds.zw
+                         + (p + normal * (depth + reach)) * uvPerPx;
+              vec2 spread = (normal + tangent) * (0.035 * size) * uvPerPx;
+              vec2 margin = (min(probe, 1.0 - probe) - abs(spread)) * u_textureResolution;
+              float coverage = smoothstep(0.5, 2.5, min(margin.x, margin.y));
+              vec4 a = texture2D(u_tex, probe - spread);
+              vec4 b = texture2D(u_tex, probe + spread);
+              vec3 nearby = 0.5 * (a.rgb + b.rgb);
+
+              // Reject isolated details and neutral colours. Transfer mostly
+              // chroma so a bright face or lettering cannot echo in the glass.
+              float chroma = max(max(nearby.r, nearby.g), nearby.b)
+                           - min(min(nearby.r, nearby.g), nearby.b);
+              vec3 delta = a.rgb - b.rgb;
+              float agreement = 1.0 - smoothstep(0.02, 0.42, dot(delta, delta));
+              float band = smoothstep(0.0, 0.65, slope) * (1.0 - smoothstep(0.78, 1.0, slope));
+              float weight = 0.085 * band * coverage * min(a.a, b.a)
+                           * agreement * smoothstep(0.12, 0.64, chroma);
+              float balance = dot(col.rgb - nearby * col.a, vec3(0.299, 0.587, 0.114));
+              vec3 reflection = clamp(nearby + 0.72 * balance, 0.0, 1.0);
+              col = mix(col, vec4(reflection, 1.0), weight);
+            }
+
             // Fixed upper-left key and a softer reflected light opposite it.
             // Optional pointer coordinates use the same screen axes as p.
             vec2 light = normalize(vec2(-0.57, -0.82)
@@ -728,6 +768,11 @@
 
     /* ----------------------------- */
     addLens(element, options) {
+      if (this.headerOnly) {
+        const lens = { el: element, options };
+        this.lenses.push(lens);
+        return lens;
+      }
       const lens = new liquidGLLens(this, element, options);
       this.lenses.push(lens);
 
@@ -744,8 +789,51 @@
       return lens;
     }
 
+    // The atlas is in screen order. A spring can reuse its pixels unchanged:
+    // only the viewport and optical uniforms change while the lens swells.
+    drawHeader(atlas, changed) {
+      const gl = this.gl;
+      const scale = this.scaleFactor;
+      const width = Math.ceil(innerWidth * scale);
+      const height = Math.ceil(this.headerHeight * scale);
+      if (height < 1 || width < 1) return;
+      if (this.canvas.width !== width || this.canvas.height !== height) {
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.canvas.style.width = width / scale + 'px';
+        this.canvas.style.height = height / scale + 'px';
+      }
+      if (!this.texture) {
+        gl.useProgram(this.program);
+        gl.uniform1i(this.u.tex, 0);
+        this.texture = gl.createTexture();
+        if (!this.texture) throw new Error('No header texture');
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        this.textureWidth = 0;
+      }
+      if (this.textureWidth !== atlas.width || this.textureHeight !== atlas.height) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+        if (gl.getError() !== gl.NO_ERROR) throw new Error('Header atlas unavailable');
+        this.textureWidth = atlas.width;
+        this.textureHeight = atlas.height;
+      } else if (changed) {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+      }
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      for (const lens of this.lenses) this._renderLens(lens);
+    }
+
     /* ----------------------------- */
     render() {
+      if (this.headerOnly) {
+        if (this.paintHeader) this.paintHeader();
+        return;
+      }
       const gl = this.gl;
       if (!this.texture) return;
 
@@ -823,10 +911,10 @@
       const rect = lens.rectPx;
       if (!rect || rect.width < 1 || rect.height < 1) return;
 
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = this.headerOnly ? this.scaleFactor : Math.min(2, window.devicePixelRatio || 1);
 
-      let isViewportAnchored = false;
-      let anchorNode = lens.el;
+      let isViewportAnchored = this.headerOnly;
+      let anchorNode = this.headerOnly ? null : lens.el;
       while (anchorNode && anchorNode !== document.body) {
         const pos = window.getComputedStyle(anchorNode).position;
         if (pos === "fixed" || pos === "sticky") {
@@ -863,7 +951,7 @@
       gl.uniform4f(this.u.viewportUV, (left - x) / w, (bottom - y) / h, width / w, height / h);
       gl.uniform2f(this.u.res, w, h);
 
-      const snapRect = this.snapshotTarget.getBoundingClientRect();
+      const snapRect = lens.source || this.snapshotTarget.getBoundingClientRect();
 
       /* Координаты в текстуре — относительно .glass-snapshot-scene (устойчиво на iOS visualViewport) */
       const docX = rect.left - snapRect.left;
@@ -2220,6 +2308,7 @@
         autoRender: options.autoRender,
         deferSnapshot: options.deferSnapshot,
         onSnapshotClone: options.onSnapshotClone,
+        headerOnly: options.headerOnly,
       });
       window.__liquidGLNoWebGL__ = !renderer.program;
       if (renderer.program) window.__liquidGLRenderer__ = renderer;

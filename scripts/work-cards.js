@@ -147,19 +147,19 @@
     var radius = videoScreen.radiusTop != null ? videoScreen.radiusTop : 1.5;
     var aspect = videoScreen.aspect != null ? videoScreen.aspect : 2.1551;
     var screenStyle =
-      boxStyle(videoScreen) +
+      boxStyle(videoScreen) + ';' +
       '--v2-screen-radius:' + radius + '%;';
     var fitStyle = '--v2-device-aspect:' + aspect + ';';
     var variantClass = variant ? ' home-project-card__device-media-fit--' + variant : '';
     return (
       '<div class="home-project-card__device-media-fit' + variantClass + '" style="' + fitStyle + '">' +
         '<div class="home-project-card__device-screen" style="' + screenStyle + '">' +
-          '<img class="home-project-card__device-screen-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="eager"/>' +
+          '<img class="home-project-card__device-screen-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
           '<video class="home-project-card__device-screen-video" data-liquid-ignore muted playsinline loop preload="none">' +
             '<source src="' + escapeHtml(videoSrc) + '" type="video/mp4"/>' +
           '</video>' +
         '</div>' +
-        '<img class="home-project-card__device-frame" src="' + escapeHtml(frame) + '" alt="" crossorigin="anonymous" loading="lazy"/>' +
+        '<img class="home-project-card__device-frame" src="' + escapeHtml(frame) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
       '</div>'
     );
   }
@@ -179,7 +179,7 @@
     if (videoSrc) {
       var poster = imgUrl(posterFromVideo(videoSrc));
       return (
-        '<img class="home-project-card__device-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="eager"/>' +
+        '<img class="home-project-card__device-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
         '<video class="home-project-card__device-img home-project-card__device-video" data-liquid-ignore muted playsinline loop preload="none">' +
           '<source src="' + escapeHtml(videoSrc) + '" type="video/mp4"/>' +
         '</video>'
@@ -188,12 +188,12 @@
     var desktop = imgUrl(src);
     var mobile = mobileSrc ? imgUrl(mobileSrc) : null;
     if (!mobile) {
-      return '<img class="home-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy"/>';
+      return '<img class="home-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>';
     }
     return (
       '<picture>' +
         '<source media="(max-width: 991px)" srcset="' + escapeHtml(mobile) + '"/>' +
-        '<img class="home-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy"/>' +
+        '<img class="home-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
       '</picture>'
     );
   }
@@ -323,62 +323,66 @@
     root.classList.add('home-project-cards');
   }
 
-  function playVideo(video) {
-    var p = video.play();
-    if (p && p.catch) p.catch(function () {});
-  }
-
-  /* Ленивый старт видео: preload="none", загрузка и play — только когда карточка
-     подходит к вьюпорту (IntersectionObserver). Разгружает первый экран. */
-  function playCardVideos(card) {
-    card.dataset.videosOn = '1';
-    var mobile = window.matchMedia('(max-width: 991px)').matches;
-    card.querySelectorAll('.home-project-card__device-video, .home-project-card__device-screen-video').forEach(function (video) {
-      var fit = video.closest('.home-project-card__device-media-fit');
-      var responsive = video.closest('.home-project-card__device-media--screen-video-responsive');
-      if (responsive && fit) {
-        var isMobileFit = fit.classList.contains('home-project-card__device-media-fit--mobile');
-        if (isMobileFit !== mobile) return; // неактивный вариант web/mobile не грузим
-      }
-      playVideo(video);
-    });
-  }
-
+  // Keep the poster on screen until playback succeeds. Only decode the
+  // currently displayed desktop or mobile version of an on-screen card.
   function observeCardVideos(root) {
-    var cards = Array.prototype.filter.call(
-      root.querySelectorAll('.home-project-card'),
-      function (card) { return card.querySelector('video'); }
-    );
+    var cards = Array.prototype.filter.call(root.querySelectorAll('.home-project-card'), function (card) {
+      return !!card.querySelector('video');
+    });
     if (!cards.length) return;
+    var visible = new Set();
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var compact = window.matchMedia('(max-width: 991px)');
 
-    if (!('IntersectionObserver' in window)) {
-      cards.forEach(playCardVideos);
-      return;
-    }
-
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        io.unobserve(entry.target);
-        playCardVideos(entry.target);
+    function sync(card) {
+      var play = visible.has(card) && !document.hidden && !reduced.matches;
+      card.querySelectorAll('video').forEach(function (video) {
+        var fit = video.closest('.home-project-card__device-media-fit');
+        var matches = !fit || !video.closest('.home-project-card__device-media--screen-video-responsive') ||
+          fit.classList.contains('home-project-card__device-media-fit--mobile') === compact.matches;
+        if (!play || !matches) {
+          if (!video.paused) video.pause();
+        } else if (video.paused) {
+          var promise = video.play();
+          if (promise) promise.catch(function () {});
+        }
       });
-    }, { rootMargin: '300px 0px' });
-
-    cards.forEach(function (card) { io.observe(card); });
-  }
-
-  function syncResponsiveScreenVideos(root) {
-    var mobile = window.matchMedia('(max-width: 991px)').matches;
-    root.querySelectorAll('.home-project-card__device-media--screen-video-responsive').forEach(function (media) {
-      var card = media.closest('.home-project-card');
-      if (card && !card.dataset.videosOn) return; // ещё не доскроллили — не грузим
-      var webVideo = media.querySelector('.home-project-card__device-media-fit--web .home-project-card__device-screen-video');
-      var mobileVideo = media.querySelector('.home-project-card__device-media-fit--mobile .home-project-card__device-screen-video');
-      if (!webVideo || !mobileVideo) return;
-      var active = mobile ? mobileVideo : webVideo;
-      var idle = mobile ? webVideo : mobileVideo;
-      idle.pause();
-      playVideo(active);
+    }
+    function syncVisible() { visible.forEach(sync); }
+    function setVisible(card, show) {
+      if (show) visible.add(card);
+      else visible.delete(card);
+      sync(card);
+    }
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { setVisible(entry.target, entry.isIntersecting); });
+      }, { rootMargin: '160px 0px' });
+      cards.forEach(function (card) { observer.observe(card); });
+    } else {
+      var pending = false;
+      function check() {
+        if (pending) return;
+        pending = true;
+        window.requestAnimationFrame(function () {
+          pending = false;
+          cards.forEach(function (card) {
+            var r = card.getBoundingClientRect();
+            var show = r.height > 0 && r.bottom > -160 && r.top < window.innerHeight + 160;
+            if (show !== visible.has(card)) setVisible(card, show);
+          });
+        });
+      }
+      window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check);
+      document.addEventListener('click', check);
+      check();
+    }
+    document.addEventListener('visibilitychange', syncVisible);
+    window.addEventListener('pageshow', syncVisible);
+    [compact, reduced].forEach(function (query) {
+      if (query.addEventListener) query.addEventListener('change', syncVisible);
+      else if (query.addListener) query.addListener(syncVisible);
     });
   }
 
@@ -415,6 +419,46 @@
       if (saved === 'work' || saved === 'personal') return saved;
     } catch (e) {}
     return null;
+  }
+
+  function makeWorksLens(tabs) {
+    if (tabs.length !== 2 || !tabs[0].animate) return null;
+
+    // Keep the real buttons, focus rings and accessible names in place.
+    var lens = document.createElement('span');
+    lens.className = 'home-works__lens';
+    lens.setAttribute('aria-hidden', 'true');
+    lens.setAttribute('inert', '');
+    lens.setAttribute('data-liquid-ignore', '');
+    var zoom = document.createElement('span');
+    zoom.className = 'home-works__lens-zoom';
+    var row = document.createElement('span');
+    row.className = 'home-works__lens-row';
+    tabs.forEach(function (tab) {
+      var label = document.createElement('span');
+      label.className = 'home-works__lens-label';
+      var icon = tab.querySelector('img');
+      if (icon) label.appendChild(icon.cloneNode(false));
+      label.appendChild(document.createTextNode(tab.textContent));
+      row.appendChild(label);
+    });
+    zoom.appendChild(row);
+    lens.appendChild(zoom);
+    tabs[0].parentElement.appendChild(lens);
+
+    // Peak refraction on the fast part of the slide, then settle with the pill.
+    return function () {
+      lens.animate([
+        { opacity: 0 }, { opacity: 1, offset: .05 },
+        { opacity: 1, offset: .82 }, { opacity: 0 }
+      ], 420);
+      zoom.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.13, 1.16)', offset: .15 },
+        { transform: 'scale(1.08)', offset: .48 },
+        { transform: 'scale(1)' }
+      ], 420);
+    };
   }
 
   function initWorksTabs() {
@@ -456,6 +500,7 @@
     }
 
     restoreSavedTab();
+    var magnify = makeWorksLens(tabs);
 
     function finishCrossfade(fromPanel, toPanel) {
       panelsRoot.classList.remove('is-crossfading');
@@ -498,6 +543,7 @@
         }
 
         selectTab(tab);
+        if (magnify) magnify();
         transitioning = true;
         fromPanel.hidden = false;
         toPanel.hidden = false;
@@ -528,13 +574,6 @@
   function init() {
     mountWorkCards();
     initWorksTabs();
-    var syncAllScreenVideos = function () {
-      ['home-work-list', 'home-personal-list'].forEach(function (id) {
-        var root = document.getElementById(id);
-        if (root) syncResponsiveScreenVideos(root);
-      });
-    };
-    window.addEventListener('resize', syncAllScreenVideos);
   }
 
   if (document.readyState === 'loading') {
