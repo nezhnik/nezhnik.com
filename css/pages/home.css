@@ -261,7 +261,6 @@ main.glass-snapshot-scene.home {
 /* A single moving lens keeps the selected project group distinct. */
 .home-works__tabs {
   --rail: 5px;
-  --slide: .42s cubic-bezier(.27, 1.35, .39, 1);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -276,10 +275,8 @@ main.glass-snapshot-scene.home {
   box-shadow: inset 0 1px 3px #14213616, inset 0 0 0 1px #0e234306;
 }
 
-.home-works__tabs::before { content: ""; }
-
-.home-works__tabs::before,
-.home-works__lens {
+.home-works__tabs::before {
+  content: "";
   position: absolute;
   pointer-events: none;
   top: var(--rail);
@@ -293,44 +290,15 @@ main.glass-snapshot-scene.home {
   box-shadow:
     inset 1px 1.5px 1px #fff, inset -1px -1px 1px #fff,
     inset 0 -4px 8px -4px #63749142, 0 2px 6px #293a5921, 0 0 0 .6px #243d5412;
-  transition: transform var(--slide);
+  transition: transform .42s cubic-bezier(.27, 1.35, .39, 1);
 }
 
 .home-works__tabs.is-personal::before,
-.home-works__tabs.is-personal .home-works__lens,
 html.home-works-tab--personal .home-works__tabs::before {
   transform: translateX(100%);
 }
 
-/* The window travels with the pill. The two labels move back by the same
-   distance, so only the magnification around the window's centre is visible. */
-.home-works__lens {
-  z-index: 1;
-  overflow: hidden;
-  opacity: 0;
-  background-color: #edf0f4;
-  box-shadow: inset 1px 1.5px 1px #fff, inset -1px -1px 1px #fff, inset 0 -4px 8px -4px #63749142;
-}
-
-.home-works__lens-zoom {
-  display: block;
-  height: 100%;
-}
-
-.home-works__lens-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 200%;
-  height: 100%;
-  transition: transform var(--slide);
-}
-
-.home-works__tabs.is-personal .home-works__lens-row {
-  transform: translateX(-50%);
-}
-
-.home-works__tab,
-.home-works__lens-label {
+.home-works__tab {
   position: relative;
   display: inline-flex;
   justify-content: center;
@@ -348,13 +316,11 @@ html.home-works-tab--personal .home-works__tabs::before {
   font-size: clamp(16px, 4.9vw, min(32px, var(--v2-head-size)));
   line-height: 1.15;
   color: #5e6270;
-  isolation: isolate;
   transition: color .2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.home-works__tab.is-active,
-.home-works__lens-label {
+.home-works__tab.is-active {
   color: #11111b;
 }
 
@@ -366,27 +332,17 @@ html.home-works-tab--personal .home-works__tabs::before {
   transition: filter .2s ease;
 }
 
-.home-works__tab.is-active .home-works__tab-icon,
-.home-works__lens-label .home-works__tab-icon {
+.home-works__tab.is-active .home-works__tab-icon {
   filter: none;
+}
+
+.home-works__tab:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .home-works__tab:focus-visible {
   outline: 2px solid #087bd8;
   outline-offset: 2px;
-}
-
-/* A light wash sits below each label. The sliding selection is independent. */
-.home-works__tab::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  z-index: -1;
-  opacity: var(--glass-depth, 0);
-  background: radial-gradient(ellipse at var(--glass-x, 50%) 0%, #ffffffa6, #ffffff35 85%);
-  box-shadow: inset 0 1px 2px #ffffff80, 0 2px 5px #253c5912;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -396,10 +352,6 @@ html.home-works-tab--personal .home-works__tabs::before {
 
 @media (prefers-reduced-motion: reduce) {
   .home-works__tabs::before, .home-works__tab, .home-works__tab-icon { transition: none; }
-}
-
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .home-works__lens { display: none; }
 }
 
 @media (forced-colors: active) {

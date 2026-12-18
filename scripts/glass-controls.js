@@ -3,7 +3,7 @@
   'use strict';
 
   const targets = [
-    'a.liquidGL', '.header .w-button', '.header .link-block', '.home-works__tab',
+    'a.liquidGL', '.header .w-button', '.header .link-block',
     '.btn-primary', '.btn-secondary', '.btn-primary-modal', '.btn-secondary-modal',
     '.leaderboard-tab', 'button.category-chip', '.copy-all-button', '.clear-symbols-button'
   ].join(',');
@@ -44,11 +44,10 @@
   function begin(el) {
     if (controls.has(el)) return controls.get(el);
     const rect = el.getBoundingClientRect();
-    const tab = el.classList.contains('home-works__tab');
     const pill = el.classList.contains('liquidGL');
     const c = {
       el, rect, pill, round: Math.abs(rect.width - rect.height) < 1,
-      gain: tab ? .023 : (pill || el.closest('.header') ? .04 : .022),
+      gain: pill || el.closest('.header') ? .04 : .022,
       width: spring(18, .42), height: spring(24, .42), press: spring(32, .68),
       lightX: spring(26, .85), lightY: spring(26, .85),
       x: 0, y: 0, hover: false, down: false, holdUntil: 0

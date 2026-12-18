@@ -421,46 +421,6 @@
     return null;
   }
 
-  function makeWorksLens(tabs) {
-    if (tabs.length !== 2 || !tabs[0].animate) return null;
-
-    // Keep the real buttons, focus rings and accessible names in place.
-    var lens = document.createElement('span');
-    lens.className = 'home-works__lens';
-    lens.setAttribute('aria-hidden', 'true');
-    lens.setAttribute('inert', '');
-    lens.setAttribute('data-liquid-ignore', '');
-    var zoom = document.createElement('span');
-    zoom.className = 'home-works__lens-zoom';
-    var row = document.createElement('span');
-    row.className = 'home-works__lens-row';
-    tabs.forEach(function (tab) {
-      var label = document.createElement('span');
-      label.className = 'home-works__lens-label';
-      var icon = tab.querySelector('img');
-      if (icon) label.appendChild(icon.cloneNode(false));
-      label.appendChild(document.createTextNode(tab.textContent));
-      row.appendChild(label);
-    });
-    zoom.appendChild(row);
-    lens.appendChild(zoom);
-    tabs[0].parentElement.appendChild(lens);
-
-    // Peak refraction on the fast part of the slide, then settle with the pill.
-    return function () {
-      lens.animate([
-        { opacity: 0 }, { opacity: 1, offset: .05 },
-        { opacity: 1, offset: .82 }, { opacity: 0 }
-      ], 420);
-      zoom.animate([
-        { transform: 'scale(1)' },
-        { transform: 'scale(1.13, 1.16)', offset: .15 },
-        { transform: 'scale(1.08)', offset: .48 },
-        { transform: 'scale(1)' }
-      ], 420);
-    };
-  }
-
   function initWorksTabs() {
     var tabs = document.querySelectorAll('.home-works__tab');
     var panelsRoot = document.querySelector('.home-works__panels');
@@ -500,7 +460,6 @@
     }
 
     restoreSavedTab();
-    var magnify = makeWorksLens(tabs);
 
     function finishCrossfade(fromPanel, toPanel) {
       panelsRoot.classList.remove('is-crossfading');
@@ -543,7 +502,6 @@
         }
 
         selectTab(tab);
-        if (magnify) magnify();
         transitioning = true;
         fromPanel.hidden = false;
         toPanel.hidden = false;
