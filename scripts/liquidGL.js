@@ -255,9 +255,11 @@
     _initGL() {
       const vsSource = `
         attribute vec2 a_position;
+        uniform vec4 u_viewportUV;
         varying mediump vec2 v_uv;
         void main(){
-          v_uv = (a_position + 1.0) * 0.5;
+          vec2 uv = (a_position + 1.0) * 0.5;
+          v_uv = u_viewportUV.xy + uv * u_viewportUV.zw;
           gl_Position = vec4(a_position, 0.0, 1.0);
         }`;
 
@@ -511,6 +513,7 @@
       this.u = {
         tex: gl.getUniformLocation(this.program, "u_tex"),
         res: gl.getUniformLocation(this.program, "u_resolution"),
+        viewportUV: gl.getUniformLocation(this.program, "u_viewportUV"),
         textureResolution: gl.getUniformLocation(
           this.program,
           "u_textureResolution"
@@ -850,7 +853,14 @@
         return;
       }
 
-      gl.viewport(x, y, w, h);
+      // WebGL takes an integer viewport. Keep the fractional lens inside it
+      // so the refracted image doesn't step a pixel as the CSS box springs.
+      const left = Math.floor(x) - 1;
+      const bottom = Math.floor(y) - 1;
+      const width = Math.ceil(x + w) + 1 - left;
+      const height = Math.ceil(y + h) + 1 - bottom;
+      gl.viewport(left, bottom, width, height);
+      gl.uniform4f(this.u.viewportUV, (left - x) / w, (bottom - y) / h, width / w, height / h);
       gl.uniform2f(this.u.res, w, h);
 
       const snapRect = this.snapshotTarget.getBoundingClientRect();
@@ -870,9 +880,11 @@
         this.textureWidth,
         this.textureHeight
       );
-      gl.uniform1f(this.u.refraction, lens.options.refraction);
+      // Each lens has its own spring. Never mutate the shared material options.
+      const swell = lens.swell || 0;
+      gl.uniform1f(this.u.refraction, lens.options.refraction * (1 + 0.13 * swell));
       gl.uniform1f(this.u.bevelDepth, lens.options.bevelDepth);
-      gl.uniform1f(this.u.bevelWidth, lens.options.bevelWidth);
+      gl.uniform1f(this.u.bevelWidth, lens.options.bevelWidth * (1 + 0.12 * swell));
       gl.uniform1f(this.u.frost, lens.options.frost);
       gl.uniform1f(this.u.radius, lens.radiusGl);
       gl.uniform1i(this.u.specular, lens.options.specular ? 1 : 0);
@@ -887,7 +899,7 @@
           lens.options.magnify !== undefined ? lens.options.magnify : 1.0
         )
       );
-      gl.uniform1f(this.u.magnify, mag);
+      gl.uniform1f(this.u.magnify, mag + 0.018 * swell);
       gl.uniform1f(
         this.u.centerRefraction,
         lens.options.centerRefraction !== undefined

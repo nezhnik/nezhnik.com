@@ -316,7 +316,8 @@ html.home-works-tab--personal .home-works__tabs::before {
   font-size: clamp(16px, 4.9vw, min(32px, var(--v2-head-size)));
   line-height: 1.15;
   color: #5e6270;
-  transition: color .2s ease, transform .2s ease;
+  isolation: isolate;
+  transition: color .2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -341,13 +342,22 @@ html.home-works-tab--personal .home-works__tabs::before {
   outline-offset: 2px;
 }
 
-@media (hover: hover) {
-  .home-works__tab:hover { color: #11111b; }
-  .home-works__tab:hover .home-works__tab-icon { filter: none; }
+/* A light wash sits below each label. The sliding selection is independent. */
+.home-works__tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: var(--glass-depth, 0);
+  background: radial-gradient(ellipse at var(--glass-x, 50%) 0%, #ffffffa6, #ffffff35 85%);
+  box-shadow: inset 0 1px 2px #ffffff80, 0 2px 5px #253c5912;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .home-works__tab:active { transform: scale(.96); }
+@media (hover: hover) and (pointer: fine) {
+  .home-works__tab:hover { color: #11111b; }
+  .home-works__tab:hover .home-works__tab-icon { filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

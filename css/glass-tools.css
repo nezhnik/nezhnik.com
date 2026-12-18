@@ -52,7 +52,8 @@ button,
   padding: 0 12px;
 }
 .header .link-block svg { max-width: 100%; height: auto; }
-.body .header :is(.w-button, .link-block).glass-motion { transition-property: opacity, color; }
+.body .header :is(.w-button, .link-block).glass-motion,
+.body button.glass-motion:not(:disabled) { transition-property: opacity, color; }
 
 /* На планшете логотип занимает свободное место между группами ссылок. */
 @media (min-width: 768px) and (max-width: 991px) {
@@ -89,7 +90,7 @@ button.favorite-button:is(:hover, .active) { --glass-ink: #c12240; }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .body :is(.header .w-button, .header .link-block, button:enabled, .close-modal):hover::before {
+  .body :is(.header .w-button, .header .link-block, button:enabled, .close-modal):not(.glass-motion):hover::before {
     filter: brightness(1.045);
   }
 }

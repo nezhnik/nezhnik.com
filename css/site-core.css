@@ -104,7 +104,7 @@
   isolation: isolate;
   overflow: hidden;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--glass-radius-x, 999px) / 999px;
   background: transparent !important;
   /* The lens renderer writes inline defaults even before the first frame. */
   pointer-events: auto !important;
@@ -114,9 +114,11 @@
   touch-action: manipulation;
   box-shadow:
     0 1px 2px rgb(var(--glass-shade) / .12),
-    0 5px 16px -4px rgb(var(--glass-shade) / .21),
+    0 calc(5px + 3px * var(--glass-depth, 0))
+      calc(16px + 6px * var(--glass-depth, 0)) -4px
+      rgb(var(--glass-shade) / calc(.21 + .06 * var(--glass-depth, 0))),
     0 0 0 .6px rgb(var(--glass-shade) / .11);
-  transition: box-shadow .22s ease;
+  transform-origin: center;
 }
 
 /* Once the texture is available, leave the refracted image sharp. */
@@ -210,8 +212,12 @@
   .liquidGL-rim {
     padding: 1px;
     box-shadow: none;
+    /* Ease the rim from its own resting position to the moving highlight. */
+    --rim-rest: calc(1 - var(--glass-depth, 0));
     background:
-      radial-gradient(ellipse 32% 100% at var(--glass-x, 18%) var(--glass-y, 0%), #fff, transparent),
+      radial-gradient(ellipse 32% 100% at
+        calc(var(--glass-x, 24%) - 6% * var(--rim-rest))
+        calc(var(--glass-y, -22%) + 22% * var(--rim-rest)), #fff, transparent),
       linear-gradient(147deg, #fff 5%, #ffffff26 31%, #4350721c 53%, #ffffff3b 73%, #fff 95%);
     -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
     mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
@@ -232,6 +238,7 @@
   position: relative;
   pointer-events: none;
   color: var(--glass-ink);
+  transform: scaleY(var(--glass-label-y, 1));
   text-shadow: var(--glass-ink-shadow);
   transition: color .18s, text-shadow .18s;
 }
@@ -245,16 +252,8 @@
   outline-offset: 4px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .glass-site-page a.liquidGL:hover {
-    box-shadow:
-      0 1px 2px rgb(var(--glass-shade) / .12),
-      0 8px 22px -5px rgb(var(--glass-shade) / .27),
-      0 0 0 .6px rgb(var(--glass-shade) / .13);
-  }
-}
-
-.glass-site-page a.liquidGL:active {
+/* Plain CSS press feedback if scripts or motion are unavailable. */
+.glass-site-page a.liquidGL:not(.glass-motion):active {
   box-shadow: 0 2px 6px rgb(var(--glass-shade) / .18);
 }
 
