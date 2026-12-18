@@ -28,8 +28,8 @@ button,
       transparent 63%, rgb(255 255 255 / var(--glass-sheen, .68))),
     var(--glass-fill, rgb(219 227 239 / .55));
   box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / .82),
-    inset -1px -1px 1px rgb(255 255 255 / .42),
+    inset 1px 1px 1px rgb(255 255 255 / .33),
+    inset -1px -1px 1px rgb(255 255 255 / .16),
     inset 0 -3px 6px rgb(22 43 78 / .08),
     0 0 0 1px rgb(22 43 78 / .07),
     0 3px 8px rgb(22 43 78 / .09);
@@ -67,7 +67,7 @@ button,
   --glass-glint: .09;
   --glass-sheen: .07;
 }
-.button_primary_header { --glass-fill: rgb(0 87 157 / .98); }
+.button_primary_header { --glass-fill: #24a1de; }
 .btn-primary, .btn-primary-modal, .leaderboard-tab.active { --glass-fill: rgb(0 97 53 / .98); }
 .btn-primary.impossible-active, .leaderboard-tab.impossible-active { --glass-fill: #a71f22; }
 .body button:disabled {
