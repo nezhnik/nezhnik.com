@@ -269,8 +269,11 @@
       const content = new MutationObserver(invalidate);
       if (panels) {
         content.observe(panels, { attributes: true, attributeFilter: ['class'] });
+      }
+      const cards = panels || scene.querySelector('#home-more-projects-list');
+      if (cards) {
         // A restored scroll position can expose a cover after the first glass pass.
-        new MutationObserver(invalidate).observe(panels, {
+        new MutationObserver(invalidate).observe(cards, {
           subtree: true, attributes: true, attributeFilter: ['data-card-bg']
         });
       }

@@ -1,4 +1,5 @@
-/* «Ещё проекты» использует карточки главной, с компактной сеткой от 768px. */
+/* «Ещё проекты» — обёртка панели. Карточки = тот же компонент, что на главной:
+   renderWorkCard (work-cards.js) + все стили/брейкпoинты из css/pages/home.css (.home-project-card*) */
 
 /* Hero cover на страницах кейсов — те же скругления, что у карточек на главной */
 .glass-snapshot-scene {
@@ -77,50 +78,4 @@
 .more-projects-next:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
-}
-
-@media screen and (min-width: 768px) {
-  .more-peojects .home-works__panel {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(16px, 1.5625vw, 32px);
-  }
-
-  .more-peojects .home-project-card {
-    min-width: 0;
-  }
-
-  .more-peojects .home-project-card__stage {
-    height: auto;
-    aspect-ratio: 1;
-    border-radius: clamp(20px, 1.5625vw, 32px);
-  }
-
-  .more-peojects .home-project-card__copy {
-    left: 6% !important;
-    top: 7% !important;
-    width: 88% !important;
-    height: auto !important;
-  }
-
-  .more-peojects .home-project-card__heading {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .more-peojects .home-project-card__title {
-    font-size: clamp(18px, 5cqw, 30px);
-  }
-
-  .more-peojects .home-project-card__desc {
-    margin-top: 8px;
-    font-size: clamp(12px, 3.2cqw, 18px);
-    line-height: 1.35;
-  }
-
-  .more-peojects .more-projects-next {
-    grid-column: 1 / -1;
-    justify-self: center;
-  }
 }

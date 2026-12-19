@@ -1,11 +1,17 @@
+/* Keep each tool’s own content width and spacing inside the shared glass scene. */
+.glass-site-page main.glass-snapshot-scene.tool-content {
+  display: block;
+  padding: 0;
+  max-width: none;
+}
+
 /* /color и /symbols обновляют подписи и создают кнопки во время работы.
    Стекло остаётся под содержимым и не участвует в обработке нажатий. */
-button,
-.header :is(.w-button, .link-block) {
+button {
   position: relative;
 }
 
-.body :is(.header .w-button, .header .link-block, button, .close-modal) {
+.body :is(button, .close-modal) {
   isolation: isolate;
   background: none;
   box-shadow: none;
@@ -14,7 +20,7 @@ button,
   transition: opacity .16s ease, color .16s ease, transform .2s ease, translate .2s ease, scale .16s ease;
 }
 
-.body :is(.header .w-button, .header .link-block, button, .close-modal)::before {
+.body :is(button, .close-modal)::before {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -36,39 +42,14 @@ button,
 }
 
 /* Не добавляем отдельные слои размытия к сотням карточек символов. */
-.header :is(.w-button, .link-block) {
-  overflow: visible;
-  white-space: nowrap;
-  -webkit-backdrop-filter: blur(12px) saturate(155%);
-  backdrop-filter: blur(12px) saturate(155%);
-}
-
-.header { gap: 12px; }
-.header .logo-block { min-width: 0; padding-top: 0; }
-.header .link-block {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 12px;
-}
-.header .link-block svg { max-width: 100%; height: auto; }
-.body .header :is(.w-button, .link-block).glass-motion,
 .body button.glass-motion:not(:disabled) { transition-property: opacity, color; }
 
-/* На планшете логотип занимает свободное место между группами ссылок. */
-@media (min-width: 768px) and (max-width: 991px) {
-  .header .logo-block { position: static; order: 1; }
-  .header .header-buttons-block { order: 2; }
-}
-
-.button_secondary_header, .button_primary_header,
 .btn-primary, .btn-primary-modal, .leaderboard-tab.active, .category-chip.active {
   --glass-ink: #fff;
   --glass-fill: rgb(20 24 37 / .94);
   --glass-glint: .09;
   --glass-sheen: .07;
 }
-.button_primary_header { --glass-fill: #24a1de; }
 .btn-primary, .btn-primary-modal, .leaderboard-tab.active { --glass-fill: rgb(0 97 53 / .98); }
 .btn-primary.impossible-active, .leaderboard-tab.impossible-active { --glass-fill: #a71f22; }
 .body button:disabled {
@@ -84,40 +65,39 @@ button.favorite-button:is(:hover, .active) { --glass-ink: #c12240; }
 .body :is(.copy-all-button, .clear-symbols-button) { opacity: .8; }
 .body :is(.copy-all-button, .clear-symbols-button):is(:hover, :focus-visible) { opacity: 1; }
 
-.body :is(.header .w-button, .header .link-block, button, .close-modal):focus-visible {
+.body :is(button, .close-modal):focus-visible {
   outline: 2px solid #1661ad;
   outline-offset: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .body :is(.header .w-button, .header .link-block, button:enabled, .close-modal):not(.glass-motion):hover::before {
+  .body :is(button:enabled, .close-modal):not(.glass-motion):hover::before {
     filter: brightness(1.045);
   }
 }
 /* Отдельные свойства сохраняют исходный transform у динамических кнопок. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .body :is(.header .w-button, .header .link-block, button:enabled, .close-modal):not(.glass-motion):hover {
+  .body :is(button:enabled, .close-modal):not(.glass-motion):hover {
     translate: 0 -1px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .body :is(.header .w-button, .header .link-block, button:enabled, .close-modal):not(.glass-motion):active {
+  .body :is(button:enabled, .close-modal):not(.glass-motion):active {
     scale: .97;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .body :is(.header .w-button, .header .link-block, button, .close-modal) {
+  .body :is(button, .close-modal) {
     transition: none;
   }
   button.favorite-button:hover { transform: scale(.8); }
 }
 @media (forced-colors: active) {
-  .body :is(.header .w-button, .header .link-block, button, .close-modal)::before {
+  .body :is(button, .close-modal)::before {
     background: ButtonFace;
     border: var(--glass-stroke, 1px solid ButtonText);
     box-shadow: none;
   }
   button.active { --glass-stroke: 3px solid Highlight; }
   button:disabled { --glass-stroke: 1px solid GrayText; }
-  .header .link-block path { fill: LinkText; }
 }

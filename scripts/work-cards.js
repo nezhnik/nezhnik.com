@@ -52,15 +52,15 @@
     { href: siteRoot + 'raf-identic/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Айдентика и визуальный стиль Рафа — основного ИИ‑ассистента для всех сотрудников', descLight: true, mac: true, comingSoon: true },
     { href: siteRoot + 'raf/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Веб-интерфейс и мобильное приложение Рафа — основного ИИ‑ассистента для всех сотрудников', descLight: false, phone: true, mac: true, comingSoon: true },
     { href: siteRoot + 'onesearch/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн и проектирование единого решения поиска для основных порталов банка — «Инсайдер» и «Сервис-деск»', descLight: true, mac: true, comingSoon: true },
-    { href: siteRoot + 'servicedesk/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн портала «Сервис-деск» — сервиса решения рабочих вопросов всех сотрудников и обращений клиентов банка', descLight: true, mac: true, comingSoon: true },
+    { href: siteRoot + 'servicedesk/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн портала «Сервис-деск», где сотрудники банка решают рабочие вопросы и обрабатывают обращения клиентов', descLight: true, mac: true, comingSoon: true },
     { href: siteRoot + 'legalbpm/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Редизайн юридического сервиса «LegalBPM» — системы менеджмента бизнес-процессов правовых запросов и судебной работы Сбера', descLight: false, mac: true },
     { href: siteRoot + 'sberpravo/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Каталог услуг и набор 3D-иллюстраций для юридического сервиса Сбера', descLight: true, phone: true, mac: true },
-    { href: siteRoot + 'csclick/', title: 'Сбер', accent: '#2a9f3f', desc: 'Сервис заказа товаров «CS-Клик» для всех сотрудников и партнеров Сбера', descLight: false, phone: true, mac: true },
+    { href: siteRoot + 'csclick/', title: 'Сбер', accent: '#2a9f3f', desc: 'Сервис заказа товаров «CS-Клик» для всех сотрудников и партнёров Сбера', descLight: false, phone: true, mac: true },
     { href: siteRoot + 'csradar/', title: 'Сбер', accent: '#2a9f3f', desc: 'Личные кабинеты логистов и операторов для логистической платформы «CS Radar»', descLight: false, phone: true, mac: true },
     { href: siteRoot + 'crafter/', title: 'Crafter', accent: '#fd7350', desc: 'Личные кабинеты логистов и перевозчиков для логистической компании', descLight: true, phone: true, mac: true },
     { href: siteRoot + 'zesklad/', title: 'ZeСклад', titleParts: [{ text: 'Ze', color: '#41e6db' }, { text: 'Склад', color: '#292932' }], accent: '#41e6db', desc: 'Личный кабинет и сайт для сервиса хранения вещей', descLight: true, phone: true, mac: true },
-    { href: siteRoot + 'smarthome/', title: 'Smart home', accent: '#2969df', desc: 'Концепция приложения умного дома', descLight: true, phone: true, mac: false },
-    { href: siteRoot + 'sibpromstroy/', title: 'Сибпромстрой', accent: '#1077e0', desc: 'Редизайн сайта для строительной компании', descLight: false, mac: true },
+    { href: siteRoot + 'smarthome/', title: 'Smart Home', accent: '#2969df', desc: 'Концепция приложения умного дома', descLight: true, phone: true, mac: false },
+    { href: siteRoot + 'sibpromstroy/', title: 'Сибпромстрой', accent: '#1077e0', desc: 'Независимая концепция редизайна сайта строительной компании', descLight: false, mac: true },
     { href: siteRoot + 'designconference/', title: 'Design Conference', titleGradient: true, accent: '#ffffff', desc: 'Лендинг для дизайн-конференции', descLight: true, mac: true },
     { href: siteRoot + 'glavpivmag/', title: 'ГлавПивМаг', accent: '#f2cb82', desc: 'Главная страница и каталог для магазина крафтового пива', descLight: true, mac: true }
   ];
@@ -395,39 +395,41 @@
     });
   }
 
+  // Keep the first cover on each home tab ready. All later backgrounds,
+  // including the recommendations below long case studies, load near the viewport.
+  function observeCardBackgrounds(root) {
+    var layers = root.querySelectorAll('[data-card-bg]');
+    function reveal(layer) {
+      var url = layer.getAttribute('data-card-bg');
+      if (!url) return;
+      layer.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+      layer.removeAttribute('data-card-bg');
+    }
+    var observer;
+    try {
+      observer = new window.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          reveal(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, { rootMargin: '800px 0px' });
+      layers.forEach(function (layer) { observer.observe(layer); });
+    } catch (error) {
+      if (observer) observer.disconnect();
+      Array.prototype.forEach.call(layers, reveal);
+    }
+  }
+
   function mountCards(rootId, cards) {
     var root = document.getElementById(rootId);
     if (!root) return;
     markProjectCardsPanel(root);
-    // Only the two home lists defer backgrounds. Keep recommendations and the
-    // first pair in each tab ready, including on a restored personal tab.
     var canDefer = typeof window.IntersectionObserver === 'function';
     root.innerHTML = cards.map(function (card, index) {
-      return renderWorkCard(card, { deferBackground: canDefer && index >= 2 });
+      return renderWorkCard(card, { deferBackground: canDefer && index > 0 });
     }).join('');
-    if (canDefer) {
-      var layers = root.querySelectorAll('[data-card-bg]');
-      function reveal(layer) {
-        var url = layer.getAttribute('data-card-bg');
-        if (!url) return;
-        layer.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
-        layer.removeAttribute('data-card-bg');
-      }
-      var observer;
-      try {
-        observer = new window.IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            reveal(entry.target);
-            observer.unobserve(entry.target);
-          });
-        }, { rootMargin: '1200px 0px' });
-        layers.forEach(function (layer) { observer.observe(layer); });
-      } catch (error) {
-        if (observer) observer.disconnect();
-        Array.prototype.forEach.call(layers, reveal);
-      }
-    }
+    if (canDefer) observeCardBackgrounds(root);
     observeCardVideos(root);
   }
 
@@ -464,7 +466,7 @@
     if (!tabs.length || !panelsRoot) return;
 
     var FADE_MS = 480;
-    var transitioning = false;
+    var fadeTimer;
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function selectTab(tab) {
@@ -484,6 +486,7 @@
         var active = panel.getAttribute('data-panel') === id;
         panel.classList.toggle('is-active', active);
         panel.hidden = !active;
+        panel.inert = !active;
       });
     }
 
@@ -498,33 +501,18 @@
 
     restoreSavedTab();
 
-    function finishCrossfade(fromPanel, toPanel) {
-      panelsRoot.classList.remove('is-crossfading');
-      panelsRoot.style.minHeight = '';
-
-      fromPanel.classList.remove('is-tab-fade-from', 'is-tab-fade-hide', 'is-active');
-      fromPanel.hidden = true;
-
-      toPanel.classList.remove('is-tab-fade-to', 'is-tab-fade-show');
-      toPanel.classList.add('is-active');
-      toPanel.hidden = false;
-
-      transitioning = false;
-    }
-
     tabs.forEach(function (tab, index) {
       tab.addEventListener('keydown', function (event) {
         var next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
         if (next === undefined) return;
         event.preventDefault();
-        if (transitioning) return;
         var target = tabs[(next + tabs.length) % tabs.length];
         target.focus();
         target.click();
       });
 
       tab.addEventListener('click', function () {
-        if (tab.classList.contains('is-active') || transitioning) return;
+        if (tab.classList.contains('is-active')) return;
 
         var id = tab.getAttribute('data-tab');
         var fromPanel = panelsRoot.querySelector('.home-works__panel.is-active');
@@ -532,35 +520,31 @@
         if (!fromPanel || !toPanel || fromPanel === toPanel) return;
 
         saveWorksTab(id);
-
+        window.clearTimeout(fadeTimer);
         if (reducedMotion.matches) {
+          panelsRoot.classList.remove('is-crossfading');
+          panelsRoot.style.minHeight = '';
           setActiveTab(tab);
           return;
         }
 
         selectTab(tab);
-        transitioning = true;
-        fromPanel.hidden = false;
+        fromPanel.inert = true;
+        toPanel.inert = false;
         toPanel.hidden = false;
-
-        var fromH = fromPanel.offsetHeight;
-        panelsRoot.style.minHeight = fromH + 'px';
-        panelsRoot.classList.add('is-crossfading');
-
-        fromPanel.classList.add('is-tab-fade-from');
-        toPanel.classList.add('is-tab-fade-to', 'is-active');
+        if (!panelsRoot.classList.contains('is-crossfading')) {
+          panelsRoot.style.minHeight = fromPanel.offsetHeight + 'px';
+          panelsRoot.classList.add('is-crossfading');
+        }
+        // Measuring the incoming panel starts its transition from the current
+        // opacity, so another tap can reverse it without a jump.
+        panelsRoot.style.minHeight = toPanel.offsetHeight + 'px';
         fromPanel.classList.remove('is-active');
-
-        var toH = toPanel.offsetHeight;
-
-        window.requestAnimationFrame(function () {
-          panelsRoot.style.minHeight = toH + 'px';
-          fromPanel.classList.add('is-tab-fade-hide');
-          toPanel.classList.add('is-tab-fade-show');
-        });
-
-        window.setTimeout(function () {
-          finishCrossfade(fromPanel, toPanel);
+        toPanel.classList.add('is-active');
+        fadeTimer = window.setTimeout(function () {
+          fromPanel.hidden = true;
+          panelsRoot.classList.remove('is-crossfading');
+          panelsRoot.style.minHeight = '';
         }, FADE_MS);
       });
     });
@@ -589,7 +573,8 @@
     renderWorkCard: renderWorkCard,
     getWorkCardBySlug: getWorkCardBySlug,
     getWorkCardsWithLayers: getWorkCardsWithLayers,
-    markProjectCardsPanel: markProjectCardsPanel
+    markProjectCardsPanel: markProjectCardsPanel,
+    observeCardBackgrounds: observeCardBackgrounds
   };
 })();
 

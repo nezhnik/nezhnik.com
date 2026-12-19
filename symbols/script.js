@@ -15,32 +15,6 @@ const categories = {
     'letters': { name: 'Буквы и цифры', icon: '🔤' }
 };
 
-// Добавляем иконки для категорий
-const categoryIcons = {
-    'all': '🔍',
-    'math': '📐',
-    'arrows': '↔️',
-    'special': '✨',
-    'emoji': '😊',
-    'shapes': '⬡',
-    'music': '🎵',
-    'religion': '⛪',
-    'weather': '☀️',
-    'currency': '💰'
-};
-
-// Объект с синонимами и альтернативными названиями
-const symbolSynonyms = {
-    'стрелка': ['стрелка', 'указатель', 'направление', 'arrow', 'pointer'],
-    'математический': ['математический', 'math', 'число', 'цифра', 'знак'],
-    'геометрический': ['геометрический', 'фигура', 'shape', 'form'],
-    'музыкальный': ['музыкальный', 'нота', 'music', 'note'],
-    'специальный': ['специальный', 'special', 'символ', 'знак'],
-    'религиозный': ['религиозный', 'religion', 'крест', 'символ веры'],
-    'погодный': ['погодный', 'weather', 'солнце', 'дождь', 'облако'],
-    'интерфейсный': ['интерфейс', 'interface', 'ui', 'кнопка', 'меню', 'навигация', 'управление', 'клавиша', 'медиа']
-};
-
 // Расширенный словарь синонимов и контекстных слов
 const extendedSynonyms = {
     'math': {
@@ -90,7 +64,7 @@ const extendedSynonyms = {
             '₨': ['рупия', 'rupee', 'rs', 'непальская рупия', 'валюта', 'деньги', 'банкноты'],
             '₵': ['седи', 'cedi', 'ghs', 'ганский седи', 'валюта', 'деньги', 'банкноты'],
             '₡': ['колон', 'colon', 'crc', 'костариканский колон', 'валюта', 'деньги', 'банкноты'],
-            '₮': ['тугрик', 'tugrik', 'mnt', 'монгольский тугрик', 'валюта', 'деньги', 'банкноты'],
+            '₮': ['тугрик', 'tugrik', 'mnt', 'монгольский тугрик', 'тезер', 'tether', 'usdt', 'валюта', 'деньги', 'банкноты'],
             '₯': ['драхма', 'drachma', 'grd', 'греческая драхма', 'валюта', 'деньги', 'банкноты'],
             '₲': ['гуарани', 'guarani', 'pyg', 'парагвайский гуарани', 'валюта', 'деньги', 'банкноты'],
             '₭': ['кип', 'kip', 'lak', 'лаосский кип', 'валюта', 'деньги', 'банкноты'],
@@ -105,7 +79,6 @@ const extendedSynonyms = {
             '₿': ['биткоин', 'bitcoin', 'btc', 'криптовалюта', 'крипто'],
             'Ξ': ['эфир', 'ethereum', 'eth', 'эфириум', 'крипто'],
             'Ł': ['лайткоин', 'litecoin', 'ltc', 'крипто'],
-            '₮': ['тезер', 'tether', 'usdt', 'стейблкоин', 'крипто'],
             '₳': ['кардано', 'cardano', 'ada', 'крипто'],
             '◎': ['solana', 'sol', 'солана', 'крипто'],
             '⬡': ['polkadot', 'dot', 'полка', 'крипто'],
@@ -409,659 +382,318 @@ const extendedSynonyms = {
     }
 };
 
-// Обработчики для кнопки очистки поиска
-const searchInput = document.getElementById('search-input');
-const clearSearchButton = document.querySelector('.clear-search-button');
-
-if (searchInput && clearSearchButton) {
-    // Показываем/скрываем кнопку при вводе текста
-    searchInput.addEventListener('input', function() {
-        clearSearchButton.classList.toggle('visible', this.value.length > 0);
-    });
-
-    // Очищаем поле при клике на кнопку
-    clearSearchButton.addEventListener('click', function(e) {
-        e.preventDefault();
-        searchInput.value = '';
-        searchInput.focus();
-        this.classList.remove('visible');
-        searchInput.dispatchEvent(new Event('input'));
-    });
+if (typeof symbolsData !== 'undefined' && symbolsData.length) {
+    initCatalog(symbolsData);
 }
 
-// Функция для создания карточки символа
-function createSymbolCard(symbolData) {
-    const card = document.createElement('div');
-    card.className = 'symbol-card';
-    
-    // Добавляем бейдж с шорткатом, если он есть
-    if (symbolData.shortcut) {
-        const shortcutBadge = document.createElement('div');
-        shortcutBadge.className = 'shortcut-badge';
-        shortcutBadge.textContent = symbolData.shortcut;
-        card.appendChild(shortcutBadge);
+function initCatalog(items) {
+    const container = document.getElementById('symbols-container');
+    const chips = document.querySelector('.category-chips');
+    const search = document.getElementById('search-input');
+    const clearSearch = document.querySelector('.clear-search-button');
+    const empty = document.querySelector('.empty-message');
+    const notice = document.querySelector('.storage-notice');
+    const toast = document.querySelector('.copy-notification');
+    const panel = document.querySelector('.copied-symbols-container');
+    const copied = panel.querySelector('input');
+    const manual = document.querySelector('.manual-copy');
+    const manualText = manual.querySelector('input');
+    let activeCategory = 'all';
+    let toastTimer;
+    let lastCopyButton;
+
+    // A code shares one favorite state, but its label depends on the selected category.
+    const byCode = new Map();
+    for (const item of items) {
+        if (!byCode.has(item.code)) byCode.set(item.code, []);
+        byCode.get(item.code).push(item);
+    }
+    function loadList(key) {
+        try {
+            const saved = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!Array.isArray(saved)) throw new TypeError();
+            const restored = new Map();
+            for (const entry of saved) {
+                const variants = byCode.get(entry?.code);
+                if (!variants || restored.has(entry.code)) continue;
+                // Older entries may have no category or contain an outdated glyph.
+                const item = variants.find(row => row.category === entry.category)
+                    || variants.find(row => row.name === entry.name)
+                    || variants[0];
+                restored.set(item.code, item);
+            }
+            return restored;
+        } catch {
+            notice.textContent = 'Не удалось прочитать сохранённые символы. Поиск и копирование доступны.';
+            notice.hidden = false;
+            return new Map();
+        }
     }
 
-    const symbol = document.createElement('div');
-    symbol.className = 'symbol';
-    symbol.textContent = symbolData.symbol;
-    
-    const name = document.createElement('div');
-    name.className = 'symbol-name';
-    name.textContent = symbolData.name;
-    
-    const code = document.createElement('div');
-    code.className = 'symbol-code';
-    code.textContent = symbolData.code;
-    
-    // Добавляем кнопку для избранного с иконкой сердечка из Tabler Icons
-    const favoriteButton = document.createElement('button');
-    favoriteButton.className = 'favorite-button';
-    favoriteButton.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-            </svg>
-    `;
-    
-    // Проверяем, находится ли символ в избранном
-    const favorites = getFavorites();
-    if (favorites.some(fav => fav.symbol === symbolData.symbol)) {
-        favoriteButton.classList.add('active');
+    function saveList(key, entries) {
+        try {
+            localStorage.setItem(key, JSON.stringify(Array.from(entries)));
+        } catch {
+            notice.textContent = 'Хранилище недоступно. Новые изменения сохранятся только до перезагрузки страницы.';
+            notice.hidden = false;
+        }
     }
 
-    // Добавляем обработчик для кнопки избранного
-    favoriteButton.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleFavorite(symbolData, favoriteButton);
+    const favorites = loadList('symbolFavorites');
+    let history = Array.from(loadList('symbolHistory').values()).slice(0, 10);
+    const copiedSymbols = [];
+    const cardItems = new WeakMap();
+    const groups = new Map();
+    const normalize = value => value.toLowerCase().replace(/ё/g, 'е');
+
+    function searchTerms(item) {
+        const words = extendedSynonyms[item.category];
+        return normalize([
+            item.name, item.code, ...(item.aliases || []), categories[item.category].name,
+            ...(words?.synonyms || []), ...(words?.context || []),
+            ...(words?.related?.[item.symbol] || [])
+        ].join('\n'));
+    }
+
+    function setHeart(button, active) {
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+    }
+
+    function createCard(item) {
+        const card = document.createElement('div');
+        card.className = 'symbol-card';
+        card.dataset.code = item.code;
+        cardItems.set(card, item);
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'symbol-copy';
+        for (const [className, value] of [
+            ['symbol', item.symbol], ['symbol-name', item.name],
+            ['symbol-code', item.code], ['shortcut-badge', item.shortcut]
+        ]) {
+            if (!value) continue;
+            const span = document.createElement('span');
+            span.className = className;
+            span.textContent = value;
+            if (copy.childElementCount) copy.append(' ');
+            copy.appendChild(span);
+        }
+        copy.setAttribute('aria-label', 'Скопировать ' + copy.textContent);
+        const heart = document.createElement('button');
+        heart.type = 'button';
+        heart.className = 'favorite-button';
+        heart.setAttribute('aria-label', 'В избранном — ' + item.name);
+        heart.innerHTML = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+        setHeart(heart, favorites.has(item.code));
+        card.append(copy, heart);
+        return card;
+    }
+
+    function makeGroup(title) {
+        const section = document.createElement('section');
+        section.className = 'symbols-group';
+        const heading = document.createElement('h2');
+        heading.className = 'group-header';
+        heading.textContent = title;
+        const grid = document.createElement('div');
+        grid.className = 'symbols-grid';
+        section.append(heading, grid);
+        return { section, grid, entries: [] };
+    }
+
+    const savedGroup = makeGroup('Избранное');
+    const content = document.createDocumentFragment();
+    content.appendChild(savedGroup.section);
+    for (const [key, category] of Object.entries(categories)) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'category-chip';
+        chip.dataset.category = key;
+        chip.innerHTML = '<span class="chip-icon" aria-hidden="true">' + category.icon +
+            '</span><span class="chip-text">' + category.name + '</span>';
+        chips.appendChild(chip);
+        if (key === 'all') continue;
+        const group = makeGroup(category.name);
+        groups.set(key, group);
+        content.appendChild(group.section);
+    }
+    for (const item of items) {
+        const group = groups.get(item.category);
+        const card = createCard(item);
+        group.entries.push({ item, card, terms: searchTerms(item) });
+        group.grid.appendChild(card);
+    }
+    container.replaceChildren(content);
+    savedGroup.grid.append(...Array.from(favorites.values(), createCard));
+
+    function updateSavedVisibility() {
+        savedGroup.section.hidden = !favorites.size || activeCategory !== 'all' || !!search.value.trim();
+    }
+
+    // Reuse cards, including their focus and selected state, when changing filters.
+    function filter() {
+        const query = search.value.trim();
+        const literal = query.replace(/\uFE0F/g, '');
+        const exact = literal && items.some(item => item.symbol.replace(/\uFE0F/g, '') === literal);
+        const term = normalize(query);
+        let matches = 0;
+        clearSearch.classList.toggle('visible', !!search.value);
+        updateSavedVisibility();
+        for (const [category, group] of groups) {
+            let count = 0;
+            if (activeCategory === 'all' || category === activeCategory) {
+                for (const { item, card, terms } of group.entries) {
+                    const match = exact ? item.symbol.replace(/\uFE0F/g, '') === literal : terms.includes(term);
+                    if (card.hidden === match) card.hidden = !match;
+                    if (match) count++;
+                }
+            }
+            group.section.hidden = count === 0;
+            matches += count;
+        }
+        empty.hidden = matches !== 0;
+    }
+
+    function selectCategory(category) {
+        activeCategory = category;
+        for (const chip of chips.querySelectorAll('button')) {
+            const active = chip.dataset.category === category;
+            chip.classList.toggle('active', active);
+            chip.setAttribute('aria-pressed', String(active));
+        }
+        filter();
+    }
+
+    chips.addEventListener('click', event => {
+        const chip = event.target.closest('button');
+        if (chip) selectCategory(chip.dataset.category === activeCategory ? 'all' : chip.dataset.category);
+    });
+    chips.addEventListener('keydown', event => {
+        const buttons = Array.from(chips.querySelectorAll('button'));
+        const i = buttons.indexOf(event.target);
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: buttons.length - 1 }[event.key];
+        if (i < 0 || next === undefined) return;
+        event.preventDefault();
+        const chip = buttons[(next + buttons.length) % buttons.length];
+        chip.focus();
+        selectCategory(chip.dataset.category);
+    });
+    search.addEventListener('input', filter);
+    clearSearch.addEventListener('click', () => {
+        search.value = '';
+        search.focus();
+        filter();
     });
 
-    card.appendChild(symbol);
-    card.appendChild(name);
-    card.appendChild(code);
-    card.appendChild(favoriteButton);
-    
-    // Добавляем обработчик клика для копирования
-    card.addEventListener('click', () => {
-            copyToClipboard(symbolData.symbol);
-        showNotification('Символ скопирован');
-        saveToHistory(symbolData);
+    function toggleFavorite(item, card) {
+        const { code } = item;
+        const adding = !favorites.has(code);
+        const fromSaved = savedGroup.grid.contains(card);
+        const before = card.getBoundingClientRect().top;
+        const next = card.nextElementSibling || card.previousElementSibling;
+        if (adding) {
+            favorites.set(code, item);
+            savedGroup.grid.appendChild(createCard(item));
+        } else {
+            favorites.delete(code);
+            savedGroup.grid.querySelector('[data-code="' + code + '"]').remove();
+        }
+        saveList('symbolFavorites', favorites.values());
+        updateSavedVisibility();
+        for (const button of container.querySelectorAll('[data-code="' + code + '"] .favorite-button')) {
+            setHeart(button, adding);
+        }
+        if (fromSaved) {
+            (next?.querySelector('.favorite-button') || search).focus();
+        } else {
+            // Inserting a row above the viewport must not move the clicked card.
+            const shift = card.getBoundingClientRect().top - before;
+            if (shift) window.scrollBy(0, shift);
+        }
+    }
+
+    function notify(message) {
+        clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.classList.add('show');
+        toastTimer = setTimeout(() => {
+            toast.classList.remove('show');
+            toast.textContent = '';
+        }, 2000);
+    }
+
+    function dismissManual() {
+        manual.hidden = true;
+        lastCopyButton?.focus();
+    }
+    manual.querySelector('button').addEventListener('click', dismissManual);
+    manual.addEventListener('keydown', event => {
+        if (event.key === 'Escape') dismissManual();
     });
-    
-    return card;
-}
 
-// Функция для получения избранного
-function getFavorites() {
-    return JSON.parse(localStorage.getItem('symbolFavorites') || '[]');
-}
-
-// Функция для сохранения в избранное
-function saveToFavorites(symbolData) {
-    let favorites = JSON.parse(localStorage.getItem('symbolFavorites') || '[]');
-    if (!favorites.some(item => item.code === symbolData.code)) {
-        favorites.push(symbolData);
-        localStorage.setItem('symbolFavorites', JSON.stringify(favorites));
-    }
-}
-
-// Функция для переключения избранного
-function toggleFavorite(symbolData, button) {
-    const favorites = getFavorites();
-    const isFavorite = favorites.some(item => item.code === symbolData.code);
-    
-    if (isFavorite) {
-        // Удаляем из избранного
-        const newFavorites = favorites.filter(item => item.code !== symbolData.code);
-        localStorage.setItem('symbolFavorites', JSON.stringify(newFavorites));
-        button.classList.remove('active');
-        button.setAttribute('aria-label', 'Добавить в избранное');
-    } else {
-        // Добавляем в избранное
-        favorites.push(symbolData);
-        localStorage.setItem('symbolFavorites', JSON.stringify(favorites));
-        button.classList.add('active');
-        button.setAttribute('aria-label', 'Удалить из избранного');
-    }
-    
-    // Обновляем отображение символов
-    const searchTerm = searchInput ? searchInput.value : '';
-    const activeCategory = document.querySelector('.category-chip.active')?.dataset.category || 'all';
-    filterSymbols(searchTerm, activeCategory);
-}
-
-// Функция для отображения уведомлений
-function showNotification(message) {
-    // Удаляем существующие уведомления
-    const existingNotifications = document.querySelectorAll('.copy-notification');
-    existingNotifications.forEach(notification => notification.remove());
-    
-    // Создаем новое уведомление
-    const notification = document.createElement('div');
-    notification.className = 'copy-notification';
-    notification.textContent = message;
-    document.body.appendChild(notification);
-    
-    // Показываем уведомление
-    requestAnimationFrame(() => {
-        notification.classList.add('show');
-    });
-    
-    // Скрываем уведомление через 2 секунды
-    setTimeout(() => {
-        notification.classList.remove('show');
-        setTimeout(() => {
-            notification.remove();
-        }, 300);
-    }, 2000);
-}
-
-// Функция для показа/скрытия панели скопированных символов
-function updateCopiedSymbolsPanel() {
-    const container = document.querySelector('.copied-symbols-container');
-    const input = document.querySelector('.copied-symbols-input');
-    if (!container || !input) return;
-    if (input.value && input.value.trim().length > 0) {
-        container.classList.add('visible');
-    } else {
-        container.classList.remove('visible');
-    }
-}
-
-// Модифицируем функцию копирования символа
-function copyToClipboard(text) {
-    const copiedSymbolsInput = document.querySelector('.copied-symbols-input');
-    if (copiedSymbolsInput) {
-        const currentValue = copiedSymbolsInput.value;
-        const symbols = currentValue.trim().split(' ');
-        const lastSymbol = symbols.pop();
-        if (lastSymbol === text) {
-            showNotification('Символ скопирован');
+    async function copyText(text, button, item) {
+        if (!text) return;
+        manual.hidden = true;
+        clearTimeout(toastTimer);
+        toast.classList.remove('show');
+        toast.textContent = '';
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            // No clipboard API, an insecure context, or permission denied.
+            lastCopyButton = button;
+            manualText.value = text;
+            manual.hidden = false;
+            manualText.focus();
+            manualText.select();
             return;
         }
-        const newValue = currentValue ? currentValue + ' ' + text : text;
-        copiedSymbolsInput.value = newValue;
-        updateCopiedSymbolsPanel();
-        navigator.clipboard.writeText(text)
-            .then(() => showNotification('Символ скопирован'))
-            .catch(err => showNotification('Не удалось скопировать символ'));
-    }
-}
-
-// Функция для сохранения в историю
-function saveToHistory(symbolData) {
-    let history = JSON.parse(localStorage.getItem('symbolHistory') || '[]');
-    history = history.filter(item => item.code !== symbolData.code);
-    history.unshift(symbolData);
-    if (history.length > 10) history.pop();
-    localStorage.setItem('symbolHistory', JSON.stringify(history));
-}
-
-// Функция для получения истории
-function getHistory() {
-    return JSON.parse(localStorage.getItem('symbolHistory') || '[]');
-}
-
-// Обновляем массив orderedCategories
-const orderedCategories = ['all', 'arrows', 'editorial', 'interface', 'currency', 'math', 'special', 'shapes', 'music', 'religion', 'weather', 'emoji', 'letters'];
-
-// Функция для группировки символов по категориям
-function groupSymbolsByCategory(symbols) {
-    const grouped = {};
-    symbols.forEach(symbol => {
-        if (!grouped[symbol.category]) {
-            grouped[symbol.category] = [];
+        if (item) {
+            if (copiedSymbols[copiedSymbols.length - 1] !== text) {
+                copiedSymbols.push(text);
+                copied.value = copiedSymbols.join(' ');
+                copied.scrollLeft = copied.scrollWidth;
+            }
+            history = [item, ...history.filter(entry => entry.code !== item.code)].slice(0, 10);
+            saveList('symbolHistory', history);
+            panel.hidden = false;
+            panel.classList.add('visible');
         }
-        grouped[symbol.category].push(symbol);
+        notify(item ? 'Символ скопирован' : 'Все символы скопированы');
+    }
+
+    container.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        const card = button?.closest('.symbol-card');
+        if (!card) return;
+        const item = cardItems.get(card);
+        if (button.classList.contains('favorite-button')) toggleFavorite(item, card);
+        else copyText(item.symbol, button, item);
     });
-    // Используем глобальный orderedCategories для порядка групп,
-    // чтобы не дублировать порядок и не забывать новые категории
-    const sortedGroups = {};
-    orderedCategories.forEach(category => {
-        if (grouped[category]) {
-            sortedGroups[category] = grouped[category];
-        }
+    container.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+        const card = event.target.closest('.symbol-card');
+        if (!card) return;
+        const grid = card.parentElement;
+        const cards = Array.from(grid.querySelectorAll('.symbol-card:not([hidden])'));
+        const columns = getComputedStyle(grid).gridTemplateColumns.split(/\s+/).length;
+        const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns };
+        const next = cards[cards.indexOf(card) + offset[event.key]];
+        if (!next) return;
+        event.preventDefault();
+        next.querySelector('.symbol-copy').focus();
     });
-    return sortedGroups;
-}
-
-// Функция отображения символов
-function displaySymbols(symbols) {
-    const symbolsContainer = document.getElementById('symbols-container');
-    if (!symbolsContainer) return;
-
-    symbolsContainer.innerHTML = '';
-    
-    // Группируем символы по категориям
-    const groupedSymbols = groupSymbolsByCategory(symbols);
-    
-    // Сортируем группы в нужном порядке
-    const sortedGroups = orderedCategories.map(category => ({
-        category,
-        symbols: groupedSymbols[category] || []
-    }));
-
-    // Добавляем группу избранного, если есть избранные символы
-    const favorites = getFavorites();
-    if (favorites.length > 0) {
-        sortedGroups.unshift({ category: 'Избранное', symbols: favorites });
-    }
-
-    // Создаем контейнеры для каждой группы
-    sortedGroups.forEach(({ category, symbols }) => {
-        if (symbols.length === 0) return;
-
-        // Создаем контейнер для группы
-        const groupContainer = document.createElement('div');
-        groupContainer.className = 'symbols-group';
-
-        // Создаем заголовок группы
-        const groupTitle = document.createElement('h2');
-        groupTitle.className = 'group-header';
-        groupTitle.textContent = categories[category]?.name || category;
-        groupContainer.appendChild(groupTitle);
-
-        // Создаем сетку для символов
-        const symbolsGrid = document.createElement('div');
-        symbolsGrid.className = 'symbols-grid';
-
-        // Добавляем символы в сетку
-        symbols.forEach(symbol => {
-            const card = createSymbolCard(symbol);
-            symbolsGrid.appendChild(card);
-        });
-
-        // Добавляем сетку в контейнер группы
-        groupContainer.appendChild(symbolsGrid);
-
-        // Добавляем группу в основной контейнер
-        symbolsContainer.appendChild(groupContainer);
+    panel.querySelector('.copy-all-button').addEventListener('click', event => {
+        copyText(copied.value, event.currentTarget);
     });
-}
-
-// Функция для расчета расстояния Левенштейна
-function levenshteinDistance(a, b) {
-    if (a.length === 0) return b.length;
-    if (b.length === 0) return a.length;
-
-    const matrix = Array(b.length + 1).fill(null).map(() => Array(a.length + 1).fill(null));
-
-    for (let i = 0; i <= a.length; i++) matrix[0][i] = i;
-    for (let j = 0; j <= b.length; j++) matrix[j][0] = j;
-
-    for (let j = 1; j <= b.length; j++) {
-        for (let i = 1; i <= a.length; i++) {
-            const substitutionCost = a[i - 1] === b[j - 1] ? 0 : 1;
-            matrix[j][i] = Math.min(
-                matrix[j][i - 1] + 1,
-                matrix[j - 1][i] + 1,
-                matrix[j - 1][i - 1] + substitutionCost
-            );
-        }
-    }
-
-    return matrix[b.length][a.length];
-}
-
-// Функция для проверки похожести слов с учетом опечаток
-function isSimilar(word1, word2, maxDistance = 2) {
-    return levenshteinDistance(word1.toLowerCase(), word2.toLowerCase()) <= maxDistance;
-}
-
-// Функция для фильтрации символов
-function filterSymbols(searchTerm, category = 'all') {
-    let filtered = symbolsData;
-    
-    if (category !== 'all') {
-        filtered = filtered.filter(symbol => symbol.category === category);
-    }
-    
-    if (searchTerm) {
-        const searchLower = searchTerm.toLowerCase();
-        filtered = filtered.filter(symbol => {
-            const nameMatch = symbol.name.toLowerCase().includes(searchLower);
-            const codeMatch = symbol.code.toLowerCase().includes(searchLower);
-            const categoryMatch = categories[symbol.category]?.name.toLowerCase().includes(searchLower);
-            
-            // Проверяем синонимы
-            const synonyms = extendedSynonyms[symbol.category];
-            let synonymMatch = false;
-            
-            if (synonyms) {
-                // Проверяем основные синонимы категории
-                synonymMatch = synonyms.synonyms.some(syn => 
-                    syn.toLowerCase().includes(searchLower)
-                );
-                
-                // Проверяем контекстные слова
-                if (!synonymMatch) {
-                    synonymMatch = synonyms.context.some(ctx => 
-                        ctx.toLowerCase().includes(searchLower)
-                    );
-                }
-                
-                // Проверяем связанные синонимы для конкретного символа
-                if (!synonymMatch && synonyms.related[symbol.symbol]) {
-                    synonymMatch = synonyms.related[symbol.symbol].some(rel => 
-                        rel.toLowerCase().includes(searchLower)
-                    );
-                }
-            }
-            
-            return nameMatch || codeMatch || categoryMatch || synonymMatch;
-        });
-    }
-    
-    displaySymbols(filtered);
-}
-
-// Функция для фильтрации по категории
-function filterByCategory(category) {
-    const searchTerm = searchInput.value.toLowerCase();
-    filterSymbols(searchTerm, category);
-}
-
-// Класс для управления чипсами категорий
-class CategoryChips {
-    constructor(container, filterFunction) {
-        this.container = container;
-        this.filterFunction = filterFunction;
-        this.categories = {
-            'all': { icon: '📋', name: 'Все' },
-            'arrows': { icon: '↔️', name: 'Стрелки и указатели' },
-            'editorial': { icon: '📝', name: 'Кавычки, тире и типографика' },
-            'interface': { icon: '⚙️', name: 'Интерфейсные' },
-            'currency': { icon: '💰', name: 'Валюты' },
-            'math': { icon: '📐', name: 'Математические' },
-            'special': { icon: '⚡', name: 'Специальные' },
-            'shapes': { icon: '⬡', name: 'Геометрические' },
-            'music': { icon: '🎵', name: 'Музыкальные' },
-            'religion': { icon: '✝', name: 'Религия и мифология' },
-            'weather': { icon: '☀️', name: 'Погодные' },
-            'emoji': { icon: '😊', name: 'Эмодзи' },
-            'letters': { icon: '🔤', name: 'Буквы и цифры' }
-        };
-        this.activeCategory = 'all';
-        this.render();
-        this.addEventListeners();
-    }
-
-    render() {
-        this.container.innerHTML = '';
-        // Сортируем категории в том же порядке, что и в data.js
-        const orderedCategories = ['all', 'arrows', 'editorial', 'interface', 'currency', 'math', 'special', 'shapes', 'music', 'religion', 'weather', 'emoji', 'letters'];
-        orderedCategories.forEach(key => {
-            const chip = this.createChip(key, this.categories[key]);
-            this.container.appendChild(chip);
-        });
-    }
-
-    createChip(key, value) {
-        const chip = document.createElement('button');
-        chip.className = `category-chip ${key === this.activeCategory ? 'active' : ''}`;
-        chip.setAttribute('role', 'tab');
-        chip.setAttribute('aria-selected', key === this.activeCategory);
-        chip.setAttribute('data-category', key);
-        chip.innerHTML = `
-            <span class="chip-icon">${value.icon}</span>
-            <span class="chip-text">${value.name}</span>
-        `;
-        return chip;
-    }
-
-    addEventListeners() {
-        this.container.addEventListener('click', (e) => {
-            const chip = e.target.closest('.category-chip');
-            if (chip) {
-                const category = chip.dataset.category;
-                // Если кликнули на уже активную категорию и это не "Все"
-                if (this.activeCategory === category && category !== 'all') {
-                    this.setActiveCategory('all');
-                    this.filterFunction('all');
-                } else {
-                    this.setActiveCategory(category);
-                    this.filterFunction(category);
-                }
-            }
-        });
-    }
-
-    setActiveCategory(category) {
-        this.activeCategory = category;
-        this.container.querySelectorAll('.category-chip').forEach(chip => {
-            const isActive = chip.dataset.category === category;
-            chip.classList.toggle('active', isActive);
-            chip.setAttribute('aria-selected', isActive);
-        });
-    }
-
-    getActiveCategory() {
-        return this.activeCategory;
-    }
-}
-
-// Обработчик для кнопок копирования и очистки
-document.addEventListener('DOMContentLoaded', () => {
-    const wrapper = document.querySelector('.copied-symbols-wrapper');
-    if (!wrapper) {
-        console.error('Контейнер для кнопок не найден');
-        return;
-    }
-
-    const input = wrapper.querySelector('.copied-symbols-input');
-    if (!input) {
-        console.error('Поле ввода не найдено');
-        return;
-    }
-
-    // Обработчик для кнопки очистки
-    const clearButton = wrapper.querySelector('.clear-symbols-button');
-    if (clearButton) {
-        clearButton.onclick = function() {
-            input.value = '';
-            updateCopiedSymbolsPanel();
-            showNotification('Символы очищены');
-        };
-    }
-
-    // Обработчик для кнопки копирования всех символов
-    const copyAllButton = wrapper.querySelector('.copy-all-button');
-    if (copyAllButton) {
-        copyAllButton.onclick = async function() {
-            const textToCopy = input.value.trim();
-            if (textToCopy) {
-                try {
-                    await navigator.clipboard.writeText(textToCopy);
-                    showNotification('Все символы скопированы');
-                } catch (err) {
-                    console.error('Ошибка при копировании:', err);
-                    showNotification('Не удалось скопировать символы');
-                }
-            } else {
-                showNotification('Нет символов для копирования');
-            }
-        };
-    }
-
-    // Инициализация при загрузке страницы
-    console.log('DOM загружен');
-    
-    // Проверяем наличие контейнера
-    const container = document.getElementById('symbols-container');
-    if (!container) {
-        console.error('Контейнер для символов не найден');
-        return;
-    }
-
-    // Проверяем наличие данных
-    if (!symbolsData || symbolsData.length === 0) {
-        console.error('Данные символов не загружены');
-        return;
-    }
-
-    // Инициализация компонента чипсов категорий
-    const categoryChips = new CategoryChips(document.querySelector('.category-chips'), filterByCategory);
-    
-    // Инициализация поиска
-    const searchInput = document.getElementById('search-input');
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
-            const searchTerm = searchInput.value.toLowerCase();
-            const activeCategory = categoryChips.getActiveCategory();
-            filterSymbols(searchTerm, activeCategory);
-        });
-    }
-
-    // Инициализация фильтров
-    const filterButton = document.querySelector('.filter-button');
-    const filterDropdown = document.querySelector('.filter-dropdown');
-    
-    if (filterButton && filterDropdown) {
-        // Обработчик открытия/закрытия фильтров по клику на кнопку
-        filterButton.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const isOpen = filterDropdown.classList.toggle('open');
-            document.body.classList.toggle('filter-open', isOpen);
-        });
-
-        // Закрытие фильтров при клике вне области
-        document.addEventListener('click', (e) => {
-            if (!filterDropdown.contains(e.target) && !filterButton.contains(e.target)) {
-                filterDropdown.classList.remove('open');
-                document.body.classList.remove('filter-open');
-            }
-        });
-
-        // Создание фильтров
-        const filterContent = filterDropdown.querySelector('.filter-dropdown-content');
-        if (filterContent) {
-            Object.entries(categories).forEach(([key, value]) => {
-                const chip = document.createElement('button');
-                chip.className = 'category-chip';
-                chip.dataset.category = key;
-                chip.innerHTML = `
-                    <span class="chip-icon">${value.icon}</span>
-                    <span class="chip-text">${value.name}</span>
-                `;
-
-                chip.addEventListener('click', () => {
-                    filterByCategory(key);
-                    filterDropdown.classList.remove('open');
-                    document.body.classList.remove('filter-open');
-                });
-
-                filterContent.appendChild(chip);
-            });
-        }
-    }
-
-    // Отображаем все символы при загрузке
-    displaySymbols(symbolsData);
-
-    // Добавляем стили для иконок избранного
-    const style = document.createElement('style');
-    style.textContent = `
-        .favorite-button {
-            opacity: 0;
-            transition: opacity 0.2s;
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 2;
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 5px;
-        }
-        .symbol-card {
-            position: relative;
-        }
-        .symbol-card:hover .favorite-button {
-            opacity: 1;
-        }
-        .favorite-button.active {
-            opacity: 1;
-        }
-        .favorite-button svg {
-            width: 20px;
-            height: 20px;
-        }
-        .favorite-button.active svg {
-            fill: currentColor;
-        }
-    `;
-    document.head.appendChild(style);
-
-    const chips = document.querySelectorAll('.category-chips .category-chip');
-    const dropdownWrapper = document.querySelector('.category-dropdown-wrapper');
-    const dropdownList = document.querySelector('.category-dropdown-list');
-    const dropdownToggle = document.querySelector('.category-dropdown-toggle');
-
-    function updateDropdownVisibility() {
-        if (window.innerWidth < 768) {
-            dropdownWrapper.style.display = '';
-        } else {
-            dropdownWrapper.style.display = 'none';
-            dropdownList.classList.remove('open');
-        }
-    }
-    updateDropdownVisibility();
-    window.addEventListener('resize', updateDropdownVisibility);
-
-    if (dropdownList && chips.length) {
-        dropdownList.innerHTML = '';
-        chips.forEach(chip => {
-            const btn = chip.cloneNode(true);
-            btn.onclick = function () {
-                dropdownList.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
-                btn.classList.add('active');
-                chip.click();
-                dropdownToggle.textContent = btn.textContent;
-                dropdownList.classList.remove('open');
-            };
-            dropdownList.appendChild(btn);
-        });
-        dropdownToggle.onclick = function () {
-            dropdownList.classList.toggle('open');
-        };
-        document.addEventListener('click', function (e) {
-            if (!dropdownList.contains(e.target) && e.target !== dropdownToggle) {
-                dropdownList.classList.remove('open');
-            }
-        });
-    }
-
-    // Показываем/скрываем панель при ручном редактировании
-    input.addEventListener('input', updateCopiedSymbolsPanel);
-    // Инициализация состояния при загрузке
-    updateCopiedSymbolsPanel();
-});
-
-// Экспортируем функции для тестирования
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        copyToClipboard,
-        showNotification
-    };
-}
-
-function isTouchDevice() {
-    return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-}
-
-if (isTouchDevice()) {
-    document.addEventListener('DOMContentLoaded', function () {
-        document.body.addEventListener('click', function (e) {
-            const card = e.target.closest('.symbol-card');
-            if (card) {
-                const symbol = card.querySelector('.symbol');
-                if (symbol) {
-                    const text = symbol.textContent;
-                    navigator.clipboard.writeText(text).then(() => {
-                        // Можно добавить уведомление о копировании
-                    });
-                }
-            }
-        });
+    panel.querySelector('.clear-symbols-button').addEventListener('click', () => {
+        copiedSymbols.length = 0;
+        copied.value = '';
+        panel.classList.remove('visible');
+        panel.hidden = true;
+        notify('Символы очищены');
     });
+    selectCategory('all');
 }

@@ -102,14 +102,14 @@ document.addEventListener('DOMContentLoaded', function () {
     container: el,
     renderer: 'svg',
     loop: true,
-    autoplay: true,
+    autoplay: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     path: 'images/shared/eyes.json'
   });
 });
 </script>
 <script src="scripts/glass-backdrop.js?v=20261219p1" defer></script>
 <script src="scripts/liquidGL.js?v=20261219p1" defer></script>
-<script src="scripts/glass-controls.js?v=20261219m1" defer></script>
-<script src="scripts/glass-site.js?v=20261219p4" defer></script>
+<script src="scripts/glass-controls.js?v=20261219p2" defer></script>
+<script src="scripts/glass-site.js?v=20261219p8" defer></script>
 </body>
 </html>

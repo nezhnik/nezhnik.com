@@ -176,13 +176,16 @@
       inView = r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
       sync();
     }
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
+    let observer;
+    try {
+      observer = new IntersectionObserver(function (entries) {
         const last = entries[entries.length - 1];
         inView = last.isIntersecting && last.intersectionRatio > 0;
         sync();
-      }, { threshold: .0001 }).observe(video);
-    } else {
+      }, { threshold: .0001 });
+      observer.observe(video);
+    } catch (error) {
+      if (observer) observer.disconnect();
       window.addEventListener('scroll', checkViewport, { passive: true });
       window.addEventListener('resize', checkViewport);
     }
@@ -192,6 +195,10 @@
     if (reduced.addEventListener) reduced.addEventListener('change', sync);
     else reduced.addListener(sync);
     checkViewport();
+    if (poster) {
+      poster.style.animation = 'none';
+      if (!poster.style.visibility) poster.style.visibility = 'hidden';
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

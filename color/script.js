@@ -1,3 +1,35 @@
+// Если хранилище недоступно, игра продолжает работать в текущей вкладке.
+const gameStorage = {
+    fallback: new Map(),
+    get(key) {
+        if (this.fallback.has(key)) return this.fallback.get(key);
+        try {
+            return localStorage.getItem(key);
+        } catch {
+            this.warn();
+            return null;
+        }
+    },
+    set(key, value) {
+        try {
+            localStorage.setItem(key, String(value));
+            this.fallback.delete(key);
+            return true;
+        } catch {
+            this.fallback.set(key, String(value));
+            this.warn();
+            return false;
+        }
+    },
+    warn() {
+        document.getElementById('storageNotice').classList.remove('hidden');
+    },
+    score(difficulty) {
+        const score = Number(this.get('bestScore_' + difficulty));
+        return Number.isSafeInteger(score) && score > 0 ? score : 0;
+    }
+};
+
 class ColorDifferenceGame {
     constructor() {
         this.gridSize = 5;
@@ -7,25 +39,21 @@ class ColorDifferenceGame {
         this.timerInterval = null;
         this.differentColorIndex = null;
         this.prevDifferentColorIndex = null; // Для контроля повторов
-        this.difficulty = localStorage.getItem('savedDifficulty') || 'easy';
+        this.difficulty = gameStorage.get('savedDifficulty') || 'easy';
         this.timerEnabled = true;
         this.bestScoreElement = document.getElementById('bestScore');
-        this.bestScore = Number(localStorage.getItem('bestScore')) || 0;
         // Для постепенного усложнения:
         this.currentColorDiff = 20;
         this.minColorDiff = 13;
-        this.currentDifficulty = this.difficulty;
         this.correctStreak = 0;
         this.funnyModeCheckbox = document.getElementById('funnyMode');
         this.funnyModeEnabled = false;
-        this.impossibleUnlocked = localStorage.getItem('impossibleUnlocked') === 'true';
-        if (this.funnyModeCheckbox) {
-            this.funnyModeCheckbox.addEventListener('change', () => {
-                this.funnyModeEnabled = this.funnyModeCheckbox.checked;
-            });
+        this.impossibleUnlocked = gameStorage.get('impossibleUnlocked') === 'true';
+        if (!['easy', 'medium', 'hard', 'impossible'].includes(this.difficulty) ||
+            (this.difficulty === 'impossible' && !this.impossibleUnlocked)) {
+            this.difficulty = 'easy';
         }
         this.prevEmojiPairIndex = null;
-        this.notification = document.getElementById('notification');
 
         // DOM элементы
         this.mainScreen = document.getElementById('mainScreen');
@@ -36,7 +64,6 @@ class ColorDifferenceGame {
         this.timerElement = document.getElementById('timer');
         this.backButton = document.getElementById('backButton');
         this.settingsButton = document.getElementById('settingsButton');
-        this.settingsBackButton = document.getElementById('settingsBackButton');
         this.settingsSaveButton = document.getElementById('settingsSaveButton');
         this.settingsEasy = document.getElementById('settingsEasy');
         this.settingsMedium = document.getElementById('settingsMedium');
@@ -47,33 +74,28 @@ class ColorDifferenceGame {
         this.playerNameInput = document.getElementById('playerName');
         this.saveResultButton = document.getElementById('saveResultButton');
         this.playerNameError = document.getElementById('playerNameError');
+        this.resultModal = document.getElementById('saveResultModal');
+        this.skipSaveButton = document.getElementById('skipSaveButton');
+        this.practiceButton = document.getElementById('cheatOkButton');
         this.settingsHeaderBackBtn = document.getElementById('settingsHeaderBackBtn');
-        if (this.settingsHeaderBackBtn) {
-            this.settingsHeaderBackBtn.addEventListener('click', () => this.showMainScreen());
-        }
-        this.leaderboardHeaderBackBtn = document.getElementById('leaderboardHeaderBackBtn');
-        if (this.leaderboardHeaderBackBtn) {
-            this.leaderboardHeaderBackBtn.addEventListener('click', () => {
-                document.getElementById('leaderboardScreen').classList.add('hidden');
-                this.mainScreen.classList.remove('hidden');
-            });
-        }
-
-        // Привязка обработчиков событий
+        this.settingsHeaderBackBtn.addEventListener('click', () => this.showMainScreen(this.settingsButton));
         this.backButton.addEventListener('click', () => this.endGame());
-        this.settingsButton.addEventListener('click', () => {
-            console.log('Клик по кнопке Настройки');
-            this.showSettingsScreen();
-        });
-        if (this.settingsBackButton) {
-            this.settingsBackButton.addEventListener('click', () => this.showMainScreen());
-        }
+        this.settingsButton.addEventListener('click', () => this.showSettingsScreen());
         this.settingsSaveButton.addEventListener('click', () => this.saveSettings());
         this.playButton.addEventListener('click', () => this.startGame());
-        if (this.playerNameInput && this.saveResultButton) {
-            this.playerNameInput.addEventListener('input', () => this.checkPlayerNameValidity());
-            this.saveResultButton.addEventListener('click', () => this.handleSaveResult());
+        this.grid.addEventListener('keydown', event => this.moveInGrid(event));
+        this.playerNameInput.addEventListener('input', () => this.checkPlayerNameValidity());
+        this.playerNameInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.isComposing) this.handleSaveResult();
+        });
+        this.saveResultButton.addEventListener('click', () => this.handleSaveResult());
+        for (const button of [this.skipSaveButton, this.practiceButton, document.getElementById('closeSaveResultModal')]) {
+            button.addEventListener('click', () => this.closeResult());
         }
+        this.resultModal.addEventListener('cancel', event => {
+            event.preventDefault();
+            this.closeResult();
+        });
 
         // Показываем главный экран при инициализации
         this.showMainScreen();
@@ -82,24 +104,14 @@ class ColorDifferenceGame {
         // Инициализация состояния невозможного уровня
         this.updateImpossibleRadio();
         
-        // Обновляем состояние кнопки "Играть" в соответствии с сохраненной сложностью
-        if (this.difficulty === 'impossible') {
-            this.playButton.classList.add('impossible-active');
-            this.playButton.textContent = 'Играть 😈';
-        } else {
-            this.playButton.classList.remove('impossible-active');
-            this.playButton.textContent = 'Играть 🎮';
-        }
-
         // --- Таблица лидеров ---
         const leaderboardButton = document.getElementById('leaderboardButton');
         const leaderboardScreen = document.getElementById('leaderboardScreen');
-        const leaderboardBackButton = document.getElementById('leaderboardBackButton');
         const leaderboardTabs = document.getElementById('leaderboardTabs');
         const leaderboardTableBody = document.getElementById('leaderboardTableBody');
-        let currentLeaderboardDiff = 'all';
-
-        this.localLeaderboard = getLocalLeaderboard();
+        let currentLeaderboardDiff = 'easy';
+        let leaderboardData = null;
+        let requestId = 0;
 
         function renderLeaderboardTable(data) {
             leaderboardTableBody.innerHTML = '';
@@ -124,79 +136,55 @@ class ColorDifferenceGame {
             });
         }
 
-        async function updateLeaderboard() {
-            fetchLeaderboardFromFirebase(function(data) {
-                let filtered = data;
-                if (currentLeaderboardDiff !== 'all') {
-                    filtered = data.filter(row => row.difficulty === currentLeaderboardDiff);
-                }
-                filtered = filtered.sort((a, b) => b.score - a.score);
-                renderLeaderboardTable(filtered);
-            });
+        function selectLeaderboard(diff) {
+            currentLeaderboardDiff = diff;
+            for (const tab of leaderboardTabs.querySelectorAll('.leaderboard-tab')) {
+                const active = tab.dataset.diff === diff;
+                tab.classList.toggle('active', active);
+                tab.classList.toggle('impossible-active', active && diff === 'impossible');
+                tab.setAttribute('aria-pressed', String(active));
+            }
+            if (leaderboardData) {
+                renderLeaderboardTable(leaderboardData.filter(row => row.difficulty === diff));
+            }
         }
 
         leaderboardButton.addEventListener('click', async () => {
+            const id = ++requestId;
             leaderboardScreen.classList.remove('hidden');
             this.mainScreen.classList.add('hidden');
-            document.querySelectorAll('.leaderboard-tab').forEach(tab => {
-                tab.classList.remove('active');
-                tab.classList.remove('impossible-active');
-                if (tab.getAttribute('data-diff') === 'easy') tab.classList.add('active');
-            });
-            currentLeaderboardDiff = 'easy';
-            await updateLeaderboard.call(this);
-        });
-        if (leaderboardBackButton) {
-            leaderboardBackButton.addEventListener('click', () => {
-                leaderboardScreen.classList.add('hidden');
-                this.mainScreen.classList.remove('hidden');
-            });
-        }
-        leaderboardTabs.addEventListener('click', async (e) => {
-            if (e.target.classList.contains('leaderboard-tab')) {
-                document.querySelectorAll('.leaderboard-tab').forEach(tab => {
-                    tab.classList.remove('active');
-                    tab.classList.remove('impossible-active');
-                });
-                e.target.classList.add('active');
-                currentLeaderboardDiff = e.target.getAttribute('data-diff');
-                if (currentLeaderboardDiff === 'impossible') {
-                    e.target.classList.add('impossible-active');
+            leaderboardData = null;
+            selectLeaderboard('easy');
+            document.getElementById('leaderboardHeaderBackBtn').focus();
+            leaderboardTableBody.innerHTML = '<tr><td colspan="4">Загружаем результаты…</td></tr>';
+            try {
+                const rows = await window.firebaseFunctions.fetchLeaderboard();
+                if (id !== requestId) return;
+                leaderboardData = rows.filter(row => row && typeof row.name === 'string' &&
+                    Number.isFinite(Number(row.score)) && typeof row.date === 'string')
+                    .sort((a, b) => b.score - a.score);
+                selectLeaderboard(currentLeaderboardDiff);
+            } catch {
+                if (id === requestId) {
+                    leaderboardTableBody.innerHTML = '<tr><td colspan="4">Не удалось загрузить результаты. Откройте таблицу ещё раз.</td></tr>';
                 }
-                await updateLeaderboard.call(this);
             }
         });
-        // --- Конец таблицы лидеров ---
-
-        // --- Реакция на смену сложности ---
-        const updateImpossibleButtons = () => {
-        };
-        // Навешиваем обработчики на radio-кнопки сложности
-        [this.settingsEasy, this.settingsMedium, this.settingsHard, this.settingsImpossible].forEach(radio => {
-            if (radio) radio.addEventListener('change', updateImpossibleButtons);
+        leaderboardTabs.addEventListener('click', event => {
+            const tab = event.target.closest('.leaderboard-tab');
+            if (tab) selectLeaderboard(tab.dataset.diff);
         });
-        // Инициализация состояния кнопок при открытии настроек
-        updateImpossibleButtons();
-
-        // --- Клик по заголовку для возврата назад ---
-        const settingsHeader = document.querySelector('.settings-header h1');
-        if (settingsHeader) {
-            settingsHeader.style.cursor = 'pointer';
-            settingsHeader.addEventListener('click', () => {
-                this.showMainScreen();
-            });
-        }
-        const leaderboardHeader = document.querySelector('.leaderboard-header h1');
-        if (leaderboardHeader) {
-            leaderboardHeader.style.cursor = 'pointer';
-            leaderboardHeader.addEventListener('click', () => {
-                document.getElementById('leaderboardScreen').classList.add('hidden');
-                this.mainScreen.classList.remove('hidden');
-            });
-        }
+        const leaveLeaderboard = () => {
+            requestId++;
+            leaderboardScreen.classList.add('hidden');
+            this.showMainScreen(leaderboardButton);
+        };
+        document.getElementById('leaderboardHeaderBackBtn').addEventListener('click', leaveLeaderboard);
+        document.querySelector('.leaderboard-header h1').addEventListener('click', leaveLeaderboard);
+        document.querySelector('.settings-header h1').addEventListener('click', () => this.showMainScreen(this.settingsButton));
     }
 
-    showMainScreen() {
+    showMainScreen(focusTarget) {
         this.stopTimer();
         this.mainScreen.classList.add('visible');
         this.mainScreen.classList.remove('hidden');
@@ -217,10 +205,10 @@ class ColorDifferenceGame {
             this.settingsSaveButton.classList.remove('impossible-active');
             this.settingsSaveButton.textContent = 'Сохранить 💾';
         }
+        if (focusTarget) focusTarget.focus();
     }
 
     showSettingsScreen() {
-        console.log('Открываю настройки');
         // Устанавливаем текущие значения настроек
         if (this.difficulty === 'easy') this.settingsEasy.checked = true;
         if (this.difficulty === 'medium') this.settingsMedium.checked = true;
@@ -232,39 +220,26 @@ class ColorDifferenceGame {
         this.mainScreen.classList.remove('visible');
         this.settingsScreen.classList.add('visible');
         this.settingsScreen.classList.remove('hidden');
+        this.settingsHeaderBackBtn.focus();
     }
 
     saveSettings() {
-        if (this.settingsEasy.checked) this.currentDifficulty = this.difficulty = 'easy';
-        if (this.settingsMedium.checked) this.currentDifficulty = this.difficulty = 'medium';
-        if (this.settingsHard.checked) this.currentDifficulty = this.difficulty = 'hard';
-        if (this.settingsImpossible && this.settingsImpossible.checked && !this.settingsImpossible.disabled) this.currentDifficulty = this.difficulty = 'impossible';
+        if (this.settingsEasy.checked) this.difficulty = 'easy';
+        if (this.settingsMedium.checked) this.difficulty = 'medium';
+        if (this.settingsHard.checked) this.difficulty = 'hard';
+        if (this.settingsImpossible && this.settingsImpossible.checked && !this.settingsImpossible.disabled) this.difficulty = 'impossible';
         this.timerEnabled = !this.disableTimerCheckbox.checked;
         if (this.funnyModeCheckbox) this.funnyModeEnabled = this.funnyModeCheckbox.checked;
         // Сохраняем выбранную сложность
-        localStorage.setItem('savedDifficulty', this.difficulty);
+        gameStorage.set('savedDifficulty', this.difficulty);
         this.updateBestScoreUI();
         
-        // Обновляем состояние кнопок
-        if (this.difficulty === 'impossible') {
-            this.playButton.classList.add('impossible-active');
-            this.playButton.textContent = 'Играть 😈';
-            this.settingsSaveButton.classList.add('impossible-active');
-            this.settingsSaveButton.textContent = 'Сохранить 👾';
-        } else {
-            this.playButton.classList.remove('impossible-active');
-            this.playButton.textContent = 'Играть 🎮';
-            this.settingsSaveButton.classList.remove('impossible-active');
-            this.settingsSaveButton.textContent = 'Сохранить 💾';
-        }
-        
-        this.showMainScreen();
+        this.showMainScreen(this.settingsButton);
     }
 
     startGame() {
-        // Синхронизация состояния чекбоксов с переменными класса
-        if (this.funnyModeCheckbox) this.funnyModeEnabled = this.funnyModeCheckbox.checked;
-        if (this.disableTimerCheckbox) this.timerEnabled = !this.disableTimerCheckbox.checked;
+        this.stopTimer();
+        this.correctStreak = 0;
         // Меняем текст кнопки в зависимости от таймера
         if (this.backButton) {
             if (!this.timerEnabled) {
@@ -307,12 +282,28 @@ class ColorDifferenceGame {
         this.settingsScreen.classList.remove('visible');
         this.startTimer();
         this.generateNewLevel();
+        this.grid.firstElementChild.focus({ preventScroll: true });
         this.updateBestScoreUI();
     }
 
-    restartGame() {
-        this.stopTimer();
-        this.startGame();
+    moveInGrid(event) {
+        const size = this.gridSize;
+        const index = Array.prototype.indexOf.call(this.grid.children, event.target);
+        if (index < 0 || !this.isGameRunning) return;
+        const directions = {
+            ArrowLeft: index % size ? -1 : 0,
+            ArrowRight: index % size < size - 1 ? 1 : 0,
+            ArrowUp: -size,
+            ArrowDown: size
+        };
+        if (!Object.hasOwn(directions, event.key)) return;
+        event.preventDefault();
+        const next = this.grid.children[index + directions[event.key]];
+        if (next) {
+            event.target.tabIndex = -1;
+            next.tabIndex = 0;
+            next.focus();
+        }
     }
 
     generateNewLevel() {
@@ -322,55 +313,46 @@ class ColorDifferenceGame {
             ['🐸','🐢'], ['🍉','🍒'], ['🧊','🔥'], ['🐧','🦆'], ['🧀','🍞']
         ];
         const useFunny = this.funnyModeEnabled && Math.random() < 0.05;
+        let base, different;
         if (useFunny) {
-            let emojiPairIdx;
+            let pair;
             do {
-                emojiPairIdx = Math.floor(Math.random()*funnyEmojis.length);
-            } while (emojiPairIdx === this.prevEmojiPairIndex && funnyEmojis.length > 1);
-            this.prevEmojiPairIndex = emojiPairIdx;
-            const [baseEmoji, diffEmoji] = funnyEmojis[emojiPairIdx];
-            let newIndex;
-            do {
-                newIndex = Math.floor(Math.random() * this.gridSize * this.gridSize);
-            } while (this.prevDifferentColorIndex !== null && newIndex === this.prevDifferentColorIndex && this.gridSize * this.gridSize > 1);
-            this.prevDifferentColorIndex = newIndex;
-            this.differentColorIndex = newIndex;
-            this.grid.innerHTML = '';
-            this.grid.style.gridTemplateColumns = `repeat(${this.gridSize}, 1fr)`;
-            for (let i = 0; i < this.gridSize * this.gridSize; i++) {
-                const item = document.createElement('div');
+                pair = Math.floor(Math.random() * funnyEmojis.length);
+            } while (pair === this.prevEmojiPairIndex);
+            this.prevEmojiPairIndex = pair;
+            [base, different] = funnyEmojis[pair];
+        } else {
+            base = this.getRandomColor();
+            different = this.getDifferentColor(base);
+        }
+        const count = this.gridSize * this.gridSize;
+        do {
+            this.differentColorIndex = Math.floor(Math.random() * count);
+        } while (this.prevDifferentColorIndex === this.differentColorIndex);
+        this.prevDifferentColorIndex = this.differentColorIndex;
+
+        // Сохраняем элементы при смене задания, чтобы не терять фокус.
+        if (this.grid.children.length !== count) {
+            this.grid.replaceChildren();
+            this.grid.style.gridTemplateColumns = `repeat(${this.gridSize}, minmax(0, 1fr))`;
+            for (let i = 0; i < count; i++) {
+                const item = document.createElement('button');
+                item.type = 'button';
                 item.className = 'grid-item';
-                item.style.background = 'none';
-                item.style.display = 'flex';
-                item.style.alignItems = 'center';
-                item.style.justifyContent = 'center';
-                item.style.fontSize = '2.5rem';
-                item.textContent = i === this.differentColorIndex ? diffEmoji : baseEmoji;
+                item.tabIndex = i === 0 ? 0 : -1;
+                item.setAttribute('aria-label', `Строка ${Math.floor(i / this.gridSize) + 1}, столбец ${i % this.gridSize + 1}`);
                 item.addEventListener('click', () => this.handleClick(i));
+                item.addEventListener('focus', () => {
+                    for (const cell of this.grid.children) cell.tabIndex = cell === item ? 0 : -1;
+                });
                 this.grid.appendChild(item);
             }
-            return;
         }
-        // Генерируем baseColor только по hue
-        const h = Math.floor(Math.random() * 360);
-        const baseColor = `hsl(${h}, 70%, 50%)`;
-        const differentColor = this.getDifferentColor(baseColor);
-        // Выбираем индекс, отличный от предыдущего
-        let newIndex;
-        do {
-            newIndex = Math.floor(Math.random() * this.gridSize * this.gridSize);
-        } while (this.prevDifferentColorIndex !== null && newIndex === this.prevDifferentColorIndex && this.gridSize * this.gridSize > 1);
-        this.prevDifferentColorIndex = newIndex;
-        this.differentColorIndex = newIndex;
-        
-        this.grid.innerHTML = '';
-        this.grid.style.gridTemplateColumns = `repeat(${this.gridSize}, 1fr)`;
-        for (let i = 0; i < this.gridSize * this.gridSize; i++) {
-            const item = document.createElement('div');
-            item.className = 'grid-item';
-            item.style.backgroundColor = i === this.differentColorIndex ? differentColor : baseColor;
-            item.addEventListener('click', () => this.handleClick(i));
-            this.grid.appendChild(item);
+        for (let i = 0; i < count; i++) {
+            const item = this.grid.children[i];
+            const value = i === this.differentColorIndex ? different : base;
+            item.style.backgroundColor = useFunny ? 'transparent' : value;
+            item.textContent = useFunny ? value : '';
         }
     }
 
@@ -399,7 +381,7 @@ class ColorDifferenceGame {
             // Проверяем достижение 100 очков на тяжелом уровне
             if (this.difficulty === 'hard' && this.score >= 100) {
                 this.impossibleUnlocked = true;
-                localStorage.setItem('impossibleUnlocked', 'true');
+                gameStorage.set('impossibleUnlocked', 'true');
                 this.updateImpossibleRadio();
             }
             // streak
@@ -435,7 +417,6 @@ class ColorDifferenceGame {
             this.timeLeft--;
             this.timerElement.textContent = this.timeLeft;
             if (this.timeLeft <= 0) {
-                console.log('[startTimer] Таймер дошёл до нуля, вызываю endGame');
                 this.endGame();
             }
         }, 1000);
@@ -449,20 +430,19 @@ class ColorDifferenceGame {
     }
 
     updateBestScoreUI() {
-        const key = 'bestScore_' + (this.currentDifficulty || 'easy');
-        const score = Number(localStorage.getItem(key)) || 0;
+        const score = gameStorage.score(this.difficulty);
         if (this.bestScoreElement) {
             this.bestScoreElement.textContent = score;
             // --- Корона ---
             const parent = this.bestScoreElement.closest('.best-score');
             if (parent) {
-                let crown = parent.querySelector('.crown-svg, .crown-img');
+                const crown = parent.querySelector('.best-score-crown');
                 if (crown) crown.remove();
                 let showCrown = false;
-                if (this.currentDifficulty === 'easy' && score >= 500) showCrown = true;
-                if (this.currentDifficulty === 'medium' && score >= 300) showCrown = true;
-                if (this.currentDifficulty === 'hard' && score >= 150) showCrown = true;
-                if (this.currentDifficulty === 'impossible' && score >= 50) showCrown = true;
+                if (this.difficulty === 'easy' && score >= 500) showCrown = true;
+                if (this.difficulty === 'medium' && score >= 300) showCrown = true;
+                if (this.difficulty === 'hard' && score >= 150) showCrown = true;
+                if (this.difficulty === 'impossible' && score >= 50) showCrown = true;
                 if (showCrown) {
                     const div = document.createElement('div');
                     div.className = 'best-score-crown';
@@ -474,109 +454,47 @@ class ColorDifferenceGame {
     }
 
     endGame() {
-        console.log('[endGame] called');
-        try {
-            this.isGameRunning = false;
-            this.stopTimer();
-            if (this.score === 0) {
-                this.showMainScreen();
-                return;
-            }
-            const key = 'bestScore_' + (this.difficulty || 'easy');
-            const prev = Number(localStorage.getItem(key)) || 0;
-            if (this.score > prev) {
-                localStorage.setItem(key, this.score);
-                this.updateBestScoreUI();
-            }
-            // alert(`Игра окончена! Ваш счет: ${this.score}`);
-            this.showSaveResultModal();
-        } catch (e) {
-            console.error('Ошибка в endGame:', e);
+        if (!this.isGameRunning) return;
+        this.isGameRunning = false;
+        this.stopTimer();
+        if (this.score === 0) {
+            this.showMainScreen(this.playButton);
+            return;
         }
+        if (this.score > gameStorage.score(this.difficulty)) {
+            gameStorage.set('bestScore_' + this.difficulty, this.score);
+            this.updateBestScoreUI();
+        }
+        this.showSaveResultModal();
     }
 
     showSaveResultModal() {
-        try {
-            console.log('[showSaveResultModal] funnyModeEnabled:', this.funnyModeEnabled, 'timerEnabled:', this.timerEnabled);
-            const saveResultModal = document.getElementById('saveResultModal');
-            console.log('[showSaveResultModal] saveResultModal:', saveResultModal);
-            const modalTitleBlock = saveResultModal && saveResultModal.querySelector('.modal-title-block');
-            console.log('[showSaveResultModal] modalTitleBlock:', modalTitleBlock);
-            const modalTitle = modalTitleBlock && modalTitleBlock.querySelector('.modal-title');
-            console.log('[showSaveResultModal] modalTitle:', modalTitle);
-            const modalSubtitle = modalTitleBlock && modalTitleBlock.querySelector('.modal-subtitle');
-            console.log('[showSaveResultModal] modalSubtitle:', modalSubtitle);
-            const saveResultForm = saveResultModal && saveResultModal.querySelector('.save-result-form');
-            console.log('[showSaveResultModal] saveResultForm:', saveResultForm);
-            const modalButtons = saveResultModal && saveResultModal.querySelector('.modal-buttons');
-            console.log('[showSaveResultModal] modalButtons:', modalButtons);
-            // Сохраняем стандартное содержимое
-            const defaultTitle = 'Хотите сохранить результат?';
-            const defaultSubtitle = 'Он отобразится в таблице лидеров 🥇';
-            const defaultFormDisplay = saveResultForm.style.display;
-            const defaultButtons = modalButtons.innerHTML;
+        const practice = !this.timerEnabled || this.funnyModeEnabled;
+        this.activeResult = practice ? null : { pending: false };
+        document.getElementById('resultTitle').textContent = practice ? 'Спасибо за игру!' : 'Хотите сохранить результат?';
+        document.getElementById('resultSubtitle').textContent = practice
+            ? 'Результаты тренировки не попадают в таблицу лидеров.'
+            : 'Он отобразится в таблице лидеров 🥇';
+        this.resultModal.querySelector('.save-result-form').classList.toggle('hidden', practice);
+        this.saveResultButton.classList.toggle('hidden', practice);
+        this.skipSaveButton.classList.toggle('hidden', practice);
+        this.practiceButton.classList.toggle('hidden', !practice);
+        this.playerNameInput.value = '';
+        this.playerNameInput.readOnly = false;
+        this.playerNameError.textContent = '';
+        this.saveResultButton.disabled = true;
+        this.resultModal.showModal();
+        (practice ? this.practiceButton : this.playerNameInput).focus();
+    }
 
-            // Проверка на читы
-            const cheatsEnabled = !this.timerEnabled || this.funnyModeEnabled;
-            if (cheatsEnabled) {
-                // Подменяем содержимое
-                modalTitle.textContent = 'Спасибо за игру!';
-                modalSubtitle.textContent = 'Игра с читами не учитывается в таблице лидеров 😏';
-                saveResultForm.style.display = 'none';
-                modalButtons.innerHTML = '<button id="cheatOkButton" class="btn-primary-modal btn-fullwidth">Буду знать 🙏</button>';
-                saveResultModal.classList.remove('hidden');
-                // Обработчик для кнопки
-                const cheatOkButton = document.getElementById('cheatOkButton');
-                cheatOkButton.onclick = () => {
-                    saveResultModal.classList.add('hidden');
-                    // Возвращаем стандартное содержимое
-                    modalTitle.textContent = defaultTitle;
-                    modalSubtitle.textContent = defaultSubtitle;
-                    saveResultForm.style.display = defaultFormDisplay;
-                    modalButtons.innerHTML = defaultButtons;
-                    this.showMainScreen();
-                };
-                // Крестик
-                const closeSaveResultModal = document.getElementById('closeSaveResultModal');
-                closeSaveResultModal.onclick = () => {
-                    saveResultModal.classList.add('hidden');
-                    // Возвращаем стандартное содержимое
-                    modalTitle.textContent = defaultTitle;
-                    modalSubtitle.textContent = defaultSubtitle;
-                    saveResultForm.style.display = defaultFormDisplay;
-                    modalButtons.innerHTML = defaultButtons;
-                    this.showMainScreen();
-                };
-                // Не показываем поле для имени и обычные кнопки
-                return;
-            }
-            // Обычный сценарий
-            this.playerNameInput.value = '';
-            this.saveResultButton.disabled = true;
-            saveResultModal.classList.remove('hidden');
-            console.log('[showSaveResultModal] modal hidden:', saveResultModal.classList.contains('hidden'));
-            this.playerNameInput.focus();
-            this.playerNameError.textContent = '';
-            // Не буду
-            const skipSaveButton = document.getElementById('skipSaveButton');
-            skipSaveButton.onclick = () => {
-                saveResultModal.classList.add('hidden');
-                this.showMainScreen();
-            };
-            // Крестик
-            const closeSaveResultModal = document.getElementById('closeSaveResultModal');
-            closeSaveResultModal.onclick = () => {
-                saveResultModal.classList.add('hidden');
-                this.showMainScreen();
-            };
-        } catch (e) {
-            console.error('Ошибка в showSaveResultModal:', e);
-        }
+    closeResult() {
+        this.activeResult = null;
+        this.resultModal.close();
+        this.showMainScreen(this.playButton);
     }
 
     updateImpossibleRadio() {
         if (!this.settingsImpossible) return;
-        const impossibleHint = document.getElementById('impossibleHint');
         const impossibleLabelFlex = document.querySelector('.impossible-label-flex');
         if (this.impossibleUnlocked) {
             this.settingsImpossible.disabled = false;
@@ -590,7 +508,7 @@ class ColorDifferenceGame {
     }
 
     checkPlayerNameValidity() {
-        if (!this.playerNameInput || !this.saveResultButton) return;
+        if (!this.activeResult || this.activeResult.pending) return;
         if (this.playerNameInput.value.trim().length < 3) {
             this.saveResultButton.disabled = true;
             this.playerNameError.textContent = 'Введите минимум 3 символа';
@@ -614,79 +532,75 @@ class ColorDifferenceGame {
     }
 
     async handleSaveResult() {
-        if (!this.playerNameInput || !this.saveResultButton) return;
-        if (this.playerNameInput.value.trim().length < 3) {
-            this.playerNameError.textContent = 'Введите минимум 3 символа';
-            this.saveResultButton.disabled = true;
-            return;
-        }
-        
+        const attempt = this.activeResult;
+        if (!attempt || attempt.pending) return;
+        this.checkPlayerNameValidity();
+        if (this.saveResultButton.disabled) return;
+        attempt.pending = true;
+        this.saveResultButton.disabled = true;
+        this.playerNameInput.readOnly = true;
+        this.playerNameError.textContent = 'Сохраняем результат…';
         const result = {
             name: this.playerNameInput.value.trim(),
             score: this.score,
             difficulty: this.difficulty,
             date: new Date().toISOString().slice(0, 10)
         };
-        
-        // Сохраняем в Firebase
-        const saved = await saveResultToFirebase(result);
-        
-        // В любом случае сохраняем локально как резерв
-        this.localLeaderboard = getLocalLeaderboard();
-        this.localLeaderboard.push(result);
-        saveLocalLeaderboard(this.localLeaderboard);
-        
-        document.getElementById('saveResultModal').classList.add('hidden');
-        this.showMainScreen();
-        
-        // Показываем уведомление об успешном сохранении
-        this.showNotification(saved ? 'Результаты сохранены' : 'Результат сохранён только на этом устройстве');
+
+        // Идентификатор партии нужен только локально и в рейтинг не отправляется.
+        attempt.localId ??= crypto.getRandomValues(new Uint32Array(4)).join('-');
+        attempt.persisted = saveLocalResult(attempt.localId, result);
+        let saved = false;
+        try {
+            saved = await window.firebaseFunctions.saveResult(result, attempt);
+        } catch {
+            // Пользователь сможет повторить отправку или закрыть окно.
+        }
+        // За время запроса пользователь мог уже начать другую партию.
+        if (this.activeResult !== attempt) return;
+        if (saved) {
+            this.closeResult();
+            this.showNotification('Результат сохранён');
+        } else {
+            attempt.pending = false;
+            this.playerNameInput.readOnly = false;
+            this.saveResultButton.disabled = false;
+            this.playerNameError.textContent = attempt.persisted
+                ? 'Результат сохранён на устройстве. Не удалось отправить в рейтинг. Попробуйте ещё раз.'
+                : 'Результат сохранён только в этой вкладке. Попробуйте отправить ещё раз.';
+        }
     }
 }
 
-// Инициализация игры при загрузке страницы
-window.addEventListener('load', () => {
+// Скрипт находится после разметки. Игра не ждёт загрузки внешних модулей.
+(() => {
     const game = new ColorDifferenceGame();
-    
-    // Обновляем состояние кнопок в соответствии с сохраненной сложностью
-    function updateButtonsState() {
-        const difficulty = localStorage.getItem('savedDifficulty') || 'easy';
-        const playButton = document.getElementById('playButton');
-        const settingsSaveButton = document.getElementById('settingsSaveButton');
-        
-        if (difficulty === 'impossible') {
-            playButton.classList.add('impossible-active');
-            playButton.textContent = 'Играть 😈';
-            if (settingsSaveButton) {
-                settingsSaveButton.classList.add('impossible-active');
-                settingsSaveButton.textContent = 'Сохранить 👾';
-            }
-        } else {
-            playButton.classList.remove('impossible-active');
-            playButton.textContent = 'Играть 🎮';
-            if (settingsSaveButton) {
-                settingsSaveButton.classList.remove('impossible-active');
-                settingsSaveButton.textContent = 'Сохранить 💾';
-            }
-        }
-    }
-    
-    // Вызываем обновление состояния кнопок при загрузке
-    updateButtonsState();
-    
+
     // --- Цветной H1 с одной выделенной буквой ---
-    const h1 = document.querySelector('h1');
+    const h1 = game.mainScreen.querySelector('h1');
     let prevColor = null;
     let prevSpecialColor = null;
     let prevIdx = null;
     let mobileAnimationInterval = null;
 
+    function relativeLuminance(hue, saturation, lightness) {
+        const l = lightness / 100;
+        const a = saturation / 100 * Math.min(l, 1 - l);
+        // HSL → sRGB → линейные компоненты для расчёта контраста по WCAG.
+        function channel(n) {
+            const k = (n + hue / 30) % 12;
+            const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        }
+        return 0.2126 * channel(0) + 0.7152 * channel(8) + 0.0722 * channel(4);
+    }
+
     function getRandomHSL() {
-        return [
-            Math.floor(Math.random() * 360),
-            80, // фиксированная насыщенность
-            Math.floor(Math.random() * 30) + 40 // яркость 40-70%
-        ];
+        const hue = Math.floor(Math.random() * 360);
+        let lightness = Math.floor(Math.random() * 30) + 40;
+        // Контраст с белым ≥ 3:1 при яркости ≤ 0,30. Оставляем запас на округление RGB.
+        while (relativeLuminance(hue, 80, lightness) > 0.29) lightness--;
+        return [hue, 80, lightness];
     }
 
     function hslToString([h, s, l]) {
@@ -738,23 +652,26 @@ window.addEventListener('load', () => {
     }
 
     if (h1) {
-        // Десктопная версия
-        h1.addEventListener('mouseenter', updateH1Colors);
-
-        // Мобильная версия
-        if (window.innerWidth <= 991) {
-            mobileAnimationInterval = setInterval(updateH1Colors, 1500);
-        }
-
-        // Обработчик изменения размера окна
-        window.addEventListener('resize', () => {
-            if (window.innerWidth <= 991 && !mobileAnimationInterval) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const compact = window.matchMedia('(max-width: 991px)');
+        function updateAnimation() {
+            const animate = compact.matches && !reduced.matches && !document.hidden &&
+                !game.mainScreen.classList.contains('hidden');
+            if (animate && !mobileAnimationInterval) {
                 mobileAnimationInterval = setInterval(updateH1Colors, 1500);
-            } else if (window.innerWidth > 991 && mobileAnimationInterval) {
+            } else if (!animate && mobileAnimationInterval) {
                 clearInterval(mobileAnimationInterval);
                 mobileAnimationInterval = null;
             }
+        }
+        h1.addEventListener('mouseenter', () => {
+            if (!reduced.matches) updateH1Colors();
         });
+        document.addEventListener('visibilitychange', updateAnimation);
+        compact.addEventListener('change', updateAnimation);
+        reduced.addEventListener('change', updateAnimation);
+        new MutationObserver(updateAnimation).observe(game.mainScreen, { attributes: true, attributeFilter: ['class'] });
+        updateAnimation();
     }
 
     // --- Мобильный тултип для невозможного уровня ---
@@ -762,7 +679,7 @@ window.addEventListener('load', () => {
     if (impossibleLabel) {
         let tooltipTimeout = null;
         impossibleLabel.addEventListener('click', function(e) {
-            if (window.innerWidth > 900) return; // Только для планшета и мобильных
+            if (window.innerWidth > 900 || !impossibleLabel.classList.contains('blocked')) return; // Только для планшета и мобильных
             const tooltip = impossibleLabel.querySelector('.impossible-tooltip-text');
             if (!tooltip) return;
             tooltip.style.visibility = 'visible';
@@ -776,7 +693,7 @@ window.addEventListener('load', () => {
             e.stopPropagation();
         });
     }
-});
+})();
 
 function formatDateRu(dateStr) {
     const months = [
@@ -787,46 +704,33 @@ function formatDateRu(dateStr) {
     return `${Number(day)} ${months[Number(month)-1]} ${year}`;
 }
 
-// --- Работа с LocalStorage для лидерборда ---
-function getLocalLeaderboard() {
-    return JSON.parse(localStorage.getItem('leaderboard') || '[]');
-}
-function saveLocalLeaderboard(data) {
-    localStorage.setItem('leaderboard', JSON.stringify(data));
+function getLocalLeaderboard(raw) {
+    try {
+        const rows = JSON.parse(raw || '[]');
+        if (Array.isArray(rows)) return rows;
+    } catch {
+        // Некорректная запись не должна мешать новой игре.
+    }
+    return [];
 }
 
-// === Firebase интеграция для таблицы лидеров ===
-async function saveResultToFirebase(result) {
-    if (!window.firebaseFunctions) {
-        console.error('Firebase функции не инициализированы');
-        return false;
-    }
-    
+// При отказе хранилища держим в памяти только ещё не записанные партии.
+const unsavedResults = new Map();
+function saveLocalResult(localId, result) {
+    unsavedResults.set(localId, { ...result, localId });
     try {
-        const success = await window.firebaseFunctions.saveResult(result);
-        if (!success) {
-            alert('Ошибка при сохранении результата');
+        // Перед повтором перечитываем таблицу, чтобы сохранить записи из других вкладок.
+        const rows = getLocalLeaderboard(localStorage.getItem('leaderboard'));
+        for (const [id, record] of unsavedResults) {
+            const index = rows.findIndex(row => row?.localId === id);
+            if (index === -1) rows.push(record);
+            else rows[index] = record;
         }
-        return success;
-    } catch (error) {
-        console.error('Ошибка при сохранении в Firebase:', error);
-      alert('Ошибка при сохранении в Firebase: ' + error.message);
+        localStorage.setItem('leaderboard', JSON.stringify(rows));
+        unsavedResults.clear();
+        return true;
+    } catch {
+        gameStorage.warn();
         return false;
-    }
-}
-
-async function fetchLeaderboardFromFirebase(callback) {
-    if (!window.firebaseFunctions) {
-        console.error('Firebase функции не инициализированы');
-    callback([]);
-    return;
-  }
-    
-    try {
-        const data = await window.firebaseFunctions.fetchLeaderboard();
-        callback(data);
-    } catch (error) {
-        console.error('Ошибка при загрузке из Firebase:', error);
-      callback([]);
     }
 }

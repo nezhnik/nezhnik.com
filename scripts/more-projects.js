@@ -31,8 +31,9 @@
 
     var rest = following(index);
     var next = rest.slice(0, 3);
+    var canDefer = typeof window.IntersectionObserver === 'function';
     var html = next.map(function (card) {
-      return api.renderWorkCard(card, { sameTab: true });
+      return api.renderWorkCard(card, { sameTab: true, deferBackground: canDefer });
     }).join('');
 
     // Keep all three covers. Only offer a shortcut when none can be opened.
@@ -47,6 +48,7 @@
 
     api.markProjectCardsPanel(root);
     root.innerHTML = html;
+    if (canDefer) api.observeCardBackgrounds(root);
   }
 
   if (document.readyState === 'loading') {

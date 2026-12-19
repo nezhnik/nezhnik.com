@@ -6,7 +6,6 @@
 
 - Сайт: https://nezhnik.com/
 - Telegram: https://t.me/nezhnik
-- Email: через Telegram
 
 ## Обо мне
 
@@ -22,13 +21,6 @@
 
 ## Проекты (кейсы на сайте)
 
-### Райффайзен банк
-
-- Раф, айдентика ИИ-ассистента — https://nezhnik.com/raf-identic/ — айдентика, визуальный стиль и коммуникационная стратегия Рафа, основного ИИ-ассистента для всех сотрудников
-- Раф, ИИ-ассистент — https://nezhnik.com/raf/ — веб-интерфейс и мобильное приложение ИИ-ассистента
-- Поиск внутренних порталов — https://nezhnik.com/onesearch/ — редизайн единого поиска для порталов «Инсайдер» и «Сервис-деск»
-- Портал Сервис-деск — https://nezhnik.com/servicedesk/ — редизайн портала решения рабочих вопросов сотрудников
-
 ### Сбер
 
 - LegalBPM — https://nezhnik.com/legalbpm/ — BPM-система правовых запросов и судебной работы Сбера
@@ -40,8 +32,8 @@
 
 - Crafter — https://nezhnik.com/crafter/ — личные кабинеты логистов и перевозчиков
 - ZeСклад — https://nezhnik.com/zesklad/ — личный кабинет и сайт сервиса хранения вещей
-- Smart home — https://nezhnik.com/smarthome/ — концепция приложения умного дома
-- Сибпромстрой — https://nezhnik.com/sibpromstroy/ — редизайн сайта строительной компании
+- Smart Home — https://nezhnik.com/smarthome/ — концепция приложения умного дома
+- Сибпромстрой — https://nezhnik.com/sibpromstroy/ — независимая концепция редизайна сайта строительной компании
 - Design Conference — https://nezhnik.com/designconference/ — лендинг дизайн-конференции
 - ГлавПивМаг — https://nezhnik.com/glavpivmag/ — главная страница и каталог магазина крафтового пива
 
