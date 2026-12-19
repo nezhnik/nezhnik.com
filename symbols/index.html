@@ -15,10 +15,10 @@
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <link rel="preload" href="../fonts/google/font-07.woff2" as="font" type="font/woff2" crossorigin/>
-<link href="style2.css?v=20261219s1" rel="stylesheet" type="text/css"/>
+<link href="style2.css?v=20261219s3" rel="stylesheet" type="text/css"/>
 <link href="../fonts-local.css?v=20260702" rel="stylesheet"/>
 <link href="../css/site-core.css?v=20261219m1" rel="stylesheet"/>
-<link href="../css/glass-tools.css?v=20261219p9" rel="stylesheet"/>
+<link href="../css/glass-tools.css?v=20261219p10" rel="stylesheet"/>
 <link href="../images/shared/favicon-256.png" rel="apple-touch-icon"/>
 <link href="../images/shared/favicon-32.png" rel="icon" type="image/png"/>
 <link href="https://nezhnik.com/symbols/" rel="canonical"/>
@@ -49,7 +49,7 @@
         </div>
         <div class="search-container">
             <div class="search-input-wrapper">
-                <input type="text" id="search-input" placeholder="Символ, название или код Unicode" aria-label="Поиск символов">
+                <input type="text" id="search-input" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-controls="symbols-container" aria-keyshortcuts="Control+k Meta+k /" placeholder="Символ, название или код Unicode" aria-label="Поиск символов">
                 <button class="clear-search-button" aria-label="Очистить поиск">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 6 6 18"/>
@@ -61,6 +61,7 @@
         <div class="category-chips" role="group" aria-label="Категории символов">
             <!-- Чипсы категорий будут добавлены через JavaScript -->
         </div>
+            <p class="search-status" role="status" aria-atomic="true"></p>
             <p class="storage-notice" role="status" hidden></p>
             <div id="symbols-container" class="symbols-container">
                 <p>Популярные символы для копирования</p>
@@ -97,8 +98,9 @@
             </div>
         </div>
     </div>
-    <script src="data.js?v=20261219s1"></script>
-    <script src="script.js?v=20261219s1"></script>
+    <script defer src="data.js?v=20261219s3"></script>
+    <script defer src="script.js?v=20261219s3"></script>
+    <script id="symbol-keywords" async fetchpriority="low" src="keywords.js?v=20261219s3"></script>
 <script src="../scripts/glass-backdrop.js?v=20261219p1" defer fetchpriority="low"></script>
 <script src="../scripts/liquidGL.js?v=20261219p1" defer fetchpriority="low"></script>
 <script src="../scripts/glass-controls.js?v=20261219p2" defer></script>

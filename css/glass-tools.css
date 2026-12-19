@@ -11,7 +11,7 @@ button {
   position: relative;
 }
 
-.body :is(button, .close-modal) {
+.body.glass-site-page :is(button, .close-modal) {
   isolation: isolate;
   background: none;
   box-shadow: none;
@@ -20,7 +20,7 @@ button {
   transition: opacity .16s ease, color .16s ease, transform .2s ease, translate .2s ease, scale .16s ease;
 }
 
-.body :is(button, .close-modal)::before {
+.body.glass-site-page :is(button, .close-modal)::before {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -65,35 +65,35 @@ button.favorite-button:is(:hover, .active) { --glass-ink: #c12240; }
 .body :is(.copy-all-button, .clear-symbols-button) { opacity: .8; }
 .body :is(.copy-all-button, .clear-symbols-button):is(:hover, :focus-visible) { opacity: 1; }
 
-.body :is(button, .close-modal):focus-visible {
+.body.glass-site-page :is(button, .close-modal):focus-visible {
   outline: 2px solid #1661ad;
   outline-offset: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .body :is(button:enabled, .close-modal):not(.glass-motion):hover::before {
+  .body.glass-site-page :is(button:enabled, .close-modal):not(.glass-motion):hover::before {
     filter: brightness(1.045);
   }
 }
 /* Отдельные свойства сохраняют исходный transform у динамических кнопок. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .body :is(button:enabled, .close-modal):not(.glass-motion):hover {
+  .body.glass-site-page :is(button:enabled, .close-modal):not(.glass-motion):hover {
     translate: 0 -1px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .body :is(button:enabled, .close-modal):not(.glass-motion):active {
+  .body.glass-site-page :is(button:enabled, .close-modal):not(.glass-motion):active {
     scale: .97;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .body :is(button, .close-modal) {
+  .body.glass-site-page :is(button, .close-modal) {
     transition: none;
   }
   button.favorite-button:hover { transform: scale(.8); }
 }
 @media (forced-colors: active) {
-  .body :is(button, .close-modal)::before {
+  .body.glass-site-page :is(button, .close-modal)::before {
     background: ButtonFace;
     border: var(--glass-stroke, 1px solid ButtonText);
     box-shadow: none;
