@@ -717,11 +717,6 @@ p {
   inset: auto 0% 0%;
 }
 
-/* Карточка плагина Figma — серый фон вместо белого */
-#w-node-basketball-card-5b7a671f .text_block_card_thin {
-  background-image: linear-gradient(0deg, #e3e3e3 58%, #e3e3e300);
-}
-
 .text_block_card_thin.project.crafter {
   background-image: linear-gradient(0deg, #3d3d3e 58%, #3d3d3e00);
   border-bottom-right-radius: 16px;
@@ -1545,13 +1540,6 @@ p {
     grid-row-gap: 32px;
     width: 100%;
     height: auto;
-  }
-}
-
-@media screen and (min-width: 992px) {
-  /* Summary: аватар и контент в два столбца на десктопе (как блок "Мой подход") */
-  #w-node-e8075e89-fb2f-7134-0337-18a509915ec1-5b7a671f {
-    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -2412,127 +2400,7 @@ p {
   }
 }
 
-/* Summary: 2 колонки на десктопе, 1 колонка на планшете (как в "Мой подход") */
-#w-node-e8075e89-fb2f-7134-0337-18a509915ec1-5b7a671f {
-  grid-template-rows: auto;
-  grid-template-columns: 1fr;
-}
-
-/* Центрирование фотографии в ячейке блока "Обо мне" */
-#w-node-_752bd4d5-d4e4-1a52-137f-474bf8d13f61-5b7a671f {
-  align-items: center;
-  justify-content: center;
-}
-
-#w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b6-5b7a671f {
-  grid-template-rows: auto auto auto auto auto auto auto auto auto;
-  grid-template-columns: 1fr 1fr;
-}
-
-#w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b8-5b7a671f {
-  grid-area: span 1 / span 2 / span 1 / span 2;
-}
-
-#w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957c3-5b7a671f, #w-node-_03904982-3959-3b38-8df2-0df39b37ba2f-5b7a671f, #w-node-_1f77b519-8323-ca01-4540-3225f7532cf1-5b7a671f {
-  grid-column: span 2 / span 2;
-}
-
-#w-node-_33d2fa4f-c531-afe8-c549-d8178ba232bf-5b7a671f, #w-node-_5a32308b-f81f-20a7-6f2d-e21aea3121bb-5b7a671f, #w-node-ce4acc8b-4511-8e4b-381f-f041fe414c12-5b7a671f, #w-node-b53d9230-e512-99c3-f9c6-929267493002-5b7a671f {
-  grid-area: span 1 / span 2 / span 1 / span 2;
-}
-
-#w-node-_8bdfb325-6a2e-bc98-732f-ad33904c25b3-5b7a671f {
-  grid-area: span 1 / span 4 / span 1 / span 4;
-}
-
-@media screen and (min-width: 1920px) {
-  #w-node-e8075e89-fb2f-7134-0337-18a509915ec1-5b7a671f {
-    grid-template-rows: auto;
-    grid-template-columns: 1fr;
-  }
-
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b6-5b7a671f {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b8-5b7a671f {
-    grid-area: span 1 / span 1 / span 1 / span 1;
-  }
-
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957bd-5b7a671f {
-    grid-column: span 1 / span 1;
-  }
-
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957c3-5b7a671f, #w-node-_03904982-3959-3b38-8df2-0df39b37ba2f-5b7a671f {
-    grid-column: span 2 / span 2;
-  }
-
-  #w-node-_9e0a3ab6-4043-e886-1931-f1802df5d0db-5b7a671f {
-    grid-column: span 1 / span 1;
-  }
-}
-
-@media screen and (min-width: 1440px) {
-  #w-node-e8075e89-fb2f-7134-0337-18a509915ec1-5b7a671f {
-    grid-template-rows: auto;
-    grid-template-columns: 1fr;
-  }
-
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b8-5b7a671f, #w-node-_33d2fa4f-c531-afe8-c549-d8178ba232bf-5b7a671f, #w-node-_5a32308b-f81f-20a7-6f2d-e21aea3121bb-5b7a671f, #w-node-ce4acc8b-4511-8e4b-381f-f041fe414c12-5b7a671f {
-    grid-area: span 1 / span 2 / span 1 / span 2;
-  }
-
-  #w-node-b53d9230-e512-99c3-f9c6-929267493002-5b7a671f, #w-node-_8bdfb325-6a2e-bc98-732f-ad33904c25b3-5b7a671f {
-    grid-area: span 1 / span 3 / span 1 / span 3;
-  }
-}
-
-@media screen and (max-width: 991px) {
-  #w-node-e8075e89-fb2f-7134-0337-18a509915ec1-5b7a671f {
-    grid-template-rows: auto;
-    grid-template-columns: 1fr;
-  }
-
-  /* Сетка проектов на планшете — 2 колонки (как на десктопе), правила только для мобильного (479px) */
-  #w-node-_33d2fa4f-c531-afe8-c549-d8178ba232bf-5b7a671f, #w-node-_5a32308b-f81f-20a7-6f2d-e21aea3121bb-5b7a671f, #w-node-ce4acc8b-4511-8e4b-381f-f041fe414c12-5b7a671f, #w-node-b53d9230-e512-99c3-f9c6-929267493002-5b7a671f {
-    grid-area: span 1 / span 4 / span 1 / span 4;
-  }
-}
-
 /* Первые 4 карточки (symbols, color, plagin, omonete) и все остальные — один под одним на мобильном */
-@media screen and (max-width: 767px) {
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b6-5b7a671f {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-  }
-
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b7-5b7a671f,
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b8-5b7a671f,
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957c3-5b7a671f,
-  #w-node-_03904982-3959-3b38-8df2-0df39b37ba2f-5b7a671f,
-  #w-node-_1f77b519-8323-ca01-4540-3225f7532cf1-5b7a671f,
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957bd-5b7a671f,
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957cf-5b7a671f,
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957d5-5b7a671f,
-  #w-node-ddc18a33-a6db-e974-5465-25668e58da0e-5b7a671f,
-  #w-node-_9e0a3ab6-4043-e886-1931-f1802df5d0db-5b7a671f,
-  #w-node-fb56b1f9-018b-e9e8-1374-c68a6b722835-5b7a671f,
-  #w-node-b25a2a41-ac89-e7c7-f1f7-7f7e7b457d55-5b7a671f {
-    grid-column: span 1;
-  }
-}
-
-@media screen and (max-width: 479px) {
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b6-5b7a671f {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr;
-  }
-
-  #w-node-_1c1bcd75-f437-10b7-14cd-d73f74c957b8-5b7a671f {
-    grid-area: span 1 / span 1 / span 1 / span 1;
-  }
-}
 
 
 :root {

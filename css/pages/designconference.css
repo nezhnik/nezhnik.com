@@ -1754,10 +1754,6 @@ video.image-inside-project.project:fullscreen {
   }
 }
 
-@media screen and (min-width: 992px) {
-  /* Summary: аватар и контент в два столбца на десктопе (как блок "Мой подход") */
-}
-
 @media screen and (max-width: 991px) {
   .body {
     grid-column-gap: 80px;
@@ -2789,75 +2785,7 @@ video.image-inside-project.project:fullscreen {
   }
 }
 
-/* Summary: 2 колонки на десктопе, 1 колонка на планшете (как в "Мой подход") */
-
-/* Центрирование фотографии в ячейке блока "Обо мне" */
-
-#w-node-c4664a85-0711-7ef9-170b-39cbfc17dac9-69cdd973 {
-  grid-template-rows: auto;
-  grid-template-columns: 1fr 1fr 1fr;
-}
-
-#w-node-c4664a85-0711-7ef9-170b-39cbfc17dacb-69cdd973 {
-  grid-area: span 1 / span 2 / span 1 / span 2;
-}
-
-@media screen and (min-width: 1920px) {
-
-  #w-node-c4664a85-0711-7ef9-170b-39cbfc17dac9-69cdd973 {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-
-  #w-node-c4664a85-0711-7ef9-170b-39cbfc17dacb-69cdd973 {
-    grid-area: span 1 / span 1 / span 1 / span 1;
-  }
-}
-
-@media screen and (min-width: 1440px) {
-
-   #w-node-c4664a85-0711-7ef9-170b-39cbfc17dacb-69cdd973 {
-    grid-area: span 1 / span 2 / span 1 / span 2;
-  }
-}
-
-@media screen and (max-width: 991px) {
-
-  /* Сетка проектов на планшете — 2 колонки (как на десктопе), правила только для мобильного (479px) */
-
-  #w-node-c4664a85-0711-7ef9-170b-39cbfc17dac9-69cdd973 {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr;
-  }
-
-  #w-node-c4664a85-0711-7ef9-170b-39cbfc17daca-69cdd973, #w-node-c4664a85-0711-7ef9-170b-39cbfc17dad1-69cdd973, #w-node-c4664a85-0711-7ef9-170b-39cbfc17dad8-69cdd973 {
-    grid-column: span 2 / span 2;
-  }
-
-  #w-node-c4664a85-0711-7ef9-170b-39cbfc17dacb-69cdd973 {
-    grid-area: 2 / 1 / 3 / 4;
-  }
-}
-
 /* Первые 4 карточки (symbols, color, plagin, omonete) и все остальные — один под одним на мобильном */
-@media screen and (max-width: 767px) {
-
-   #w-node-c4664a85-0711-7ef9-170b-39cbfc17dacb-69cdd973 {
-    grid-area: span 1 / span 3 / span 1 / span 3;
-  }
-}
-
-@media screen and (max-width: 479px) {
-
-  #w-node-c4664a85-0711-7ef9-170b-39cbfc17dac9-69cdd973 {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr;
-  }
-
-  #w-node-c4664a85-0711-7ef9-170b-39cbfc17dacb-69cdd973 {
-    grid-area: span 1 / span 1 / span 1 / span 1;
-  }
-}
 
 
 :root {

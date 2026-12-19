@@ -1811,10 +1811,6 @@ p {
   }
 }
 
-@media screen and (min-width: 992px) {
-  /* Summary: аватар и контент в два столбца на десктопе (как блок "Мой подход") */
-}
-
 @media screen and (max-width: 991px) {
   .body {
     grid-column-gap: 80px;
@@ -2917,79 +2913,7 @@ p {
   }
 }
 
-/* Summary: 2 колонки на десктопе, 1 колонка на планшете (как в "Мой подход") */
-
-/* Центрирование фотографии в ячейке блока "Обо мне" */
-
-#w-node-_8d605611-8ea4-3703-88b0-683773ac53f4-7836e21c {
-  grid-template-rows: auto;
-  grid-template-columns: 1fr 1fr 1fr;
-}
-
-#w-node-_8d605611-8ea4-3703-88b0-683773ac53f6-7836e21c {
-  grid-area: span 1 / span 2 / span 1 / span 2;
-}
-
-@media screen and (min-width: 1920px) {
-
-  #w-node-_8d605611-8ea4-3703-88b0-683773ac53f4-7836e21c {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-
-  #w-node-_8d605611-8ea4-3703-88b0-683773ac53f6-7836e21c {
-    grid-area: span 1 / span 1 / span 1 / span 1;
-  }
-}
-
-@media screen and (min-width: 1440px) {
-
-   #w-node-_8d605611-8ea4-3703-88b0-683773ac53f6-7836e21c {
-    grid-area: span 1 / span 2 / span 1 / span 2;
-  }
-}
-
-@media screen and (max-width: 991px) {
-
-  /* Сетка проектов на планшете — 2 колонки (как на десктопе), правила только для мобильного (479px) */
-
-  #w-node-_8d605611-8ea4-3703-88b0-683773ac53f4-7836e21c {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr;
-  }
-
-  #w-node-_8d605611-8ea4-3703-88b0-683773ac53f5-7836e21c {
-    grid-column: span 2 / span 2;
-  }
-
-  #w-node-_8d605611-8ea4-3703-88b0-683773ac53f6-7836e21c {
-    grid-area: 2 / 1 / 3 / 4;
-  }
-
-  #w-node-_8d605611-8ea4-3703-88b0-683773ac53fc-7836e21c, #w-node-_8d605611-8ea4-3703-88b0-683773ac5403-7836e21c {
-    grid-column: span 2 / span 2;
-  }
-}
-
 /* Первые 4 карточки (symbols, color, plagin, omonete) и все остальные — один под одним на мобильном */
-@media screen and (max-width: 767px) {
-
-   #w-node-_8d605611-8ea4-3703-88b0-683773ac53f6-7836e21c {
-    grid-area: span 1 / span 3 / span 1 / span 3;
-  }
-}
-
-@media screen and (max-width: 479px) {
-
-  #w-node-_8d605611-8ea4-3703-88b0-683773ac53f4-7836e21c {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr;
-  }
-
-  #w-node-_8d605611-8ea4-3703-88b0-683773ac53f6-7836e21c {
-    grid-area: span 1 / span 1 / span 1 / span 1;
-  }
-}
 
 
 :root {

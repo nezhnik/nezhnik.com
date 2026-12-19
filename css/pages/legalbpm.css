@@ -1917,10 +1917,6 @@ p {
   }
 }
 
-@media screen and (min-width: 992px) {
-  /* Summary: аватар и контент в два столбца на десктопе (как блок "Мой подход") */
-}
-
 @media screen and (max-width: 991px) {
   .body {
     grid-column-gap: 80px;
@@ -3019,48 +3015,7 @@ p {
 
 /* Summary: 2 колонки на десктопе, 1 колонка на планшете (как в "Мой подход") */
 
-/* Центрирование фотографии в ячейке блока "Обо мне" */
-
-#w-node-_052678b3-d84a-22db-761d-944640b7143f-183dc485 {
-  grid-template-rows: auto;
-  grid-template-columns: 1fr 1fr 1fr;
-}
-
-@media screen and (min-width: 1920px) {
-
-   #w-node-_052678b3-d84a-22db-761d-944640b7143f-183dc485 {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-}
-
-@media screen and (max-width: 991px) {
-
-  /* Сетка проектов на планшете — 2 колонки (как на десктопе), правила только для мобильного (479px) */
-
-  #w-node-_052678b3-d84a-22db-761d-944640b7143f-183dc485 {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr;
-  }
-
-  #w-node-_052678b3-d84a-22db-761d-944640b71440-183dc485, #w-node-_052678b3-d84a-22db-761d-944640b71447-183dc485 {
-    grid-column: span 2 / span 2;
-  }
-}
-
 /* Первые 4 карточки (symbols, color, plagin, omonete) и все остальные — один под одним на мобильном */
-
-@media screen and (max-width: 479px) {
-
-  #w-node-_052678b3-d84a-22db-761d-944640b7143f-183dc485 {
-    grid-template-rows: auto auto;
-    grid-template-columns: 1fr;
-  }
-
-  #w-node-_052678b3-d84a-22db-761d-944640b7144e-183dc485 {
-    grid-column: span 2 / span 2;
-  }
-}
 
 
 :root {
