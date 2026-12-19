@@ -1,49 +1,52 @@
-/**
- * Блок «Ещё проекты» на страницах кейсов — те же карточки, что на home.
- * data-page на #home-more-projects-list → slug страницы (csclick, legalbpm…)
- */
+/** «Ещё проекты» follows the same circular order as the work tab on the home page. */
 (function () {
   'use strict';
 
-  // Preferred recommendations in display order. Leave the home chronology intact.
-  var MORE_BY_PAGE = {
-    'raf-identic': ['work-06', 'work-13', 'work-11'],
-    raf: ['work-08', 'work-05', 'work-07'],
-    onesearch: ['work-07', 'work-05', 'work-06'],
-    servicedesk: ['work-05', 'work-07', 'work-08'],
-    legalbpm: ['work-06', 'work-07', 'work-08'],
-    sberpravo: ['work-07', 'work-08', 'work-09'],
-    csclick: ['work-08', 'work-09', 'work-10'],
-    csradar: ['work-09', 'work-10', 'work-12'],
-    crafter: ['work-10', 'work-12', 'work-13'],
-    zesklad: ['work-12', 'work-13', 'work-14'],
-    smarthome: ['work-08', 'work-05', 'work-06'],
-    sibpromstroy: ['work-13', 'work-14', 'work-11'],
-    designconference: ['work-14', 'work-11', 'work-06'],
-    glavpivmag: ['work-11', 'work-13', 'work-05']
-  };
+  var api = window.SITE_CARDS;
+  if (!api) return;
+
+  var cards = api.getWorkCardsWithLayers();
+  var pages = cards.map(function (card) {
+    return card.href.split('/').filter(Boolean).pop();
+  });
+
+  function following(index) {
+    return cards.slice(index + 1).concat(cards.slice(0, index));
+  }
+
+  // Keep the existing page-to-slug index, derived from the home order.
+  var moreByPage = Object.create(null);
+  pages.forEach(function (page, index) {
+    moreByPage[page] = following(index).slice(0, 3).map(function (card) {
+      return card.slug;
+    });
+  });
+  window.SITE_MORE_BY_PAGE = moreByPage;
 
   function mountMoreProjects() {
     var root = document.getElementById('home-more-projects-list');
     if (!root) return;
+    var index = pages.indexOf(root.getAttribute('data-page'));
+    if (index < 0 || cards.length < 2) return;
 
-    var page = root.getAttribute('data-page');
-    var slugs = MORE_BY_PAGE[page];
-    var api = window.SITE_CARDS;
-    if (!slugs || !api) return;
+    var rest = following(index);
+    var next = rest.slice(0, 3);
+    var html = next.map(function (card) {
+      return api.renderWorkCard(card, { sameTab: true });
+    }).join('');
 
-    var cards = api.getWorkCardsWithLayers();
-    var selected = [];
-    function add(card) {
-      if (!card || card.comingSoon || selected.length >= 3 || selected.indexOf(card) !== -1) return;
-      if (card.href.endsWith('/' + page + '/')) return;
-      selected.push(card);
+    // Keep all three covers. Only offer a shortcut when none can be opened.
+    if (next.every(function (card) { return card.comingSoon; })) {
+      var available = rest.find(function (card) { return !card.comingSoon; });
+      if (available) {
+        var href = available.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        html += '<a class="more-projects-next" href="' + href + '">' +
+          'Следующий доступный проект <span aria-hidden="true">→</span></a>';
+      }
     }
-    slugs.forEach(function (slug) { add(api.getWorkCardBySlug(slug)); });
-    if (selected.length < 3) cards.forEach(add);
-    if (!selected.length) return;
+
     api.markProjectCardsPanel(root);
-    root.innerHTML = selected.map(function (card) { return api.renderWorkCard(card); }).join('');
+    root.innerHTML = html;
   }
 
   if (document.readyState === 'loading') {
@@ -51,6 +54,4 @@
   } else {
     mountMoreProjects();
   }
-
-  window.SITE_MORE_BY_PAGE = MORE_BY_PAGE;
 })();

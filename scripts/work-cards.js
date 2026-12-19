@@ -266,9 +266,9 @@
     var text = layer.text;
     var comingSoon = !!card.comingSoon;
     var disabled = comingSoon || (options && options.disabled);
-    var external = !disabled && /^(?:https?:\/\/|\/)/.test(card.href);
-    var rel = external ? ' rel="noopener noreferrer"' : '';
-    var target = external ? ' target="_blank"' : '';
+    var newTab = !disabled && !(options && options.sameTab) && /^(?:https?:\/\/|\/)/.test(card.href);
+    var rel = newTab ? ' rel="noopener noreferrer"' : '';
+    var target = newTab ? ' target="_blank"' : '';
     var devices = renderDevices(layer, card);
     var cls = cardClasses(card) + (disabled ? ' home-project-card--disabled' : '') + (comingSoon ? ' home-project-card--coming-soon' : '');
     var stage =
