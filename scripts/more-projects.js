@@ -2,6 +2,21 @@
 (function () {
   'use strict';
 
+  // Shared by the browser and the static HTML generator.
+  function recommendations(cards, index) {
+    var rest = cards.slice(index + 1).concat(cards.slice(0, index));
+    var next = rest.slice(0, 3);
+    function available(card) {
+      return card.href && !card.comingSoon && !card.closed;
+    }
+    return { next: next, shortcut: next.some(available) ? null : rest.find(available) };
+  }
+
+  if (typeof document === 'undefined') {
+    module.exports = recommendations;
+    return;
+  }
+
   var api = window.SITE_CARDS;
   if (!api) return;
 
@@ -10,14 +25,10 @@
     return card.href.split('/').filter(Boolean).pop();
   });
 
-  function following(index) {
-    return cards.slice(index + 1).concat(cards.slice(0, index));
-  }
-
   // Keep the existing page-to-slug index, derived from the home order.
   var moreByPage = Object.create(null);
   pages.forEach(function (page, index) {
-    moreByPage[page] = following(index).slice(0, 3).map(function (card) {
+    moreByPage[page] = recommendations(cards, index).next.map(function (card) {
       return card.slug;
     });
   });
@@ -29,21 +40,17 @@
     var index = pages.indexOf(root.getAttribute('data-page'));
     if (index < 0 || cards.length < 2) return;
 
-    var rest = following(index);
-    var next = rest.slice(0, 3);
+    var selection = recommendations(cards, index);
     var canDefer = typeof window.IntersectionObserver === 'function';
-    var html = next.map(function (card) {
+    var html = selection.next.map(function (card) {
       return api.renderWorkCard(card, { sameTab: true, deferBackground: canDefer });
     }).join('');
 
     // Keep all three covers. Only offer a shortcut when none can be opened.
-    if (next.every(function (card) { return card.comingSoon; })) {
-      var available = rest.find(function (card) { return !card.comingSoon; });
-      if (available) {
-        var href = available.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-        html += '<a class="more-projects-next" href="' + href + '">' +
-          'Следующий доступный проект <span aria-hidden="true">→</span></a>';
-      }
+    if (selection.shortcut) {
+      var href = selection.shortcut.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      html += '<a class="more-projects-next" href="' + href + '">' +
+        'Следующий доступный проект <span aria-hidden="true">→</span></a>';
     }
 
     api.markProjectCardsPanel(root);

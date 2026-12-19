@@ -5,8 +5,10 @@
 (function () {
   'use strict';
 
-  var siteRoot = new URL('../', document.currentScript.src).pathname;
-  // These lists set the display order. projectSlug selects the artwork independently.
+  var inBrowser = typeof document !== 'undefined';
+  var siteRoot = inBrowser ? new URL('../', document.currentScript.src).pathname : './';
+  // The card order also drives the static lists. linkTitle/linkDesc override only the short labels.
+  // Run node scripts/sync-project-links.js after edits. projectSlug selects the artwork.
   var PERSONAL_CARDS = [
     {
       href: 'https://omonete.ru',
@@ -19,6 +21,7 @@
     },
     {
       projectSlug: 'vitrabota',
+      linkDesc: 'поиск вакансий и подготовка к собеседованиям',
       title: 'В IT работа',
       closed: true,
       accent: '#1658bf',
@@ -63,21 +66,26 @@
   ];
 
   var WORK_CARDS = [
-    { projectSlug: 'raif-rafa-brand', href: siteRoot + 'raf-identic/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Айдентика Рафа — ИИ‑ассистента для сотрудников банка', descLight: true, mac: true, comingSoon: true },
+    { projectSlug: 'raif-rafa-brand', href: siteRoot + 'raf-identic/', title: 'Райффайзен банк', linkDesc: 'айдентика ИИ-ассистента Рафа', accent: '#ffe600', desc: 'Айдентика Рафа — ИИ‑ассистента для сотрудников банка', descLight: true, mac: true, comingSoon: true },
     { projectSlug: 'raif-rafa-app', href: siteRoot + 'raf/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Чат с ИИ‑ассистентом Рафом на портале и в мобильном приложении банка', descLight: false, phone: true, mac: true, comingSoon: true },
-    { projectSlug: 'raif-search', href: siteRoot + 'onesearch/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн единого поиска по порталам «Инсайдер» и «Сервис-деск»', descLight: true, mac: true, comingSoon: true },
-    { projectSlug: 'raif-servicedesk', href: siteRoot + 'servicedesk/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн портала «Сервис-деск» — сервиса заявок сотрудников и обращений клиентов', descLight: true, mac: true, comingSoon: true },
-    { projectSlug: 'sberpravo-redesign', href: siteRoot + 'legalbpm/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Редизайн LegalBPM — сервиса для работы с правовыми запросами и судебными делами Сбера', descLight: false, mac: true },
-    { projectSlug: 'sberpravo-catalog', href: siteRoot + 'sberpravo/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Редизайн каталога юридических услуг и 82 иллюстрации в 3D', descLight: true, phone: true, mac: true },
-    { projectSlug: 'csclick', href: siteRoot + 'csclick/', title: 'Сбер', accent: '#2a9f3f', desc: 'CS-Клик — сервис заказа товаров для сотрудников и партнёров банка', descLight: false, phone: true, mac: true },
-    { projectSlug: 'csradar', href: siteRoot + 'csradar/', title: 'Сбер', accent: '#2a9f3f', desc: 'CS Radar — приложение для водителей и веб‑кабинеты для логистов и операторов', descLight: false, phone: true, mac: true },
-    { projectSlug: 'crafter', href: siteRoot + 'crafter/', title: 'Crafter', accent: '#fd7350', desc: 'Кабинеты логиста и перевозчика со статистикой рейсов', descLight: true, phone: true, mac: true },
-    { projectSlug: 'zesklad', href: siteRoot + 'zesklad/', title: 'ZeСклад', titleParts: [{ text: 'Ze', color: '#41e6db' }, { text: 'Склад', color: '#292932' }], accent: '#41e6db', desc: 'Сайт аренды боксов для хранения вещей и кабинеты клиента и администратора', descLight: true, phone: true, mac: true },
-    { projectSlug: 'smarthome', href: siteRoot + 'smarthome/', title: 'Smart Home', accent: '#2969df', desc: 'Концепция приложения для управления умным домом с iPhone', descLight: true, phone: true, mac: false },
-    { projectSlug: 'sibpromstroy', href: siteRoot + 'sibpromstroy/', title: 'Сибпромстрой', accent: '#1077e0', desc: 'Независимая концепция сайта застройщика для выбора квартиры', descLight: false, mac: true },
-    { projectSlug: 'designconference', href: siteRoot + 'designconference/', title: 'Design Conference', titleGradient: true, accent: '#ffffff', desc: 'Учебный проект — лендинг конференции с программой и выбором билетов', descLight: true, mac: true },
-    { projectSlug: 'glavpivmag', href: siteRoot + 'glavpivmag/', title: 'ГлавПивМаг', accent: '#f2cb82', desc: 'Учебный проект — главная страница и каталог магазина крафтового пива', descLight: true, mac: true }
+    { projectSlug: 'raif-search', href: siteRoot + 'onesearch/', title: 'Райффайзен банк', linkDesc: 'единый поиск по внутренним порталам', accent: '#ffe600', desc: 'Редизайн единого поиска по порталам «Инсайдер» и «Сервис-деск»', descLight: true, mac: true, comingSoon: true },
+    { projectSlug: 'raif-servicedesk', href: siteRoot + 'servicedesk/', title: 'Райффайзен банк', linkDesc: 'редизайн портала «Сервис-деск»', accent: '#ffe600', desc: 'Редизайн портала «Сервис-деск» — сервиса заявок сотрудников и обращений клиентов', descLight: true, mac: true, comingSoon: true },
+    { projectSlug: 'sberpravo-redesign', href: siteRoot + 'legalbpm/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], linkTitle: 'LegalBPM', linkDesc: 'система для юристов Сбера', accent: '#2c9ce6', desc: 'Редизайн LegalBPM — сервиса для работы с правовыми запросами и судебными делами Сбера', descLight: false, mac: true },
+    { projectSlug: 'sberpravo-catalog', href: siteRoot + 'sberpravo/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], linkDesc: 'каталог услуг и 3D-иллюстрации', accent: '#2c9ce6', desc: 'Редизайн каталога юридических услуг и 82 иллюстрации в 3D', descLight: true, phone: true, mac: true },
+    { projectSlug: 'csclick', href: siteRoot + 'csclick/', title: 'Сбер', linkTitle: 'CS-Клик', linkDesc: 'заказ товаров для сотрудников Сбера', accent: '#2a9f3f', desc: 'CS-Клик — сервис заказа товаров для сотрудников и партнёров банка', descLight: false, phone: true, mac: true },
+    { projectSlug: 'csradar', href: siteRoot + 'csradar/', title: 'Сбер', linkTitle: 'CS Radar', linkDesc: 'сервис для водителей и логистов', accent: '#2a9f3f', desc: 'CS Radar — приложение для водителей и веб‑кабинеты для логистов и операторов', descLight: false, phone: true, mac: true },
+    { projectSlug: 'crafter', href: siteRoot + 'crafter/', title: 'Crafter', linkDesc: 'кабинеты логистов и перевозчиков', accent: '#fd7350', desc: 'Кабинеты логиста и перевозчика со статистикой рейсов', descLight: true, phone: true, mac: true },
+    { projectSlug: 'zesklad', href: siteRoot + 'zesklad/', title: 'ZeСклад', titleParts: [{ text: 'Ze', color: '#41e6db' }, { text: 'Склад', color: '#292932' }], linkDesc: 'сайт и личные кабинеты сервиса хранения вещей', accent: '#41e6db', desc: 'Сайт аренды боксов для хранения вещей и кабинеты клиента и администратора', descLight: true, phone: true, mac: true },
+    { projectSlug: 'smarthome', href: siteRoot + 'smarthome/', title: 'Smart Home', linkDesc: 'концепция приложения для iOS', accent: '#2969df', desc: 'Концепция приложения для управления умным домом с iPhone', descLight: true, phone: true, mac: false },
+    { projectSlug: 'sibpromstroy', href: siteRoot + 'sibpromstroy/', title: 'Сибпромстрой', linkDesc: 'концепция сайта застройщика', accent: '#1077e0', desc: 'Независимая концепция сайта застройщика для выбора квартиры', descLight: false, mac: true },
+    { projectSlug: 'designconference', href: siteRoot + 'designconference/', title: 'Design Conference', titleGradient: true, linkDesc: 'лендинг конференции', accent: '#ffffff', desc: 'Учебный проект — лендинг конференции с программой и выбором билетов', descLight: true, mac: true },
+    { projectSlug: 'glavpivmag', href: siteRoot + 'glavpivmag/', title: 'ГлавПивМаг', linkDesc: 'дизайн интернет-магазина', accent: '#f2cb82', desc: 'Учебный проект — главная страница и каталог магазина крафтового пива', descLight: true, mac: true }
   ];
+
+  if (!inBrowser) {
+    module.exports = { work: WORK_CARDS, personal: PERSONAL_CARDS };
+    return;
+  }
 
   // Use the same artwork at every width unless a separate mobile layer is defined.
   function getCardMobileSrc(box) {

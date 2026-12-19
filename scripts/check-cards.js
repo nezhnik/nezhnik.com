@@ -1,4 +1,5 @@
-// Run before publishing with: node scripts/check-cards.js
+// Before publishing: node scripts/check-cards.js --sync
+// Omit --sync to check the static HTML without writing files.
 // Run the actual renderers with local files, without browser or network dependencies.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -135,3 +136,26 @@ for (const group of ['work', 'personal']) {
     if (group === 'work') assert.equal(result.recommendations, '{}', 'Expected static case links');
   }
 }
+
+const links = require('./sync-project-links.js');
+links.sync({ check: !process.argv.includes('--sync') });
+
+// Exercise the shared order and the shortcut even after today's drafts go live.
+const select = require('./more-projects.js');
+const catalog = require('./work-cards.js');
+const sample = catalog.work.map((card, i) => ({ ...card, comingSoon: i < 3 }));
+const last = sample.length - 1;
+const selection = select(sample, last);
+assert.deepEqual(selection.next, sample.slice(0, 3));
+assert.equal(selection.shortcut, sample[3]);
+sample[1].comingSoon = false;
+assert.ok(!select(sample, last).shortcut);
+
+// A single edit must reach the home page and the three preceding case lists.
+sample.forEach(card => { card.comingSoon = false; });
+sample[0].linkDesc = 'test <project> & "links"';
+const preview = links.build(root, { ...catalog, work: sample });
+const changed = [...preview].filter(([, html]) =>
+  html.includes('test &lt;project&gt; &amp; &quot;links&quot;')
+).map(([file]) => file);
+assert.deepEqual(changed, ['index.html', ...sample.slice(-3).map(card => card.href.slice(2) + 'index.html')]);
