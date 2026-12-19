@@ -64,7 +64,7 @@
 
   var WORK_CARDS = [
     { projectSlug: 'raif-rafa-brand', href: siteRoot + 'raf-identic/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Айдентика Рафа — ИИ‑ассистента для сотрудников банка', descLight: true, mac: true, comingSoon: true },
-    { projectSlug: 'raif-rafa-app', href: siteRoot + 'raf/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Веб-интерфейс и мобильное приложение ИИ‑ассистента Рафа', descLight: false, phone: true, mac: true, comingSoon: true },
+    { projectSlug: 'raif-rafa-app', href: siteRoot + 'raf/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Чат с ИИ‑ассистентом Рафом на портале и в мобильном приложении банка', descLight: false, phone: true, mac: true, comingSoon: true },
     { projectSlug: 'raif-search', href: siteRoot + 'onesearch/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн единого поиска по порталам «Инсайдер» и «Сервис-деск»', descLight: true, mac: true, comingSoon: true },
     { projectSlug: 'raif-servicedesk', href: siteRoot + 'servicedesk/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн портала «Сервис-деск» — сервиса заявок сотрудников и обращений клиентов', descLight: true, mac: true, comingSoon: true },
     { projectSlug: 'sberpravo-redesign', href: siteRoot + 'legalbpm/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Редизайн LegalBPM — сервиса для работы с правовыми запросами и судебными делами Сбера', descLight: false, mac: true },
