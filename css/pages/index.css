@@ -566,7 +566,6 @@ p {
   grid-column-gap: 16px;
   grid-row-gap: 16px;
   background-color: #f6f6f8;
-  background-image: url("../../images/content/325c1665-каталог-1-уровень-все-1920..webp");
   background-position: 50%;
   background-size: cover;
   border-radius: 16px;
@@ -742,7 +741,6 @@ p {
 }
 
 .image.project {
-  background-image: url("../../images/content/df41a1e1-slice-2.webp");
   background-position: 50%;
   background-size: cover;
   border-radius: 16px;
@@ -818,7 +816,6 @@ p {
 }
 
 .div-block-22.avatar {
-  background-image: url("../../images/avatar.webp");
   background-position: center;
   background-size: cover;
   display: block;
@@ -929,27 +926,10 @@ p {
 }
 
 .image_approach_card {
-  background-image: url("../../images/content/ca158ca6-accessability-1.webp");
   background-position: 0 0;
   background-size: cover;
   width: 48px;
   height: 48px;
-}
-
-.image_approach_card.smile {
-  background-image: url("../../images/content/a87c8e2e-face.smiling.webp");
-}
-
-.image_approach_card.brain {
-  background-image: url("../../images/content/116c9396-brain.webp");
-}
-
-.image_approach_card.human {
-  background-image: url("../../images/content/357199bd-accessability.webp");
-}
-
-.image_approach_card.climb {
-  background-image: url("../../images/content/94c8db2c-figure.climbing.circle-1.webp");
 }
 
 .grid_approach {
@@ -1458,7 +1438,6 @@ p {
   }
 
   .image-13 {
-    background-image: url("../../images/cards/raiffeisen-14.webp");
     background-position: 0 0;
     background-size: auto;
     border: 1px solid #e7e7e9;
@@ -1548,10 +1527,6 @@ p {
     background-image: none;
     padding-top: 20px;
     padding-bottom: 20px;
-  }
-
-  .image_approach_card.human {
-    background-image: url("../../images/content/357199bd-accessability.webp");
   }
 
   .button_secondary_header-left {
@@ -1827,7 +1802,6 @@ p {
   }
 
   .div-block-22.avatar.quickstack {
-    background-image: url("../../images/avatar.webp");
     background-position: center;
     background-size: cover;
     justify-content: center;
@@ -1867,7 +1841,6 @@ p {
   }
 
   .image-15 {
-    background-image: url("../../images/avatar.webp");
     background-size: cover;
     height: 40%;
     display: none;
@@ -2404,7 +2377,6 @@ p {
   }
 
   .div-block-22.avatar.quickstack {
-    background-image: url("../../images/avatar.webp");
     max-width: 180px;
     aspect-ratio: 1;
   }
@@ -2562,76 +2534,6 @@ p {
   }
 }
 
-@font-face {
-  font-family: 'Roslindale display condensed';
-  src: url('../../fonts/roslindale-display-condensed.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Roslindaletext';
-  src: url('../../fonts/roslindale-text-bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Roslindaletext';
-  src: url('../../fonts/roslindale-text-italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Roslindaletext';
-  src: url('../../fonts/roslindale-text-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-black.woff2') format('woff2');
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-extrabold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-thin.woff2') format('woff2');
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-light.woff2') format('woff2');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
     --primary-color: #11111b;

@@ -604,7 +604,6 @@ p {
   grid-column-gap: 16px;
   grid-row-gap: 16px;
   background-color: #f6f6f8;
-  background-image: url("../../images/content/325c1665-каталог-1-уровень-все-1920..webp");
   background-position: 50%;
   background-size: cover;
   border-radius: 16px;
@@ -935,7 +934,6 @@ p {
 }
 
 .image.project {
-  background-image: url("../../images/content/df41a1e1-slice-2.webp");
   background-position: 50%;
   background-size: cover;
   border-radius: 16px;
@@ -1896,7 +1894,6 @@ p {
   }
 
   .image-13 {
-    background-image: url("../../images/cards/raiffeisen-14.webp");
     background-position: 0 0;
     background-size: auto;
     border: 1px solid #e7e7e9;
@@ -3208,76 +3205,6 @@ p {
   }
 }
 
-@font-face {
-  font-family: 'Roslindale display condensed';
-  src: url('../../fonts/roslindale-display-condensed.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Roslindaletext';
-  src: url('../../fonts/roslindale-text-bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Roslindaletext';
-  src: url('../../fonts/roslindale-text-italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Roslindaletext';
-  src: url('../../fonts/roslindale-text-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-black.woff2') format('woff2');
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-extrabold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-thin.woff2') format('woff2');
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Mint Grotesk';
-  src: url('../../fonts/mint-grotesk-light.woff2') format('woff2');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
     --primary-color: #11111b;
