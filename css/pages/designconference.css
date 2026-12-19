@@ -111,31 +111,6 @@ p {
   margin-bottom: 10px;
 }
 
-.w-embed:before, .w-embed:after {
-  content: " ";
-  grid-area: 1 / 1 / 2 / 2;
-  display: table;
-}
-
-.w-embed:after {
-  clear: both;
-}
-
-.w-video {
-  width: 100%;
-  padding: 0;
-  position: relative;
-}
-
-.w-video iframe {
-  border: none;
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
 @keyframes spin {
   0% {
     transform: rotate(0);
@@ -1117,10 +1092,17 @@ p {
   color: transparent;
 }
 
-.video-2 {
-  border-radius: 16px;
-  width: 1120px;
-  height: auto;
+video.image-inside-project {
+  display: block;
+  max-width: 100%;
+  aspect-ratio: auto 1928 / 1000;
+}
+
+video.image-inside-project.project:fullscreen {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  object-fit: contain;
 }
 
 /* Блок "Обо мне" — текст по центру, статы в ряд горизонтально ниже текста на десктопе */
@@ -1300,10 +1282,6 @@ p {
 
   .logo.project.designconference {
     width: 344px;
-  }
-
-  .video-2 {
-    width: 1280px;
   }
 
   .button_secondary_header-left {
@@ -1767,13 +1745,6 @@ p {
     width: 424px;
   }
 
-  .video-2 {
-    border-radius: 16px;
-    width: 1680px;
-    margin-top: -120px;
-    margin-bottom: -24px;
-  }
-
   .button_secondary_header-left {
     height: 48px;
     padding-top: 13px;
@@ -2093,10 +2064,6 @@ p {
     grid-row-gap: 8px;
     width: 100%;
     padding-left: 0;
-  }
-
-  .video-2 {
-    width: 100%;
   }
 
   .button_secondary_header-left {
