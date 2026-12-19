@@ -79,21 +79,9 @@
     { projectSlug: 'glavpivmag', href: siteRoot + 'glavpivmag/', title: 'ГлавПивМаг', accent: '#f2cb82', desc: 'Главная страница и каталог для магазина крафтового пива', descLight: true, mac: true }
   ];
 
-  function inferCardMobileSrc(src) {
-    if (!src) return null;
-    if (/_desktop\.png$/.test(src)) {
-      return src.replace(/_desktop\.png$/, '_card-mobile.png');
-    }
-    if (/\.png$/.test(src)) {
-      return src.replace(/\.png$/, '_card-mobile.png');
-    }
-    return null;
-  }
-
+  // Use the same artwork at every width unless a separate mobile layer is defined.
   function getCardMobileSrc(box) {
-    if (box && box.srcMobile) return box.srcMobile;
-    if (box && box.srcCardMobile) return box.srcCardMobile;
-    return inferCardMobileSrc(box && box.src);
+    return box && (box.srcMobile || box.srcCardMobile);
   }
 
   function escapeHtml(str) {

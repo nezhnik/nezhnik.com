@@ -22,6 +22,22 @@ const destinations = new Map([
   ['vitrabota', null]
 ]);
 
+// These screens exist only as WebP. The old PNGs contained screens from a different project.
+const fixedScreens = new Map([
+  ['raif-rafa-app', ['raif-rafa-app_desktop.webp', 'raif-rafa-app_mobile.webp']],
+  ['raif-servicedesk', ['raif-servicedesk_desktop.webp']]
+]);
+
+function checkDraftCover(page) {
+  const html = read(page + '/index.html');
+  const cover = 'images/shared/og/' + page + '.webp';
+  const hero = html.match(/<img [^>]*class="image-main project"[^>]*>/)?.[0];
+  const preload = html.match(/<link [^>]*rel="preload"[^>]*as="image"[^>]*>/)?.[0];
+  assert(hero?.includes('src="../' + cover + '"'), page + ': wrong case cover');
+  assert(preload?.includes('href="../' + cover + '"'), page + ': preload must match the cover');
+  assert(fs.statSync(path.join(root, cover)).isFile(), cover);
+}
+
 function render(base, mode, change = () => {}) {
   const panel = () => ({ innerHTML: '', classList: { add() {} }, querySelectorAll: () => [] });
   const panels = { 'home-work-list': panel(), 'home-personal-list': panel() };
@@ -78,6 +94,11 @@ function check(base, mode) {
       const html = api.renderWorkCard({ ...card, layer, slug: layer.slug });
       assert.equal(html.startsWith('<a '), !card.comingSoon && !card.closed, key);
       if (html.startsWith('<a ')) assert(html.includes('href="' + href + '"'), key);
+      if (fixedScreens.has(key)) {
+        const screens = [...html.matchAll(/(?:src|srcset)="[^"]*\/devices\/([^"]+)"/g)].map(m => m[1]);
+        assert.deepEqual(screens, fixedScreens.get(key), key + ': unexpected alternative screen');
+      }
+      if (card.comingSoon && key.startsWith('raif-')) checkDraftCover(dest.slice(0, -1));
       for (const [, ref] of html.matchAll(/(?:src="|srcset="|url\()([^")]+)/g)) {
         assert(ref.startsWith(prefix), key + ': ' + ref);
         resources.add(decodeURIComponent(ref.slice(prefix.length)));

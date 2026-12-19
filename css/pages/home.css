@@ -1275,15 +1275,25 @@ html.home-works-tab--personal .home-works__panels #home-personal-list {
   }
 }
 
-/* Keep the archive screenshot below its caption, including on short tablets. */
+/* Keep the caption above the devices even when a project name wraps. */
+@media screen and (min-width: 992px) and (max-width: 1100px) {
+  .home-project-card--coming-soon .home-project-card__copy {
+    top: 3.5% !important;
+  }
+}
+
 @media screen and (max-width: 991px) {
-  .home-project-card--closed .home-project-card__stage {
+  :is(.home-project-card--closed, .home-project-card--coming-soon) .home-project-card__stage {
     display: grid;
     grid-template-rows: 6% auto minmax(0, 1fr);
     min-height: clamp(240px, 42vw, 370px);
   }
 
-  .home-project-card--closed .home-project-card__copy {
+  .home-project-card--coming-soon .home-project-card__stage {
+    min-height: clamp(304px, 40vw + 128px, 440px);
+  }
+
+  :is(.home-project-card--closed, .home-project-card--coming-soon) .home-project-card__copy {
     grid-row: 2;
     position: relative;
     top: auto !important;
@@ -1291,22 +1301,26 @@ html.home-works-tab--personal .home-works__panels #home-personal-list {
     padding-bottom: 16px;
   }
 
-  .home-project-card--closed .home-project-card__device {
+  :is(.home-project-card--closed, .home-project-card--coming-soon) .home-project-card__stage > .home-project-card__device,
+  .home-project-card--coming-soon .home-project-card__devices-group {
     grid-row: 3;
     position: relative;
     align-self: end;
     height: 100% !important;
+  }
+
+  :is(.home-project-card--closed, .home-project-card--coming-soon) .home-project-card__stage > .home-project-card__device {
     transform: none;
   }
 
-  .home-project-card--closed .home-project-card__device-media-fit {
+  :is(.home-project-card--closed, .home-project-card--coming-soon) .home-project-card__device-media-fit {
     width: min(100cqw, calc(100cqh * var(--v2-device-aspect)));
     height: min(100cqh, calc(100cqw / var(--v2-device-aspect)));
   }
 }
 
 @media screen and (max-width: 767px) {
-  .home-project-card--closed .home-project-card__device {
+  :is(.home-project-card--closed, .home-project-card--coming-soon) .home-project-card__stage > .home-project-card__device {
     left: 2% !important;
     width: 96% !important;
   }
