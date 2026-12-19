@@ -1190,6 +1190,7 @@ p {
 }
 
 .logo-or-project-name {
+  margin: 0;
   grid-column-gap: 2px;
   grid-row-gap: 2px;
   flex-direction: column;

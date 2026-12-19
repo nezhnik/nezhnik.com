@@ -180,8 +180,8 @@ class ColorDifferenceGame {
             this.showMainScreen(leaderboardButton);
         };
         document.getElementById('leaderboardHeaderBackBtn').addEventListener('click', leaveLeaderboard);
-        document.querySelector('.leaderboard-header h1').addEventListener('click', leaveLeaderboard);
-        document.querySelector('.settings-header h1').addEventListener('click', () => this.showMainScreen(this.settingsButton));
+        document.querySelector('.leaderboard-header .screen-title').addEventListener('click', leaveLeaderboard);
+        document.querySelector('.settings-header .screen-title').addEventListener('click', () => this.showMainScreen(this.settingsButton));
     }
 
     showMainScreen(focusTarget) {

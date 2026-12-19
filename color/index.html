@@ -4,17 +4,20 @@
 <head>
 <meta charset="utf-8"/>
 <title>Какой цвет отличается? Игра на различение оттенков</title>
-<meta content="Игра на внимательность и цветовосприятие, проект Михаила Нежника (@nezhnik)." name="description"/>
-<meta content="Какой цвет отличается?" property="og:title"/>
-<meta content="Игра на внимательность и цветовосприятие, проект Михаила Нежника (@nezhnik)." property="og:description"/>
+<meta content="Найдите квадрат, который отличается по цвету от остальных. В игре Михаила Нежника есть четыре уровня сложности, тренировка без таймера и таблица лидеров." name="description"/>
+<meta content="Какой цвет отличается? Игра на различение оттенков" property="og:title"/>
+<meta content="Найдите квадрат, который отличается по цвету от остальных. В игре Михаила Нежника есть четыре уровня сложности, тренировка без таймера и таблица лидеров." property="og:description"/>
 <meta content="https://nezhnik.com/images/shared/og-home.webp" property="og:image"/>
-<meta content="Какой цвет отличается?" property="twitter:title"/>
-<meta content="Игра на внимательность и цветовосприятие, проект Михаила Нежника (@nezhnik)." property="twitter:description"/>
-<meta content="https://nezhnik.com/images/shared/og-home.webp" property="twitter:image"/>
+<meta content="Какой цвет отличается? Игра на различение оттенков" name="twitter:title"/>
+<meta content="Найдите квадрат, который отличается по цвету от остальных. В игре Михаила Нежника есть четыре уровня сложности, тренировка без таймера и таблица лидеров." name="twitter:description"/>
+<meta content="https://nezhnik.com/images/shared/og-home.webp" name="twitter:image"/>
 <meta content="website" property="og:type"/>
+<meta content="ru_RU" property="og:locale"/>
+<meta content="Михаил Нежник" property="og:site_name"/>
+<meta content="Михаил Нежник" name="author"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<link href="styles.css?v=20261219g2" rel="stylesheet" type="text/css"/>
+<link href="styles.css?v=20261219g3" rel="stylesheet" type="text/css"/>
 <link href="../fonts-local.css?v=20260702" rel="stylesheet"/>
 <link href="../images/shared/favicon-256.png" rel="apple-touch-icon"/>
 <link rel="icon" type="image/svg+xml" href="Favicon.svg"/>
@@ -25,6 +28,44 @@
 <meta content="https://nezhnik.com/color/" property="og:url"/>
 <meta content="1200" property="og:image:width"/>
 <meta content="630" property="og:image:height"/>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://nezhnik.com/color/#webpage",
+      "url": "https://nezhnik.com/color/",
+      "name": "Какой цвет отличается? Игра на различение оттенков",
+      "inLanguage": "ru",
+      "isPartOf": {
+        "@id": "https://nezhnik.com/#website"
+      },
+      "mainEntity": {
+        "@id": "https://nezhnik.com/color/#app"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://nezhnik.com/color/#app",
+      "name": "Какой цвет отличается?",
+      "url": "https://nezhnik.com/color/",
+      "description": "Найдите квадрат, который отличается по цвету от остальных. В игре Михаила Нежника есть четыре уровня сложности, тренировка без таймера и таблица лидеров.",
+      "inLanguage": "ru",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "JavaScript",
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Person",
+        "@id": "https://nezhnik.com/#person",
+        "name": "Михаил Нежник",
+        "url": "https://nezhnik.com/"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body class="body glass-site-page glass-text-tone--black">
 <!-- partial:header -->
@@ -97,6 +138,7 @@
     <div id="mainScreen" class="screen game-container">
         <div class="text-container">
             <h1>Какой цвет отличается?</h1>
+            <noscript><p>Найдите квадрат, который отличается по цвету от остальных. Для игры включите JavaScript. Можно играть на время или тренироваться без таймера.</p></noscript>
             <div id="bestScoreBlock" class="best-score">Рекорд: <span id="bestScore">0</span></div>
         </div>
         <div class="main-buttons">
@@ -112,11 +154,11 @@
             <button class="back-chevron-btn" id="settingsHeaderBackBtn" aria-label="Назад">
                 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
-            <h1>Настройки</h1>
+            <h2 class="screen-title">Настройки</h2>
         </div>
         <div class="settingsScreen-content">
             <div class="settings-group">
-                <h2 class="settings-label">Уровень сложности</h2>
+                <h3 class="settings-label">Уровень сложности</h3>
                 <div class="settings-radio-group">
                     <div class="radio-row">
                         <input type="radio" id="settingsEasy" name="difficulty" value="easy" checked>
@@ -142,7 +184,7 @@
                 </div>
             </div>
             <div class="settings-group">
-                <h2 class="settings-label">Дополнительно</h2>
+                <h3 class="settings-label">Дополнительно</h3>
                 <div class="settings-checkbox-group">
                     <div class="checkbox-row">
                         <label><input type="checkbox" id="disableTimer"> Отключить таймер</label>
@@ -175,7 +217,7 @@
         <button class="back-chevron-btn" id="leaderboardHeaderBackBtn" aria-label="Назад">
           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
         </button>
-        <h1>Таблица лидеров</h1>
+        <h2 class="screen-title">Таблица лидеров</h2>
       </div>
       <div class="leaderboardScreen-content">
         <div class="leaderboard-tabs" id="leaderboardTabs">
@@ -226,7 +268,7 @@
       </div>
     </dialog>
 
-    <script src="script.js?v=20261219g1"></script>
+    <script src="script.js?v=20261219g2"></script>
 <script src="../scripts/glass-backdrop.js?v=20261219p1" defer fetchpriority="low"></script>
 <script src="../scripts/liquidGL.js?v=20261219p1" defer fetchpriority="low"></script>
 <script src="../scripts/glass-controls.js?v=20261219p3" defer></script>

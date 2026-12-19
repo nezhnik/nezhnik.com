@@ -233,12 +233,6 @@ html[data-w-dynpage] [data-w-cloak] {
 }
 
 
-h2 {
-  margin-top: 20px;
-  font-size: 32px;
-  line-height: 36px;
-}
-
 h3 {
   margin-top: 20px;
   font-size: 24px;
@@ -1831,25 +1825,25 @@ body {
 }
 
 @media (min-width: 640px) {
-    .text-container h1 {
+    .text-container :is(h1, .screen-title) {
         font-size: 3rem;
     }
 }
 
 @media (min-width: 768px) {
-    .text-container h1 {
+    .text-container :is(h1, .screen-title) {
         font-size: 3.5rem;
     }
 }
 
 @media (min-width: 1024px) {
-    .text-container h1 {
+    .text-container :is(h1, .screen-title) {
         font-size: 4rem;
     }
 }
 
 @media (min-width: 1200px) {
-    .text-container h1 {
+    .text-container :is(h1, .screen-title) {
         font-size: 4.6rem;
          margin-top: clamp(1rem, 7vw, 6rem);
     }
@@ -1992,7 +1986,7 @@ body {
 }
 /* *-max-width:было 50rem-* */
 
-h1 {
+h1, .screen-title {
   color: #11111b;
   font-size: clamp(2.5rem, 7vw, 3.5rem);
   font-weight: 700;
@@ -2001,7 +1995,8 @@ h1 {
   margin-top: clamp(2rem, 8vw, 12rem);
 }
 
-h2 {
+.settings-label {
+  line-height: 36px;
   margin: 0;
   font-weight: 550;
   font-size: clamp(1.5rem, 2vw, 1.75rem);
@@ -2174,7 +2169,7 @@ button:hover {
   margin-right: 0.9375rem;
 }
 
-#settingsScreen h2 {
+#settingsScreen .settings-label {
   margin-bottom: clamp(1rem, 1.25vw, 1.5rem);
   margin-top: clamp(1rem, 1.25vw, 1.5rem);
 }
@@ -3042,11 +3037,11 @@ pointer-events: auto;
   background: none !important;
   border-radius: 0 !important;
 }
-.settings-header h1, .leaderboard-header h1 {
+.screen-title {
   margin: 0 !important;
   font-size: clamp(2rem, 5vw, 3.5rem) !important;
   font-weight: 800 !important;
-    margin-top: clamp(1rem, 1.5vw, 2rem);
+  cursor: pointer;
 }
 @media (max-width: 600px) {
   .back-chevron-btn {
@@ -3096,9 +3091,6 @@ pointer-events: auto;
   line-height: 1.4;
 }
 
-.settings-header h1, .leaderboard-header h1 {
-  cursor: pointer;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .modal-content.save-result-modal-content {
