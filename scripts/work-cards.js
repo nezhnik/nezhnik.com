@@ -45,6 +45,14 @@
       desc: 'Сервис с символами для интерфейсов, презентаций и идей',
       descLight: true,
       mac: true
+    },
+    {
+      title: 'В IT работа',
+      closed: true,
+      accent: '#1658bf',
+      desc: 'Поиск вакансий в IT и подготовка к собеседованиям',
+      descLight: false,
+      mac: true
     }
   ];
 
@@ -92,6 +100,7 @@
 
   function cardClasses(card) {
     var list = ['home-project-card'];
+    if (card.closed) list.push('home-project-card--closed');
     if (card.phone) list.push('home-project-card--has-phone');
     if (card.phone && !card.mac) list.push('home-project-card--phone-only');
     return list.join(' ');
@@ -143,9 +152,9 @@
     return videoSrc.replace(/\.mp4$/i, '-poster.webp');
   }
 
-  function renderScreenVideoStack(frameSrc, videoSrc, videoScreen, variant) {
+  function renderScreenStack(frameSrc, videoSrc, videoScreen, variant, screenImage) {
     var frame = imgUrl(frameSrc);
-    var poster = imgUrl(posterFromVideo(videoSrc));
+    var poster = imgUrl(screenImage || posterFromVideo(videoSrc));
     var radius = videoScreen.radiusTop != null ? videoScreen.radiusTop : 1.5;
     var aspect = videoScreen.aspect != null ? videoScreen.aspect : 2.1551;
     var screenStyle =
@@ -157,24 +166,28 @@
       '<div class="home-project-card__device-media-fit' + variantClass + '" style="' + fitStyle + '">' +
         '<div class="home-project-card__device-screen" style="' + screenStyle + '">' +
           '<img class="home-project-card__device-screen-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
-          '<video class="home-project-card__device-screen-video" data-liquid-ignore muted playsinline loop preload="none">' +
+          (videoSrc ? '<video class="home-project-card__device-screen-video" data-liquid-ignore muted playsinline loop preload="none">' +
             '<source src="' + escapeHtml(videoSrc) + '" type="video/mp4"/>' +
-          '</video>' +
+          '</video>' : '') +
         '</div>' +
         '<img class="home-project-card__device-frame" src="' + escapeHtml(frame) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
       '</div>'
     );
   }
 
-  function renderDeviceImg(src, mobileSrc, videoSrc, videoScreen, videoScreenMobile) {
-    if (videoSrc && videoScreen) {
-      var hasMobileVideo = mobileSrc && videoScreenMobile;
+  function renderDeviceImg(box, mobileSrc) {
+    var src = box.src;
+    var videoSrc = box.video;
+    var videoScreen = box.videoScreen;
+    var videoScreenMobile = box.videoScreenMobile;
+    if ((videoSrc || box.screenImage) && videoScreen) {
+      var hasMobileFrame = mobileSrc && videoScreenMobile;
       var mediaClass =
         'home-project-card__device-media home-project-card__device-media--screen-video' +
-        (hasMobileVideo ? ' home-project-card__device-media--screen-video-responsive' : '');
-      var stacks = renderScreenVideoStack(src, videoSrc, videoScreen, hasMobileVideo ? 'web' : '');
-      if (hasMobileVideo) {
-        stacks += renderScreenVideoStack(mobileSrc, videoSrc, videoScreenMobile, 'mobile');
+        (hasMobileFrame ? ' home-project-card__device-media--screen-video-responsive' : '');
+      var stacks = renderScreenStack(src, videoSrc, videoScreen, hasMobileFrame ? 'web' : '', box.screenImage);
+      if (hasMobileFrame) {
+        stacks += renderScreenStack(mobileSrc, videoSrc, videoScreenMobile, 'mobile', box.screenImage);
       }
       return '<div class="' + mediaClass + '">' + stacks + '</div>';
     }
@@ -203,12 +216,12 @@
   function renderDevice(box, mobileSrc) {
     if (!box || !box.src) return '';
     var deviceClass = 'home-project-card__device' + (mobileSrc ? ' home-project-card__device--card-mobile' : '');
-    if (box.video && box.videoScreen) {
+    if ((box.video || box.screenImage) && box.videoScreen) {
       deviceClass += ' home-project-card__device--screen-video';
     }
     return (
       '<div class="' + deviceClass + '" style="' + boxStyle(box) + '">' +
-        renderDeviceImg(box.src, mobileSrc, box.video || null, box.videoScreen || null, box.videoScreenMobile || null) +
+        renderDeviceImg(box, mobileSrc) +
       '</div>'
     );
   }
@@ -248,13 +261,13 @@
     return cls;
   }
 
-  function renderCardHeading(card, comingSoon) {
+  function renderCardHeading(card, status) {
     var title = '<h3 class="' + titleClassName(card) + '">' + renderTitle(card) + '</h3>';
-    if (!comingSoon) return title;
+    if (!status) return title;
     return (
       '<div class="home-project-card__heading">' +
         title +
-        '<span class="home-project-card__chip">Будет позже</span>' +
+        '<span class="home-project-card__chip">' + escapeHtml(status) + '</span>' +
       '</div>'
     );
   }
@@ -265,7 +278,8 @@
     var tone = card.descLight ? 'light' : 'dark';
     var text = layer.text;
     var comingSoon = !!card.comingSoon;
-    var disabled = comingSoon || (options && options.disabled);
+    var status = card.closed ? 'Закрыт' : comingSoon ? 'Будет позже' : '';
+    var disabled = !!status || (options && options.disabled);
     var newTab = !disabled && !(options && options.sameTab) && /^(?:https?:\/\/|\/)/.test(card.href);
     var rel = newTab ? ' rel="noopener noreferrer"' : '';
     var target = newTab ? ' target="_blank"' : '';
@@ -275,7 +289,7 @@
       '<div class="home-project-card__stage">' +
         '<div class="home-project-card__bg" aria-hidden="true">' + renderBg(layer.bg, options && options.deferBackground) + '</div>' +
         '<div class="home-project-card__copy home-project-card__copy--' + tone + '" style="' + boxStyle(text) + '">' +
-          renderCardHeading(card, comingSoon) +
+          renderCardHeading(card, status) +
           '<p class="home-project-card__desc">' + escapeHtml(card.desc) + '</p>' +
         '</div>' +
         devices +
@@ -283,7 +297,7 @@
 
     if (disabled) {
       return (
-        '<div class="' + cls + '" aria-disabled="true" role="group" aria-label="' + escapeHtml(card.desc) + ' — будет позже" style="--project-accent:' + escapeHtml(card.accent || '#fff') + '">' +
+        '<div class="' + cls + '" aria-disabled="true" role="group" aria-label="' + escapeHtml((card.closed ? card.title : card.desc) + ' — ' + (status || 'Недоступен').toLowerCase()) + '" style="--project-accent:' + escapeHtml(card.accent || '#fff') + '">' +
           stage +
         '</div>'
       );

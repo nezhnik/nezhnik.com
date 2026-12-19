@@ -1267,6 +1267,43 @@ html.home-works-tab--personal .home-works__panels #home-personal-list {
   }
 }
 
+/* Keep the archive screenshot below its caption, including on short tablets. */
+@media screen and (max-width: 991px) {
+  .home-project-card--closed .home-project-card__stage {
+    display: grid;
+    grid-template-rows: 6% auto minmax(0, 1fr);
+    min-height: clamp(240px, 42vw, 370px);
+  }
+
+  .home-project-card--closed .home-project-card__copy {
+    grid-row: 2;
+    position: relative;
+    top: auto !important;
+    height: auto !important;
+    padding-bottom: 16px;
+  }
+
+  .home-project-card--closed .home-project-card__device {
+    grid-row: 3;
+    position: relative;
+    align-self: end;
+    height: 100% !important;
+    transform: none;
+  }
+
+  .home-project-card--closed .home-project-card__device-media-fit {
+    width: min(100cqw, calc(100cqh * var(--v2-device-aspect)));
+    height: min(100cqh, calc(100cqw / var(--v2-device-aspect)));
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .home-project-card--closed .home-project-card__device {
+    left: 2% !important;
+    width: 96% !important;
+  }
+}
+
 /* CTA — после «Статьи и упоминания» */
 .home-cta {
   display: flex;
