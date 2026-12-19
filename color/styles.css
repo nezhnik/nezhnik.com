@@ -2482,6 +2482,7 @@ position: relative;
 text-align: center;
 }
 .modal .close-modal {
+background: transparent;
 position: absolute;
 padding: 0;
 line-height: 1;
@@ -2494,7 +2495,7 @@ color: #888;
 cursor: pointer;
 transition: color 0.2s;
 }
-.close-modal:hover {
+.modal .close-modal:hover {
 color: #11111b;
 }
 .leaderboard-filter {
@@ -2933,6 +2934,7 @@ pointer-events: auto;
 .btn-secondary-modal:hover {
   background-color: rgba(17, 17, 27, 0.12);
 }
+.btn-primary-modal:disabled,
 .btn-secondary-modal:disabled {
   background-color: #e0e0e0;
   color: #aaa;

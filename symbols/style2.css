@@ -2151,8 +2151,10 @@ body {
     cursor: pointer;
 }
 
-/* The copy target fills the card. Only the separate heart has a glass surface. */
+/* The copy target fills the card without obscuring its own hover state. */
 .body .symbol-card button.symbol-copy {
+    background: transparent;
+    color: inherit;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2167,14 +2169,6 @@ body {
     cursor: pointer;
     overflow-wrap: anywhere;
     scroll-margin-block: 6rem;
-}
-
-.body .symbol-card button.symbol-copy::before {
-    content: none;
-}
-
-.body .symbol-card button.symbol-copy:enabled:not(.glass-motion):hover {
-    translate: none;
 }
 
 .symbol-card .favorite-button {
@@ -2812,14 +2806,9 @@ body {
 }
 
 @media (hover: none) and (pointer: coarse) {
-    button.category-chip:hover:not(.active),
     .category-chip:hover:not(.active),
-    button.category-chip:focus:not(.active),
     .category-chip:focus:not(.active) {
-        background: none !important;
-        color: inherit !important;
-        box-shadow: none !important;
-        filter: none !important;
+        background: rgba(17, 17, 27, 0.05);
     }
 }
 

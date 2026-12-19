@@ -2,11 +2,7 @@
 (function () {
   'use strict';
 
-  const targets = [
-    'a.liquidGL', '.header .w-button', '.header .link-block',
-    '.btn-primary', '.btn-secondary', '.btn-primary-modal', '.btn-secondary-modal',
-    '.leaderboard-tab', 'button.category-chip', '.copy-all-button', '.clear-symbols-button'
-  ].join(',');
+  const targets = 'a.liquidGL, .header .w-button, .header .link-block';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const controls = new Map();
   const moving = new Set();
@@ -47,7 +43,7 @@
     const pill = el.classList.contains('liquidGL');
     const c = {
       el, rect, pill, round: Math.abs(rect.width - rect.height) < 1,
-      gain: pill || el.closest('.header') ? .04 : .022,
+      gain: .04,
       width: spring(18, .42), height: spring(24, .42), press: spring(32, .68),
       lightX: spring(26, .85), lightY: spring(26, .85),
       x: 0, y: 0, hover: false, down: false, holdUntil: 0
