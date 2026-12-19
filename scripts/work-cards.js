@@ -16,6 +16,14 @@
       mac: true
     },
     {
+      title: 'В IT работа',
+      closed: true,
+      accent: '#1658bf',
+      desc: 'Поиск вакансий в IT и подготовка к собеседованиям',
+      descLight: false,
+      mac: true
+    },
+    {
       href: siteRoot + 'color/',
       title: 'Какой цвет отличается?',
       titleParts: [
@@ -44,14 +52,6 @@
       accent: '#ffffff',
       desc: 'Сервис с символами для интерфейсов, презентаций и идей',
       descLight: true,
-      mac: true
-    },
-    {
-      title: 'В IT работа',
-      closed: true,
-      accent: '#1658bf',
-      desc: 'Поиск вакансий в IT и подготовка к собеседованиям',
-      descLight: false,
       mac: true
     }
   ];

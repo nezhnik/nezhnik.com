@@ -7,7 +7,7 @@
   var laptop = window.SITE_CARD_LAYERS.work.find(function (layer) {
     return layer.projectSlug === 'raif-rafa-brand';
   });
-  window.SITE_CARD_LAYERS.personal.push({
+  window.SITE_CARD_LAYERS.personal.splice(1, 0, {
     slug: 'personal-05',
     projectSlug: 'vitrabota',
     bg: { type: 'solid', color: 'linear-gradient(145deg, #eaf3ff, #b2cef5)' },
