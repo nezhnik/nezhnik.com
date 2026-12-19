@@ -13,7 +13,7 @@
       projectSlug: 'omonete',
       title: 'О монете',
       accent: '#ffffff',
-      desc: 'Каталог российских и иностранных монет с личным кабинетом, историей монетных дворов и графиками стоимости металлов',
+      desc: 'Каталог монет, история монетных дворов и графики цен на металлы',
       descLight: true,
       mac: true
     },
@@ -38,7 +38,7 @@
         { text: ' отличается?', color: '#bd47b9' }
       ],
       accent: '#bd47b9',
-      desc: 'Браузерная игра на цветовосприятие с настройками уровня сложности и таблицей лидеров',
+      desc: 'Найдите квадрат другого оттенка. Играйте на время или тренируйтесь без таймера',
       descLight: false,
       mac: true
     },
@@ -47,7 +47,7 @@
       projectSlug: 'basketball',
       title: 'Basketball Game!',
       accent: '#11111b',
-      desc: 'Figma плагин-игра в баскетбол с подсчетом очков и сохранением статистики',
+      desc: 'Баскетбол в Figma. Плагин считает очки и сохраняет статистику',
       descLight: false,
       mac: true
     },
@@ -56,27 +56,27 @@
       projectSlug: 'symbols',
       title: 'Символы',
       accent: '#ffffff',
-      desc: 'Сервис с символами для интерфейсов, презентаций и идей',
+      desc: 'Поиск по названию, знаку или коду Unicode и копирование в один клик',
       descLight: true,
       mac: true
     }
   ];
 
   var WORK_CARDS = [
-    { projectSlug: 'raif-rafa-brand', href: siteRoot + 'raf-identic/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Айдентика и визуальный стиль Рафа — основного ИИ‑ассистента для всех сотрудников', descLight: true, mac: true, comingSoon: true },
-    { projectSlug: 'raif-rafa-app', href: siteRoot + 'raf/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Веб-интерфейс и мобильное приложение Рафа — основного ИИ‑ассистента для всех сотрудников', descLight: false, phone: true, mac: true, comingSoon: true },
-    { projectSlug: 'raif-search', href: siteRoot + 'onesearch/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн и проектирование единого решения поиска для основных порталов банка — «Инсайдер» и «Сервис-деск»', descLight: true, mac: true, comingSoon: true },
-    { projectSlug: 'raif-servicedesk', href: siteRoot + 'servicedesk/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн портала «Сервис-деск», где сотрудники банка решают рабочие вопросы и обрабатывают обращения клиентов', descLight: true, mac: true, comingSoon: true },
-    { projectSlug: 'sberpravo-redesign', href: siteRoot + 'legalbpm/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Редизайн юридического сервиса «LegalBPM» — системы менеджмента бизнес-процессов правовых запросов и судебной работы Сбера', descLight: false, mac: true },
-    { projectSlug: 'sberpravo-catalog', href: siteRoot + 'sberpravo/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Каталог услуг и набор 3D-иллюстраций для юридического сервиса Сбера', descLight: true, phone: true, mac: true },
-    { projectSlug: 'csclick', href: siteRoot + 'csclick/', title: 'Сбер', accent: '#2a9f3f', desc: 'Сервис заказа товаров «CS-Клик» для всех сотрудников и партнёров Сбера', descLight: false, phone: true, mac: true },
-    { projectSlug: 'csradar', href: siteRoot + 'csradar/', title: 'Сбер', accent: '#2a9f3f', desc: 'Личные кабинеты логистов и операторов для логистической платформы «CS Radar»', descLight: false, phone: true, mac: true },
-    { projectSlug: 'crafter', href: siteRoot + 'crafter/', title: 'Crafter', accent: '#fd7350', desc: 'Личные кабинеты логистов и перевозчиков для логистической компании', descLight: true, phone: true, mac: true },
-    { projectSlug: 'zesklad', href: siteRoot + 'zesklad/', title: 'ZeСклад', titleParts: [{ text: 'Ze', color: '#41e6db' }, { text: 'Склад', color: '#292932' }], accent: '#41e6db', desc: 'Личный кабинет и сайт для сервиса хранения вещей', descLight: true, phone: true, mac: true },
-    { projectSlug: 'smarthome', href: siteRoot + 'smarthome/', title: 'Smart Home', accent: '#2969df', desc: 'Концепция приложения умного дома', descLight: true, phone: true, mac: false },
-    { projectSlug: 'sibpromstroy', href: siteRoot + 'sibpromstroy/', title: 'Сибпромстрой', accent: '#1077e0', desc: 'Независимая концепция редизайна сайта строительной компании', descLight: false, mac: true },
-    { projectSlug: 'designconference', href: siteRoot + 'designconference/', title: 'Design Conference', titleGradient: true, accent: '#ffffff', desc: 'Лендинг для дизайн-конференции', descLight: true, mac: true },
-    { projectSlug: 'glavpivmag', href: siteRoot + 'glavpivmag/', title: 'ГлавПивМаг', accent: '#f2cb82', desc: 'Главная страница и каталог для магазина крафтового пива', descLight: true, mac: true }
+    { projectSlug: 'raif-rafa-brand', href: siteRoot + 'raf-identic/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Айдентика Рафа — ИИ‑ассистента для сотрудников банка', descLight: true, mac: true, comingSoon: true },
+    { projectSlug: 'raif-rafa-app', href: siteRoot + 'raf/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Веб-интерфейс и мобильное приложение ИИ‑ассистента Рафа', descLight: false, phone: true, mac: true, comingSoon: true },
+    { projectSlug: 'raif-search', href: siteRoot + 'onesearch/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн единого поиска по порталам «Инсайдер» и «Сервис-деск»', descLight: true, mac: true, comingSoon: true },
+    { projectSlug: 'raif-servicedesk', href: siteRoot + 'servicedesk/', title: 'Райффайзен банк', accent: '#ffe600', desc: 'Редизайн портала «Сервис-деск» — сервиса заявок сотрудников и обращений клиентов', descLight: true, mac: true, comingSoon: true },
+    { projectSlug: 'sberpravo-redesign', href: siteRoot + 'legalbpm/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Редизайн LegalBPM — сервиса для работы с правовыми запросами и судебными делами Сбера', descLight: false, mac: true },
+    { projectSlug: 'sberpravo-catalog', href: siteRoot + 'sberpravo/', title: 'Сбер Право', titleParts: [{ text: 'Сбер ', color: '#2a9f3f' }, { text: 'Право', color: '#2c9ce6' }], accent: '#2c9ce6', desc: 'Редизайн каталога юридических услуг и 82 иллюстрации в 3D', descLight: true, phone: true, mac: true },
+    { projectSlug: 'csclick', href: siteRoot + 'csclick/', title: 'Сбер', accent: '#2a9f3f', desc: 'CS-Клик — сервис заказа товаров для сотрудников и партнёров банка', descLight: false, phone: true, mac: true },
+    { projectSlug: 'csradar', href: siteRoot + 'csradar/', title: 'Сбер', accent: '#2a9f3f', desc: 'CS Radar — приложение для водителей и веб‑кабинеты для логистов и операторов', descLight: false, phone: true, mac: true },
+    { projectSlug: 'crafter', href: siteRoot + 'crafter/', title: 'Crafter', accent: '#fd7350', desc: 'Кабинеты логиста и перевозчика со статистикой рейсов', descLight: true, phone: true, mac: true },
+    { projectSlug: 'zesklad', href: siteRoot + 'zesklad/', title: 'ZeСклад', titleParts: [{ text: 'Ze', color: '#41e6db' }, { text: 'Склад', color: '#292932' }], accent: '#41e6db', desc: 'Сайт аренды боксов для хранения вещей и кабинеты клиента и администратора', descLight: true, phone: true, mac: true },
+    { projectSlug: 'smarthome', href: siteRoot + 'smarthome/', title: 'Smart Home', accent: '#2969df', desc: 'Концепция приложения для управления умным домом с iPhone', descLight: true, phone: true, mac: false },
+    { projectSlug: 'sibpromstroy', href: siteRoot + 'sibpromstroy/', title: 'Сибпромстрой', accent: '#1077e0', desc: 'Независимая концепция сайта застройщика для выбора квартиры', descLight: false, mac: true },
+    { projectSlug: 'designconference', href: siteRoot + 'designconference/', title: 'Design Conference', titleGradient: true, accent: '#ffffff', desc: 'Учебный проект — лендинг конференции с программой и выбором билетов', descLight: true, mac: true },
+    { projectSlug: 'glavpivmag', href: siteRoot + 'glavpivmag/', title: 'ГлавПивМаг', accent: '#f2cb82', desc: 'Учебный проект — главная страница и каталог магазина крафтового пива', descLight: true, mac: true }
   ];
 
   // Use the same artwork at every width unless a separate mobile layer is defined.
