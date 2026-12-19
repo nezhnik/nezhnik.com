@@ -5,8 +5,9 @@
 
   // The archived site shares the existing transparent laptop frame.
   var laptop = window.SITE_CARD_LAYERS.work.find(function (layer) {
-    return layer.projectSlug === 'raif-rafa-brand';
+    return layer && layer.projectSlug === 'raif-rafa-brand';
   });
+  if (!laptop || !laptop.text || !laptop.mac) return;
   window.SITE_CARD_LAYERS.personal.splice(1, 0, {
     slug: 'personal-05',
     projectSlug: 'vitrabota',
