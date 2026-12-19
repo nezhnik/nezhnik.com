@@ -2847,7 +2847,7 @@ p {
     margin-top: 12px;
   }
 
-  .button_secondary_header {
+  .button_secondary_header:not(.linkandroid) {
     display: none;
   }
 
