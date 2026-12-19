@@ -135,10 +135,6 @@ main.glass-snapshot-scene.home {
   opacity: 0;
 }
 
-.home-hero__text {
-  display: none;
-}
-
 .home-hero__intro {
   display: block;
   position: absolute;
@@ -1317,3 +1313,34 @@ html.home-works-tab--personal .home-works__panels #home-personal-list {
 }
 
 #about, #works { scroll-margin-top: 104px; }
+
+/* Keep ordinary links usable before enhancement or if the card scripts fail. */
+.home-works--fallback .home-works__tabs,
+.home-works--fallback .home-works__panels,
+.home-project-links[hidden] {
+  display: none;
+}
+
+.home-project-links {
+  font: 500 1rem/1.6 Montserrat, sans-serif;
+  color: #11111b;
+}
+
+.home-project-links h2 {
+  margin: 1.5rem 0 0.75rem;
+  font: 600 1.4rem/1.25 Montserrat, sans-serif;
+}
+
+.home-project-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-project-links a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}

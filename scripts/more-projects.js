@@ -5,28 +5,23 @@
 (function () {
   'use strict';
 
-  /** slug страницы → slug карточек work-XX (строка или { slug, disabled }) */
+  // Preferred recommendations in display order. Leave the home chronology intact.
   var MORE_BY_PAGE = {
-    'raf-identic': ['work-02', 'work-03', 'work-04'],
-    raf: ['work-01', 'work-03', 'work-04'],
-    onesearch: ['work-01', 'work-02', 'work-04'],
-    servicedesk: ['work-01', 'work-02', 'work-03'],
+    'raf-identic': ['work-06', 'work-13', 'work-11'],
+    raf: ['work-08', 'work-05', 'work-07'],
+    onesearch: ['work-07', 'work-05', 'work-06'],
+    servicedesk: ['work-05', 'work-07', 'work-08'],
     legalbpm: ['work-06', 'work-07', 'work-08'],
     sberpravo: ['work-07', 'work-08', 'work-09'],
     csclick: ['work-08', 'work-09', 'work-10'],
     csradar: ['work-09', 'work-10', 'work-12'],
     crafter: ['work-10', 'work-12', 'work-13'],
     zesklad: ['work-12', 'work-13', 'work-14'],
-    smarthome: [{ slug: 'work-04', disabled: true }, 'work-05', 'work-06'],
+    smarthome: ['work-08', 'work-05', 'work-06'],
     sibpromstroy: ['work-13', 'work-14', 'work-11'],
-    designconference: ['work-14', 'work-11', { slug: 'work-04', disabled: true }],
-    glavpivmag: ['work-11', { slug: 'work-04', disabled: true }, 'work-05']
+    designconference: ['work-14', 'work-11', 'work-06'],
+    glavpivmag: ['work-11', 'work-13', 'work-05']
   };
-
-  function normalizeEntry(entry) {
-    if (typeof entry === 'string') return { slug: entry, disabled: false };
-    return { slug: entry.slug, disabled: !!entry.disabled };
-  }
 
   function mountMoreProjects() {
     var root = document.getElementById('home-more-projects-list');
@@ -37,16 +32,18 @@
     var api = window.SITE_CARDS;
     if (!slugs || !api) return;
 
+    var cards = api.getWorkCardsWithLayers();
+    var selected = [];
+    function add(card) {
+      if (!card || card.comingSoon || selected.length >= 3 || selected.indexOf(card) !== -1) return;
+      if (card.href.endsWith('/' + page + '/')) return;
+      selected.push(card);
+    }
+    slugs.forEach(function (slug) { add(api.getWorkCardBySlug(slug)); });
+    if (selected.length < 3) cards.forEach(add);
+    if (!selected.length) return;
     api.markProjectCardsPanel(root);
-
-    var html = slugs.map(function (entry) {
-      var item = normalizeEntry(entry);
-      var card = api.getWorkCardBySlug(item.slug);
-      if (!card) return '';
-      return api.renderWorkCard(card, { disabled: item.disabled });
-    }).join('');
-
-    root.innerHTML = html;
+    root.innerHTML = selected.map(function (card) { return api.renderWorkCard(card); }).join('');
   }
 
   if (document.readyState === 'loading') {

@@ -117,24 +117,26 @@
     return (window.siteImageUrl || function (p) { return p; })(path);
   }
 
-  function renderBgLayer(layer) {
+  function renderBgLayer(layer, defer) {
     if (layer.type === 'solid') {
       return '<span class="home-project-card__bg-layer" style="background:' + escapeHtml(layer.color) + '"></span>';
     }
 
     var flipX = parseFloat(layer.size) < 0;
+    var url = escapeHtml(imgUrl(layer.src));
+    var pending = defer ? ' data-card-bg="' + url + '"' : '';
     var style =
-      'background-image:url(' + escapeHtml(imgUrl(layer.src)) + ');' +
+      (defer ? '' : 'background-image:url(' + url + ');') +
       'background-size:' + normalizeBgSize(layer.size) + ';' +
       'background-position:' + layer.position + ';' +
       (flipX ? 'transform:scaleX(-1);' : '');
 
-    return '<span class="home-project-card__bg-layer" style="' + style + '"></span>';
+    return '<span class="home-project-card__bg-layer"' + pending + ' style="' + style + '"></span>';
   }
 
-  function renderBg(bg) {
+  function renderBg(bg, defer) {
     var layers = Array.isArray(bg) ? bg : [bg];
-    return layers.map(renderBgLayer).join('');
+    return layers.map(function (layer) { return renderBgLayer(layer, defer); }).join('');
   }
 
   function posterFromVideo(videoSrc) {
@@ -271,7 +273,7 @@
     var cls = cardClasses(card) + (disabled ? ' home-project-card--disabled' : '') + (comingSoon ? ' home-project-card--coming-soon' : '');
     var stage =
       '<div class="home-project-card__stage">' +
-        '<div class="home-project-card__bg" aria-hidden="true">' + renderBg(layer.bg) + '</div>' +
+        '<div class="home-project-card__bg" aria-hidden="true">' + renderBg(layer.bg, options && options.deferBackground) + '</div>' +
         '<div class="home-project-card__copy home-project-card__copy--' + tone + '" style="' + boxStyle(text) + '">' +
           renderCardHeading(card, comingSoon) +
           '<p class="home-project-card__desc">' + escapeHtml(card.desc) + '</p>' +
@@ -354,12 +356,19 @@
       else visible.delete(card);
       sync(card);
     }
-    if ('IntersectionObserver' in window) {
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { setVisible(entry.target, entry.isIntersecting); });
-      }, { rootMargin: '160px 0px' });
-      cards.forEach(function (card) { observer.observe(card); });
-    } else {
+    var observer;
+    if (typeof window.IntersectionObserver === 'function') {
+      try {
+        observer = new window.IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) { setVisible(entry.target, entry.isIntersecting); });
+        }, { rootMargin: '160px 0px' });
+        cards.forEach(function (card) { observer.observe(card); });
+      } catch (error) {
+        if (observer) observer.disconnect();
+        observer = null;
+      }
+    }
+    if (!observer) {
       var pending = false;
       function check() {
         if (pending) return;
@@ -390,7 +399,35 @@
     var root = document.getElementById(rootId);
     if (!root) return;
     markProjectCardsPanel(root);
-    root.innerHTML = cards.map(renderWorkCard).join('');
+    // Only the two home lists defer backgrounds. Keep recommendations and the
+    // first pair in each tab ready, including on a restored personal tab.
+    var canDefer = typeof window.IntersectionObserver === 'function';
+    root.innerHTML = cards.map(function (card, index) {
+      return renderWorkCard(card, { deferBackground: canDefer && index >= 2 });
+    }).join('');
+    if (canDefer) {
+      var layers = root.querySelectorAll('[data-card-bg]');
+      function reveal(layer) {
+        var url = layer.getAttribute('data-card-bg');
+        if (!url) return;
+        layer.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+        layer.removeAttribute('data-card-bg');
+      }
+      var observer;
+      try {
+        observer = new window.IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            reveal(entry.target);
+            observer.unobserve(entry.target);
+          });
+        }, { rootMargin: '1200px 0px' });
+        layers.forEach(function (layer) { observer.observe(layer); });
+      } catch (error) {
+        if (observer) observer.disconnect();
+        Array.prototype.forEach.call(layers, reveal);
+      }
+    }
     observeCardVideos(root);
   }
 
@@ -531,7 +568,13 @@
 
   function init() {
     mountWorkCards();
+    var links = document.getElementById('home-project-links');
+    if (links && !document.querySelector('#home-work-list .home-project-card')) return;
     initWorksTabs();
+    if (links) {
+      links.hidden = true;
+      links.parentElement.classList.remove('home-works--fallback');
+    }
   }
 
   if (document.readyState === 'loading') {

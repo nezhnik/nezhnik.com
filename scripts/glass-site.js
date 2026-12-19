@@ -267,7 +267,13 @@
     }
     if (window.MutationObserver) {
       const content = new MutationObserver(invalidate);
-      if (panels) content.observe(panels, { attributes: true, attributeFilter: ['class'] });
+      if (panels) {
+        content.observe(panels, { attributes: true, attributeFilter: ['class'] });
+        // A restored scroll position can expose a cover after the first glass pass.
+        new MutationObserver(invalidate).observe(panels, {
+          subtree: true, attributes: true, attributeFilter: ['data-card-bg']
+        });
+      }
       const poster = scene.querySelector('.home-hero__poster');
       if (poster) content.observe(poster, { attributes: true, attributeFilter: ['style'] });
       const tabs = scene.querySelector('.home-works__tabs');
