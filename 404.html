@@ -5,13 +5,8 @@
 <title>Страница не найдена — Михаил Нежник</title>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="noindex" name="robots"/>
-<!-- base: 404 отдаётся сервером на любом вложенном URL, все относительные пути должны идти от корня -->
-<base href="/"/>
-<script>
-if (location.pathname.startsWith('/nezhnik.com/')) {
-  document.querySelector('base').href = '/nezhnik.com/';
-}
-</script>
+<!-- Корень проекта на GitHub Pages для ошибок на любой глубине. При публикации в корне домена использовать /. -->
+<base href="/nezhnik.com/"/>
 <link href="images/shared/favicon-32.png" rel="icon" type="image/png"/>
 <link href="images/shared/favicon-256.png" rel="apple-touch-icon"/>
 <link href="fonts-local.css?v=20260702" rel="stylesheet" type="text/css"/>
