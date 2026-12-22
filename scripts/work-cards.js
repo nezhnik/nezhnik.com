@@ -128,6 +128,40 @@
     return (window.siteImageUrl || function (p) { return p; })(path);
   }
 
+  // Only the two home panels have lightweight variants. Keep the case
+  // recommendations and the PNG comparison mode on their original artwork.
+  var adaptive = !!(window.SITE_USE_WEBP && document.getElementById('home-work-list'));
+  var widths = {
+    'raif-rafa-brand_desktop-poster': 3256,
+    'sberpravo-redesign_card-mobile': 3168, 'sberpravo-redesign_desktop': 2376,
+    'sberpravo-catalog_desktop': 2400,
+    'csclick_desktop': 1800, 'csradar_desktop': 1800, 'crafter_desktop': 1800,
+    'sibpromstroy_card-mobile': 3168, 'sibpromstroy_desktop': 2376,
+    'designconference_card-mobile': 3168, 'designconference_desktop': 2376,
+    'glavpivmag_card-mobile': 3168, 'glavpivmag_desktop': 2376,
+    'omonete_card-mobile': 3168, 'omonete_desktop': 3168,
+    'symbols_card-mobile': 3168, 'symbols_desktop': 3168
+  };
+
+  function imageOptions(url, source) {
+    var file = url.slice(url.lastIndexOf('/') + 1).replace(/\.webp$/, '');
+    var width = adaptive && widths[file];
+    if (!width) return source ? ' srcset="' + escapeHtml(url) + '"' : '';
+    // Include the CSS scale applied to laptop + phone pairs and leave a
+    // margin for hover and for posters that use object-fit: cover.
+    var sizes = /^(sberpravo-catalog|csclick|csradar|crafter)_/.test(file)
+      ? '(max-width: 767px) 85vw, (max-width: 991px) 70vw, 62vw'
+      : '(max-width: 767px) 100vw, 82vw';
+    var small = url.replace(/\.webp$/, '-' + width / 2 + '.webp');
+    return ' sizes="' + sizes + '" srcset="' + escapeHtml(small) + ' ' + width / 2 + 'w, ' +
+      escapeHtml(url) + ' ' + width + 'w"';
+  }
+
+  function backgroundValue(url) {
+    var full = 'url(' + url + ')';
+    return adaptive ? 'var(--card-bg-selected,' + full + ')' : full;
+  }
+
   function renderBgLayer(layer, defer) {
     if (layer.type === 'solid') {
       return '<span class="home-project-card__bg-layer" style="background:' + escapeHtml(layer.color) + '"></span>';
@@ -136,8 +170,10 @@
     var flipX = parseFloat(layer.size) < 0;
     var url = escapeHtml(imgUrl(layer.src));
     var pending = defer ? ' data-card-bg="' + url + '"' : '';
+    var compact = adaptive && /\/(work-(0[1-6]|0[89]|1[0-4])|personal-0[1-4])-bg\.webp$/.test(url);
     var style =
-      (defer ? '' : 'background-image:url(' + url + ');') +
+      (compact ? '--card-bg-small:url(' + url.replace(/\.webp$/, '-2480.webp') + ');' : '') +
+      (defer ? '' : 'background-image:' + backgroundValue(url) + ';') +
       'background-size:' + normalizeBgSize(layer.size) + ';' +
       'background-position:' + layer.position + ';' +
       (flipX ? 'transform:scaleX(-1);' : '');
@@ -167,7 +203,7 @@
     return (
       '<div class="home-project-card__device-media-fit' + variantClass + '" style="' + fitStyle + '">' +
         '<div class="home-project-card__device-screen" style="' + screenStyle + '">' +
-          '<img class="home-project-card__device-screen-poster" data-liquid-poster src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
+          '<img class="home-project-card__device-screen-poster" data-liquid-poster' + imageOptions(poster) + ' src="' + escapeHtml(poster) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
           (videoSrc ? '<video class="home-project-card__device-screen-video" data-liquid-ignore muted playsinline loop preload="none">' +
             '<source src="' + escapeHtml(videoSrc) + '" type="video/mp4"/>' +
           '</video>' : '') +
@@ -205,12 +241,12 @@
     var desktop = imgUrl(src);
     var mobile = mobileSrc ? imgUrl(mobileSrc) : null;
     if (!mobile) {
-      return '<img class="home-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>';
+      return '<img class="home-project-card__device-img"' + imageOptions(desktop) + ' src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>';
     }
     return (
       '<picture>' +
-        '<source media="(max-width: 991px)" srcset="' + escapeHtml(mobile) + '"/>' +
-        '<img class="home-project-card__device-img" src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
+        '<source media="(max-width: 991px)"' + imageOptions(mobile, true) + '/>' +
+        '<img class="home-project-card__device-img"' + imageOptions(desktop) + ' src="' + escapeHtml(desktop) + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async"/>' +
       '</picture>'
     );
   }
@@ -431,7 +467,7 @@
     function reveal(layer) {
       var url = layer.getAttribute('data-card-bg');
       if (!url) return;
-      layer.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+      layer.style.backgroundImage = backgroundValue(JSON.stringify(url));
       layer.removeAttribute('data-card-bg');
     }
     var observer;

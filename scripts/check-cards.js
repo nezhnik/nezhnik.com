@@ -100,9 +100,12 @@ function check(base, mode) {
         assert.deepEqual(screens, fixedScreens.get(key), key + ': unexpected alternative screen');
       }
       if (card.comingSoon && key.startsWith('raif-')) checkDraftCover(dest.slice(0, -1));
-      for (const [, ref] of html.matchAll(/(?:src="|srcset="|url\()([^")]+)/g)) {
-        assert(ref.startsWith(prefix), key + ': ' + ref);
-        resources.add(decodeURIComponent(ref.slice(prefix.length)));
+      for (const [, attr, value] of html.matchAll(/(src="|srcset="|url\()([^")]+)/g)) {
+        const refs = attr === 'srcset="' ? value.split(',').map(s => s.trim().split(/\s+/)[0]) : [value];
+        for (const ref of refs) {
+          assert(ref.startsWith(prefix), key + ': ' + ref);
+          resources.add(decodeURIComponent(ref.slice(prefix.length)));
+        }
       }
       expected += html;
     }
