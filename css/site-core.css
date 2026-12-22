@@ -97,6 +97,7 @@
   --glass-film: rgb(255 255 255 / .63);
   --glass-solid: #f3f5f9;
   --glass-shade: 29 44 66;
+  --glass-shadow-strength: 1;
   --glass-glow: .16;
   --glass-filter: blur(13px) saturate(155%);
   position: relative;
@@ -113,12 +114,26 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   box-shadow:
-    0 1px 2px rgb(var(--glass-shade) / .12),
+    0 1px 2px rgb(var(--glass-shade) / calc(.12 * var(--glass-shadow-strength))),
     0 calc(5px + 3px * var(--glass-depth, 0))
       calc(16px + 6px * var(--glass-depth, 0)) -4px
-      rgb(var(--glass-shade) / calc(.21 + .06 * var(--glass-depth, 0))),
-    0 0 0 .6px rgb(var(--glass-shade) / .11);
+      rgb(var(--glass-shade) / calc((.21 + .06 * var(--glass-depth, 0)) * var(--glass-shadow-strength))),
+    0 0 0 .6px rgb(var(--glass-shade) / calc(.11 * var(--glass-shadow-strength)));
   transform-origin: center;
+}
+
+/* On the masked rim, the middle of this gradient touches only the curved sides. */
+.glass-site-page .header a.liquidGL {
+  --glass-shadow-strength: .54;
+  --glass-inner-shadow:
+    inset 0 2px 4px -2px rgb(255 255 255 / .42),
+    inset 0 -2px 5px -2px rgb(15 31 62 / .046),
+    inset 0 0 8px -2px rgb(22 46 86 / .038);
+  --glass-rim-opacity: .78;
+  --glass-rim-gradient: linear-gradient(180deg,
+    #fff, rgb(255 255 255 / .68) 10%, rgb(38 43 57 / .12) 27%,
+    rgb(29 34 48 / .39) 50%, rgb(38 43 57 / .14) 74%,
+    rgb(255 255 255 / .52) 91%, rgb(255 255 255 / .88));
 }
 
 /* Once the texture is available, leave the refracted image sharp. */
@@ -132,7 +147,7 @@
   --glass-ink-shadow: 0 1px 4px rgb(0 6 22 / .58);
   --glass-film: rgb(9 14 29 / var(--glass-veil, .32));
   --glass-solid: #222738;
-  --glass-rim-opacity: .22;
+  --glass-rim-opacity: .38;
 }
 
 .glass-site-page a:is(.notfound__btn, .linkandroid).liquidGL {
@@ -170,6 +185,7 @@
   .glass-site-page .header a.liquidGL.button_secondary_header-left,
   .glass-site-page .header a.liquidGL.button_primary_header {
     --glass-ink: white;
+    --glass-rim-opacity: .46;
     --glass-ink-shadow: none;
     --glass-film: rgb(9 14 28 / .78);
     --glass-solid: #151929;
@@ -194,10 +210,10 @@
 /* A soft inner shadow gives the lens depth even against plain white. */
 .liquidGL-tint {
   background: var(--glass-film);
-  box-shadow:
+  box-shadow: var(--glass-inner-shadow,
     inset 0 3px 6px -3px rgb(255 255 255 / .21),
     inset 0 -3px 6px -2px rgb(15 31 62 / .11),
-    inset 0 0 9px -2px rgb(22 46 86 / .10);
+    inset 0 0 9px -2px rgb(22 46 86 / .10));
   transition: background-color .18s ease;
 }
 
@@ -218,7 +234,8 @@
       radial-gradient(ellipse 32% 100% at
         calc(var(--glass-x, 24%) - 6% * var(--rim-rest))
         calc(var(--glass-y, -22%) + 22% * var(--rim-rest)), #fff, transparent),
-      linear-gradient(147deg, #fff 5%, #ffffff26 31%, #4350721c 53%, #ffffff3b 73%, #fff 95%);
+      var(--glass-rim-gradient,
+        linear-gradient(147deg, #fff 5%, #ffffff26 31%, #4350721c 53%, #ffffff3b 73%, #fff 95%));
     -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
     mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
     -webkit-mask-composite: xor;
@@ -338,19 +355,11 @@
   line-height: 1.3;
 }
 
-.liquidGL-label--resume .resume-icon {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  vertical-align: middle;
-  object-fit: contain;
-}
-
+.liquidGL-label--resume .resume-icon,
 .liquidGL-label--telegram .telegram-icon {
   display: inline-block;
-  width: 24px;
-  height: 24px;
+  width: var(--header-icon-size, 24px);
+  height: var(--header-icon-size, 24px);
   flex-shrink: 0;
   vertical-align: middle;
   object-fit: contain;
@@ -358,6 +367,7 @@
 
 @media screen and (max-width: 991px) {
   .glass-site-page .header {
+    --header-icon-size: 20px;
     display: grid;
     grid-template-columns: 40px 1fr 40px;
     gap: 8px;
@@ -423,19 +433,43 @@
     box-sizing: border-box;
   }
 
-  .glass-site-page .header .button_primary_header.liquidGL:has(.liquidGL-label--telegram) .telegram-icon {
-    width: 20px;
-    height: 20px;
-  }
-
-  .glass-site-page .header .button_secondary_header-left.liquidGL:has(.liquidGL-label--resume) .resume-icon {
-    width: 20px;
-    height: 20px;
-  }
-
   .glass-site-page .header .button_primary_header.liquidGL--primary .telegram-icon,
   .glass-site-page .header .button_secondary_header-left.liquidGL:has(.liquidGL-label--resume) .resume-icon {
     filter: brightness(0) invert(1);
+  }
+}
+
+/* WebKit can rasterise filtered white SVGs at low resolution. Use the same
+   artwork as an alpha mask, retaining the original images in forced colours. */
+@supports (mask: url("") center / contain no-repeat) {
+  @media (forced-colors: none) {
+    .header .glass-text-tone--white {
+      --header-icon-content: "";
+      --header-image-display: none;
+    }
+
+    @media screen and (max-width: 991px) {
+      .header {
+        --header-icon-content: "";
+        --header-image-display: none;
+      }
+    }
+
+    .header .liquidGL-label :is(.resume-icon, .telegram-icon) {
+      display: var(--header-image-display, inline-block);
+    }
+
+    .header .liquidGL-label--resume { --header-icon: url("../images/shared/Resume_icon.svg"); }
+    .header .liquidGL-label--telegram { --header-icon: url("../images/shared/telegram-logo.svg"); }
+
+    .header :is(.liquidGL-label--resume, .liquidGL-label--telegram)::after {
+      content: var(--header-icon-content, none);
+      width: var(--header-icon-size, 24px);
+      height: var(--header-icon-size, 24px);
+      flex-shrink: 0;
+      background: currentColor;
+      mask: var(--header-icon) center / contain no-repeat;
+    }
   }
 }
 

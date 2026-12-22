@@ -493,7 +493,7 @@
             float fresnel = 0.04 + 0.96 * pow(1.0 - facing, 5.0);
             // The DOM already supplies the fine contour. Keep reflections local.
             float glint = slope * (0.18 * fresnel + 0.16 * key + 0.075 * fill);
-            float shade = 0.10 * slope * (1.0 - 0.85 * key);
+            float shade = 0.045 * slope * (1.0 - 0.85 * key);
 
             // Premultiplied layers also work over transparent snapshot regions.
             col = mix(col, vec4(0.08, 0.10, 0.16, 1.0), shade);
