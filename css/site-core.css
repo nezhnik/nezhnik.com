@@ -136,6 +136,12 @@
     rgb(255 255 255 / .52) 91%, rgb(255 255 255 / .88));
 }
 
+/* Older WebKit drops the variable in the prefixed filter. Keep the
+   specificity low so reduced transparency can still disable the blur. */
+:where(.glass-site-page:not(.glass-optics-ready)) .header a.liquidGL {
+  -webkit-backdrop-filter: blur(13px) saturate(155%) !important;
+}
+
 /* Once the texture is available, leave the refracted image sharp. */
 .glass-optics-ready .header a.liquidGL {
   --glass-filter: none;
@@ -276,6 +282,11 @@
 
 .glass-site-page > canvas[data-liquid-ignore] {
   pointer-events: none;
+}
+
+/* Legacy canvas display rules must not expose the last frame in fallback mode. */
+.glass-site-page > canvas[data-liquid-ignore][hidden] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

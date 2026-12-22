@@ -163,6 +163,8 @@
     // With a nested <source>, the error may be dispatched on that source only.
     video.addEventListener('error', function () { failed(true); }, true);
     if (video.error) failed(true);
+    // A nested source can fail before the deferred script registers its listener.
+    else if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) showPoster();
 
     function retry() {
       if (active && (phase === 'blocked' || (phase === 'playing' && stalled))) play();

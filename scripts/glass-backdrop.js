@@ -82,6 +82,7 @@
 
   function media(image, fit, position, box, flip, baseOpacity) {
     const video = image.tagName === 'VIDEO';
+    const responsive = !video && (image.hasAttribute('srcset') || image.parentElement?.tagName === 'PICTURE');
     const [px, py = '50%'] = position.split(' ');
     return (ctx, patch, playing) => {
       const iw = video ? image.videoWidth : image.naturalWidth;
@@ -110,6 +111,12 @@
       }
       const left = box.left + length(px, box.width - w);
       const top = box.top + length(py, box.height - h);
+      // With srcset, naturalWidth is density-corrected. Let the existing
+      // element and lens clips select the patch in page coordinates.
+      if (responsive) {
+        ctx.drawImage(image, left, top, w, h);
+        return;
+      }
       // Crop at the source. Never copy a full HD video frame to an intermediate canvas.
       const axis = box.left + box.right;
       const x = Math.max(left, flip ? axis - patch.right : patch.left);
