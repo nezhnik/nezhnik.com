@@ -161,13 +161,10 @@
     // Allow room for the hover scale and for the crop on video posters.
     // The phone overlay in a pair is narrower than a standalone mobile card.
     if (/_mobile$/.test(file)) return '(max-width: 767px) 25vw, (max-width: 991px) 21vw, 19vw';
-    if (/^(raif-rafa-app|sberpravo-catalog)_/.test(file)) {
-      return '(max-width: 767px) 85vw, (max-width: 991px) 73vw, 66vw';
+    if (/^raif-/.test(file) && !/^raif-rafa-app_/.test(file)) {
+      return '(max-width: 767px) 104vw, 82vw';
     }
-    if (/^raif-/.test(file) || file === 'sberpravo-redesign_card-mobile') {
-      return '(max-width: 767px) 104vw, 87vw';
-    }
-    return /^(csclick|csradar|crafter)_/.test(file)
+    return /^(raif-rafa-app|sberpravo-catalog|csclick|csradar|crafter)_/.test(file)
       ? '(max-width: 767px) 85vw, (max-width: 991px) 70vw, 62vw'
       : '(max-width: 767px) 100vw, 82vw';
   }
