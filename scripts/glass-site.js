@@ -65,7 +65,19 @@
   function start() {
     const scene = document.querySelector(params.snapshot);
     if (!scene || !document.querySelector(target) || !window.liquidGL ||
-        !window.createGlassBackdrop || noGlass.matches) return;
+        !window.createGlassBackdrop) return;
+    if (noGlass.matches) {
+      // Defer setup until the user switches back to regular transparency.
+      function resume() {
+        if (noGlass.matches) return;
+        if (noGlass.removeEventListener) noGlass.removeEventListener('change', resume);
+        else noGlass.removeListener(resume);
+        start();
+      }
+      if (noGlass.addEventListener) noGlass.addEventListener('change', resume);
+      else if (noGlass.addListener) noGlass.addListener(resume);
+      return;
+    }
     window.liquidGL(params);
     const renderer = window.__liquidGLRenderer__;
     if (!renderer || !renderer.headerOnly || !renderer.lenses.length) return;

@@ -512,6 +512,10 @@
 .glass-site-page .header,
 .glass-site-page .header.out {
   z-index: 5;
+  /* Transparent gaps pass taps through. Links keep their own pointer-events. */
+  /* The WebGL canvas and the three links must move together at a breakpoint. */
+  transition: none;
+  pointer-events: none;
   transform: none;
   background-color: transparent;
   -webkit-backdrop-filter: none;

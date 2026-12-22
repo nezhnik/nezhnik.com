@@ -343,7 +343,9 @@
     var comingSoon = !!card.comingSoon;
     var status = card.closed ? 'Закрыт' : comingSoon ? 'Будет позже' : '';
     var disabled = !!status || (options && options.disabled);
-    var newTab = !disabled && !(options && options.sameTab) && /^(?:https?:\/\/|\/)/.test(card.href);
+    var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var newTab = !disabled && !(options && options.sameTab) &&
+      /^(?:https?:\/\/|\/)/.test(card.href) && !(touch && card.href.indexOf(siteRoot) === 0);
     var rel = newTab ? ' rel="noopener noreferrer"' : '';
     var target = newTab ? ' target="_blank"' : '';
     var devices = renderDevices(layer, card);
