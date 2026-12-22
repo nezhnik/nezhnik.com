@@ -23,11 +23,55 @@ const destinations = new Map([
   ['vitrabota', null]
 ]);
 
-// These screens exist only as WebP. The old PNGs contained screens from a different project.
-const fixedScreens = new Map([
-  ['raif-rafa-app', ['raif-rafa-app_desktop.webp', 'raif-rafa-app_mobile.webp']],
-  ['raif-servicedesk', ['raif-servicedesk_desktop.webp']]
-]);
+// Keep the approved filenames and width descriptors independent of the renderer.
+// The final width always refers to the original, including in a mobile <source>.
+function approvedScreens(key, mode) {
+  switch (key) {
+    // The old PNGs for these two projects contained unrelated screens.
+    case 'raif-rafa-app':
+      return [['raif-rafa-app_desktop.webp', 800, 2400], ['raif-rafa-app_mobile.webp', 229, 687]];
+    case 'raif-servicedesk':
+      return [['raif-servicedesk_desktop.webp', 1056, 3168]];
+    case 'sberpravo-redesign':
+      return [['sberpravo-redesign_card-mobile.' + mode, 990, 1584, 3168], ['sberpravo-redesign_desktop.' + mode, 1188, 2376]];
+    case 'sberpravo-catalog':
+      return [['sberpravo-catalog_desktop.' + mode, 750, 1200, 2400], ['sberpravo-catalog_mobile.' + mode, 214, 515]];
+    case 'raif-rafa-brand':
+    case 'raif-search': {
+      const poster = key === 'raif-search'
+        ? ['raif-search_desktop-poster.webp', 897, 3456]
+        : ['raif-rafa-brand_desktop-poster.webp', 930, 1628, 3256];
+      const video = [key + '_desktop.mp4'];
+      return [poster, video, ['raif-rafa-brand_desktop.' + mode], poster, video, ['raif-rafa-brand_card-mobile.' + mode]];
+    }
+  }
+}
+
+function checkScreens(key, html, prefix, mode, home) {
+  const screens = approvedScreens(key, mode);
+  if (!screens) return;
+  const tags = html.match(/<(?:img|source) [^>]*>/g) || [];
+  assert.equal(tags.length, screens.length, key + ': screen count');
+  screens.forEach(([file, ...widths], i) => {
+    const tag = tags[i];
+    const src = prefix + 'images/home/devices/' + file;
+    const mobile = key === 'sberpravo-redesign' && i === 0;
+    const type = mobile || file.endsWith('.mp4') ? 'source' : 'img';
+    assert(tag.startsWith('<' + type + ' '), file + ': expected ' + type);
+    if (mobile) assert.match(tag, /\smedia="\(max-width: 991px\)"/);
+    assert.equal(tag.match(/\ssrc="([^"]*)"/)?.[1], mobile ? undefined : src, key + ': wrong source');
+    let expected = mobile ? [src] : [];
+    if (home && mode === 'webp' && widths.length) {
+      assert.match(tag, /\ssizes="[^"]+"/, file + ': missing sizes');
+      expected = widths.map((width, j) => {
+        const url = j === widths.length - 1 ? src : src.replace(/\.webp$/, '-' + width + '.webp');
+        return url + ' ' + width + 'w';
+      });
+    } else assert.doesNotMatch(tag, /\ssizes=/, file + ': unexpected sizes');
+    const candidates = tag.match(/\ssrcset="([^"]*)"/)?.[1].split(/,\s*/) || [];
+    assert.deepEqual(candidates, expected, file + ': unexpected alternative screen');
+  });
+}
 
 function checkDraftCover(page) {
   const html = read(page + '/index.html');
@@ -39,13 +83,13 @@ function checkDraftCover(page) {
   assert(fs.statSync(path.join(root, cover)).isFile(), cover);
 }
 
-function render(base, mode, change = () => {}) {
+function render(base, mode, { home = true, change = () => {} } = {}) {
   const panel = () => ({ innerHTML: '', classList: { add() {} }, querySelectorAll: () => [] });
   const panels = { 'home-work-list': panel(), 'home-personal-list': panel() };
   const handlers = [];
   const document = {
     currentScript: {}, readyState: 'loading',
-    getElementById: id => panels[id], querySelector: () => null, querySelectorAll: () => [],
+    getElementById: id => home ? panels[id] : null, querySelector: () => null, querySelectorAll: () => [],
     addEventListener(event, callback) { if (event === 'DOMContentLoaded') handlers.push(callback); }
   };
   const window = {};
@@ -95,10 +139,7 @@ function check(base, mode) {
       const html = api.renderWorkCard({ ...card, layer, slug: layer.slug });
       assert.equal(html.startsWith('<a '), !card.comingSoon && !card.closed, key);
       if (html.startsWith('<a ')) assert(html.includes('href="' + href + '"'), key);
-      if (fixedScreens.has(key)) {
-        const screens = [...html.matchAll(/(?:src|srcset)="[^"]*\/devices\/([^"]+)"/g)].map(m => m[1]);
-        assert.deepEqual(screens, fixedScreens.get(key), key + ': unexpected alternative screen');
-      }
+      checkScreens(key, html, prefix, mode, true);
       if (card.comingSoon && key.startsWith('raif-')) checkDraftCover(dest.slice(0, -1));
       for (const [, attr, value] of html.matchAll(/(src="|srcset="|url\()([^")]+)/g)) {
         const refs = attr === 'srcset="' ? value.split(',').map(s => s.trim().split(/\s+/)[0]) : [value];
@@ -112,6 +153,12 @@ function check(base, mode) {
     assert(rendered === expected, group + ': wrong order or artwork');
   }
   for (const resource of resources) assert(fs.statSync(path.join(root, resource)).isFile(), resource);
+  // Case recommendations use the same component without the home page's adaptive sizes.
+  const caseApi = render(base, mode, { home: false }).window.SITE_CARDS;
+  for (const card of caseApi.getWorkCardsWithLayers()) {
+    const html = caseApi.renderWorkCard(card, { sameTab: true });
+    checkScreens(card.projectSlug, html, prefix, mode, false);
+  }
   const versions = file => [...read(file).matchAll(/scripts\/((?:cards-layers|work-cards)\.js\?v=[^"]+)"/g)].map(m => m[1]);
   const homeScripts = versions('index.html');
   assert.deepEqual(homeScripts.map(src => src.split('?')[0]), ['cards-layers.js', 'work-cards.js']);
@@ -122,7 +169,7 @@ function check(base, mode) {
     const next = pages.slice(i + 1).concat(pages.slice(0, i)).slice(0, 3).map(([, slug]) => slug);
     assert.deepEqual(Array.from(window.SITE_MORE_BY_PAGE[page]), next, page + ': recommendations');
   }
-  const reversed = render(base, mode, groups => { groups.work.reverse(); groups.personal.reverse(); });
+  const reversed = render(base, mode, { change(groups) { groups.work.reverse(); groups.personal.reverse(); } });
   assert(reversed.work === work, 'Work cards depend on layer order');
   assert(reversed.personal === personal, 'Personal cards depend on layer order');
   assert.equal(reversed.recommendations, recommendations, 'Recommendations depend on layer order');
@@ -134,7 +181,7 @@ for (const base of ['https://nezhnik.com/', 'https://nezhnik.github.io/nezhnik.c
 }
 for (const group of ['work', 'personal']) {
   for (const corrupt of [layers => layers.pop(), layers => layers.push(layers[0])]) {
-    const result = render('https://nezhnik.com/', 'webp', groups => corrupt(groups[group]));
+    const result = render('https://nezhnik.com/', 'webp', { change: groups => corrupt(groups[group]) });
     assert(!result.work && !result.personal, group + ': expected static home links');
     if (group === 'work') assert.equal(result.recommendations, '{}', 'Expected static case links');
   }

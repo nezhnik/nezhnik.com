@@ -131,30 +131,58 @@
   // Only the two home panels have lightweight variants. Keep the case
   // recommendations and the PNG comparison mode on their original artwork.
   var adaptive = !!(window.SITE_USE_WEBP && document.getElementById('home-work-list'));
+  // Ascending pixel widths. The last width is always the original file.
   var widths = {
-    'raif-rafa-brand_desktop-poster': 3256,
-    'sberpravo-redesign_card-mobile': 3168, 'sberpravo-redesign_desktop': 2376,
-    'sberpravo-catalog_desktop': 2400,
-    'csclick_desktop': 1800, 'csradar_desktop': 1800, 'crafter_desktop': 1800,
-    'sibpromstroy_card-mobile': 3168, 'sibpromstroy_desktop': 2376,
-    'designconference_card-mobile': 3168, 'designconference_desktop': 2376,
-    'glavpivmag_card-mobile': 3168, 'glavpivmag_desktop': 2376,
-    'omonete_card-mobile': 3168, 'omonete_desktop': 3168,
-    'symbols_card-mobile': 3168, 'symbols_desktop': 3168
+    'raif-rafa-brand_desktop-poster': [930, 1628, 3256],
+    'raif-rafa-app_desktop': [800, 2400],
+    'raif-rafa-app_mobile': [229, 687],
+    'raif-search_desktop-poster': [897, 3456],
+    'raif-servicedesk_desktop': [1056, 3168],
+    'sberpravo-redesign_card-mobile': [990, 1584, 3168],
+    'sberpravo-redesign_desktop': [1188, 2376],
+    'sberpravo-catalog_desktop': [750, 1200, 2400],
+    'sberpravo-catalog_mobile': [214, 515],
+    'csclick_desktop': [900, 1800],
+    'csradar_desktop': [900, 1800],
+    'crafter_desktop': [900, 1800],
+    'sibpromstroy_card-mobile': [1584, 3168],
+    'sibpromstroy_desktop': [1188, 2376],
+    'designconference_card-mobile': [1584, 3168],
+    'designconference_desktop': [1188, 2376],
+    'glavpivmag_card-mobile': [1584, 3168],
+    'glavpivmag_desktop': [1188, 2376],
+    'omonete_card-mobile': [1584, 3168],
+    'omonete_desktop': [1584, 3168],
+    'symbols_card-mobile': [1584, 3168],
+    'symbols_desktop': [1584, 3168]
   };
+
+  function cardImageSizes(file) {
+    // Allow room for the hover scale and for the crop on video posters.
+    // The phone overlay in a pair is narrower than a standalone mobile card.
+    if (/_mobile$/.test(file)) return '(max-width: 767px) 25vw, (max-width: 991px) 21vw, 19vw';
+    if (/^(raif-rafa-app|sberpravo-catalog)_/.test(file)) {
+      return '(max-width: 767px) 85vw, (max-width: 991px) 73vw, 66vw';
+    }
+    if (/^raif-/.test(file) || file === 'sberpravo-redesign_card-mobile') {
+      return '(max-width: 767px) 104vw, 87vw';
+    }
+    return /^(csclick|csradar|crafter)_/.test(file)
+      ? '(max-width: 767px) 85vw, (max-width: 991px) 70vw, 62vw'
+      : '(max-width: 767px) 100vw, 82vw';
+  }
 
   function imageOptions(url, source) {
     var file = url.slice(url.lastIndexOf('/') + 1).replace(/\.webp$/, '');
-    var width = adaptive && widths[file];
-    if (!width) return source ? ' srcset="' + escapeHtml(url) + '"' : '';
-    // Include the CSS scale applied to laptop + phone pairs and leave a
-    // margin for hover and for posters that use object-fit: cover.
-    var sizes = /^(sberpravo-catalog|csclick|csradar|crafter)_/.test(file)
-      ? '(max-width: 767px) 85vw, (max-width: 991px) 70vw, 62vw'
-      : '(max-width: 767px) 100vw, 82vw';
-    var small = url.replace(/\.webp$/, '-' + width / 2 + '.webp');
-    return ' sizes="' + sizes + '" srcset="' + escapeHtml(small) + ' ' + width / 2 + 'w, ' +
-      escapeHtml(url) + ' ' + width + 'w"';
+    var variants = adaptive && widths[file];
+    if (!variants) return source ? ' srcset="' + escapeHtml(url) + '"' : '';
+    var width = variants[variants.length - 1];
+    var candidates = variants.slice(0, -1).map(function (w) {
+      var small = url.replace(/\.webp$/, '-' + w + '.webp');
+      return escapeHtml(small) + ' ' + w + 'w';
+    });
+    candidates.push(escapeHtml(url) + ' ' + width + 'w');
+    return ' sizes="' + cardImageSizes(file) + '" srcset="' + candidates.join(', ') + '"';
   }
 
   function backgroundValue(url) {
