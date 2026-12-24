@@ -6,7 +6,6 @@
   const target = '.header .liquidGL-apple';
   const noGlass = window.matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const darkMode = window.matchMedia('(prefers-color-scheme: dark)');
   const params = {
     snapshot: '.glass-snapshot-scene', target, headerOnly: true,
     autoRender: false, autoRecapture: false, deferSnapshot: true,
@@ -29,6 +28,7 @@
     const middle = Math.floor(order.length / 2);
     const lower = Math.floor(order.length / 4);
     const upper = order.length - 1 - lower;
+    const trim = Math.floor(order.length / 5);
 
     function setTone(lens, white) {
       if (lens.white === white) return;
@@ -36,27 +36,30 @@
       lens.white = white;
     }
 
-    // Keep the middle 60% by brightness so a thin stripe can't tint the whole lens.
-    function tintName(lens, pixels, start, scrolling) {
+    function meanColor(pixels, start, first, end) {
       const rgb = [0, 0, 0];
-      const trim = Math.floor(order.length / 5);
-      const count = order.length - 2 * trim;
-      for (let j = trim; j < order.length - trim; j++) {
+      for (let j = first; j < end; j++) {
         const i = start + order[j] * 4;
         for (let c = 0; c < 3; c++) rgb[c] += pixels[i + c];
       }
-      for (let c = 0; c < 3; c++) rgb[c] /= count;
+      for (let c = 0; c < 3; c++) rgb[c] /= end - first;
+      return rgb;
+    }
+
+    // Choose the ink from the actual backdrop in both system themes.
+    function tintName(lens, pixels, start, scrolling) {
+      const rgb = meanColor(pixels, start, trim, order.length - trim);
       const mid = (.2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]) / 255;
       const peak = Math.max(...rgb);
       const chroma = (peak - Math.min(...rgb)) / 255;
-      // In dark mode, hold the ink tone across high-contrast seams between cards.
+      // Hold the ink tone across high-contrast seams between cards.
       const spread = values[order[upper]] - values[order[lower]];
       const light = (mid + peak / 255) / 2 - .35 * spread;
       const margin = Math.max(.01, .8 * spread * spread - .03);
       const threshold = lens.white == null ? .40 : lens.white ? .40 + margin : .40 - margin;
       // A single dark line during a swipe should not invert the whole button.
       // Keep tracking the hue while waiting for the next sample to confirm.
-      const targetWhite = darkMode.matches && light < threshold;
+      const targetWhite = light < threshold;
       lens.pendingTone = scrolling && lens.white != null && lens.white !== targetWhite && !lens.pendingTone;
       const white = lens.pendingTone ? lens.white : targetWhite;
       const sameTone = lens.white === white;
@@ -65,12 +68,15 @@
       // Show more of the refracted image on even, colourful backgrounds.
       // Protect the wordmark when a photo or the edge of a card crosses it.
       const detail = Math.min(1, chroma * 1.8) * (1 - Math.min(1, spread * 2));
-      let alpha = lens.white ? .84 - .06 * detail : .76 + .10 * mid - .16 * detail;
+      let alpha = lens.white ? .88 : .76 + .10 * mid - .16 * detail;
+      // On dark surfaces use the dimmer third of the retained samples so that
+      // bright titles do not wash out the glass. Reuse the same sorted pixels.
+      const surface = white ? meanColor(pixels, start, trim, 2 * trim) : rgb;
       // Lift shadows while keeping colour differences. Account for the part
       // of the surface that already shows through the film.
       const base = 130 + 125 * mid;
-      const color = rgb.map(channel => {
-        if (lens.white) return Math.round(.55 * channel + 9);
+      const color = surface.map(channel => {
+        if (lens.white) return Math.round(.63 * channel + 3);
         const target = base + .88 * (channel - mid * 255);
         return Math.max(0, Math.min(255, Math.round(channel + (target - channel) / alpha)));
       });
@@ -345,7 +351,7 @@
     window.addEventListener('pagehide', () => { away = true; stop(); });
     window.addEventListener('pageshow', () => { away = false; visibility(); });
     document.addEventListener('visibilitychange', visibility);
-    for (const mq of [noGlass, still, darkMode]) {
+    for (const mq of [noGlass, still]) {
       if (mq.addEventListener) mq.addEventListener('change', visibility);
       else if (mq.addListener) mq.addListener(visibility);
     }

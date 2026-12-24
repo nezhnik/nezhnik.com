@@ -174,10 +174,10 @@
   }
 
   .glass-optics-ready .header a.liquidGL-logo.glass-text-tone--white {
-    --glass-film: var(--glass-name-film, rgb(28 28 30 / .84));
+    --glass-film: var(--glass-name-film, rgb(28 28 30 / .88));
     --glass-inner-shadow: inset 0 1px 2px rgb(0 0 0 / .15);
-    --glass-rim-highlight: rgb(255 255 255 / .2);
-    --glass-rim-gradient: linear-gradient(180deg, #ffffff26, #000a 20%, #0009 53%, #ffffff1a);
+    --glass-rim-highlight: transparent;
+    --glass-rim-gradient: linear-gradient(180deg, #000 0%, #0009 53%, #0005 100%);
     --glass-rim-opacity: .74;
     --glass-glow: 0;
   }
@@ -189,7 +189,11 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .glass-optics-ready .header .liquidGL-logo.glass-blend-tint .liquidGL-tint {
-      transition: background-color 60ms linear;
+      transition: background-color 420ms ease-out;
+    }
+
+    .glass-optics-ready .header .liquidGL-logo.glass-blend-tint.glass-text-tone--white .liquidGL-tint {
+      transition: background-color 180ms ease;
     }
   }
 }
