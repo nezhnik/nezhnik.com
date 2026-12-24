@@ -90,6 +90,7 @@
       if (sameTone && last && Math.abs(last.alpha - alpha) < .015 &&
           color.every((v, i) => Math.abs(v - last.color[i]) < 4)) return;
       lens.el.classList.toggle('glass-blend-tint', sameTone);
+      lens.el.classList.toggle('glass-shift-tone', !!last && !sameTone);
       lens.el.style.setProperty('--glass-name-film', 'rgb(' + color.join(' ') + ' / ' + alpha.toFixed(2) + ')');
       lens.tint = { color, alpha };
     }
@@ -215,7 +216,7 @@
     function resetTone(lens) {
       lens.white = lens.veil = lens.tint = null;
       lens.pendingTone = false;
-      lens.el.classList.remove('glass-text-tone--white', 'glass-blend-tint');
+      lens.el.classList.remove('glass-text-tone--white', 'glass-blend-tint', 'glass-shift-tone');
       lens.el.style.removeProperty('--glass-veil');
       lens.el.style.removeProperty('--glass-name-film');
     }
