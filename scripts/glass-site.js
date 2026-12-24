@@ -118,6 +118,7 @@
 
     let scheduled = 0, active = true, away = false;
     let layout = true, rebuild = true, changed = true, ready = false;
+    let measure = true;
     let lastTone = -Infinity, lastScroll = -Infinity, settle = 0;
     let maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const frames = new Map();
@@ -202,12 +203,17 @@
         const scale = Math.min(2, window.devicePixelRatio || 1, maxTexture / innerWidth);
         if (scale !== renderer.scaleFactor) layout = true;
         renderer.scaleFactor = scale;
-        for (const lens of lenses) {
-          const r = lens.el.getBoundingClientRect();
-          lens.rectPx = r;
-          lens.radiusGl = Math.min(r.width, r.height) * scale * .5;
-          if (!lens.patch || Math.abs(r.left + r.width / 2 - lens.patch.left - lens.patch.width / 2) > 2 ||
-              Math.abs(r.top + r.height / 2 - lens.patch.top - lens.patch.height / 2) > 2) layout = true;
+        // The mobile header stays fixed on a normal scroll or a new video frame.
+        // Viewport changes and spring animations still need fresh screen coordinates.
+        if (!mobileName || layout || rebuild || measure) {
+          for (const lens of lenses) {
+            const r = lens.el.getBoundingClientRect();
+            lens.rectPx = r;
+            lens.radiusGl = Math.min(r.width, r.height) * scale * .5;
+            if (!lens.patch || Math.abs(r.left + r.width / 2 - lens.patch.left - lens.patch.width / 2) > 2 ||
+                Math.abs(r.top + r.height / 2 - lens.patch.top - lens.patch.height / 2) > 2) layout = true;
+          }
+          measure = false;
         }
 
         if (layout) {
@@ -239,8 +245,9 @@
       }
     }
 
-    function scroll() {
+    function scroll(event) {
       if (!canDraw()) return;
+      if (event.target === window.visualViewport) measure = true;
       lastScroll = performance.now();
       changed = true;
       schedule();
@@ -267,7 +274,11 @@
       else stop();
     }
 
-    renderer.paintHeader = paint;
+    renderer.paintHeader = function () {
+      // glass-controls calls render() after each transform, including its removal.
+      measure = true;
+      paint();
+    };
     canvas.addEventListener('webglcontextlost', event => {
       event.preventDefault();
       renderer.texture = null;

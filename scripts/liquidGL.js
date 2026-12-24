@@ -454,10 +454,10 @@
           if (col.a < 0.1) col = texture2D(u_tex, mapped);
 
           col.rgb *= col.a;
-          if (u_specular) {
+          if (u_specular && slope > 0.0) {
             // Reflect nearby colour just inside the contour. Project from the
             // actual rim, independent of the magnification of the image below.
-            if (slope > 0.0 && depth > 0.0) {
+            if (depth > 0.0) {
               vec2 tangent = vec2(-normal.y, normal.x);
               float reach = size * (0.09 + 0.09 * slope);
               vec2 probe = u_bounds.xy + 0.5 * u_bounds.zw
@@ -510,6 +510,8 @@
           vec2 radial = max(q, 0.0);
           float len = length(radial);
           float dmask = len + min(max(q.x, q.y), 0.0) - radius;
+          // Beyond the antialiased edge the final coverage is always zero.
+          if (dmask >= 1.0) { gl_FragColor = vec4(0.0); return; }
           float sdfIn = max(0.0, -dmask);
           float bevel_px = max(0.001, u_bevelWidth * size);
           vec4 color;
@@ -821,6 +823,8 @@
         if (gl.getError() !== gl.NO_ERROR) throw new Error('Header atlas unavailable');
         this.textureWidth = atlas.width;
         this.textureHeight = atlas.height;
+        // All header lenses share these constants. Also runs after context restore.
+        this._setMaterial(this.lenses[0].options);
       } else if (changed) {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
       }
@@ -963,19 +967,13 @@
       const hUV = (rect.height * this.scaleFactor) / this.textureHeight;
       gl.uniform4f(this.u.bounds, leftUV, topUV, wUV, hUV);
 
-      gl.uniform2f(
-        this.u.textureResolution,
-        this.textureWidth,
-        this.textureHeight
-      );
+      if (!this.headerOnly) this._setMaterial(lens.options);
       // Each lens has its own spring. Never mutate the shared material options.
       const swell = lens.swell || 0;
       gl.uniform1f(this.u.refraction, lens.options.refraction * (1 + 0.13 * swell));
-      gl.uniform1f(this.u.bevelDepth, lens.options.bevelDepth);
       gl.uniform1f(this.u.bevelWidth, lens.options.bevelWidth * (1 + 0.12 * swell));
       gl.uniform1f(this.u.frost, lens.options.frost);
       gl.uniform1f(this.u.radius, lens.radiusGl);
-      gl.uniform1i(this.u.specular, lens.options.specular ? 1 : 0);
       gl.uniform2f(this.u.light, lens.lightX || 0, lens.lightY || 0);
       gl.uniform1f(this.u.revealProgress, lens._revealProgress || 1.0);
       gl.uniform1i(this.u.revealType, lens.revealTypeIndex || 0);
@@ -988,40 +986,24 @@
         )
       );
       gl.uniform1f(this.u.magnify, mag + 0.018 * swell);
-      gl.uniform1f(
-        this.u.centerRefraction,
-        lens.options.centerRefraction !== undefined
-          ? lens.options.centerRefraction
-          : 0.0
-      );
-      gl.uniform1f(
-        this.u.lensSpread,
-        lens.options.lensSpread !== undefined ? lens.options.lensSpread : 0.8
-      );
-      gl.uniform1f(
-        this.u.lensCurve,
-        lens.options.lensCurve !== undefined ? lens.options.lensCurve : 0.5
-      );
-      gl.uniform1f(
-        this.u.lensConcave,
-        lens.options.lensConcave ? 1.0 : 0.0
-      );
-      gl.uniform1f(
-        this.u.bevelFlat,
-        lens.options.bevelFlat !== false ? 1.0 : 0.0
-      );
-      gl.uniform1f(
-        this.u.bevelApple,
-        lens.options.bevelApple ? 1.0 : 0.0
-      );
-      gl.uniform1f(
-        this.u.saturationBoost,
-        lens.options.saturationBoost !== undefined ? lens.options.saturationBoost : 1.0
-      );
       gl.uniform1f(this.u.tiltX, lens.tiltX || 0);
       gl.uniform1f(this.u.tiltY, lens.tiltY || 0);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    _setMaterial(options) {
+      const { gl, u } = this;
+      gl.uniform2f(u.textureResolution, this.textureWidth, this.textureHeight);
+      gl.uniform1f(u.bevelDepth, options.bevelDepth);
+      gl.uniform1i(u.specular, options.specular ? 1 : 0);
+      gl.uniform1f(u.centerRefraction, options.centerRefraction ?? 0);
+      gl.uniform1f(u.lensSpread, options.lensSpread ?? 0.8);
+      gl.uniform1f(u.lensCurve, options.lensCurve ?? 0.5);
+      gl.uniform1f(u.lensConcave, options.lensConcave ? 1 : 0);
+      gl.uniform1f(u.bevelFlat, options.bevelFlat !== false ? 1 : 0);
+      gl.uniform1f(u.bevelApple, options.bevelApple ? 1 : 0);
+      gl.uniform1f(u.saturationBoost, options.saturationBoost ?? 1);
     }
 
     /* ----------------------------- */
