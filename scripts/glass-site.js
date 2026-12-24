@@ -6,6 +6,7 @@
   const target = '.header .liquidGL-apple';
   const noGlass = window.matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = window.matchMedia('(max-width: 767px)');
   const params = {
     snapshot: '.glass-snapshot-scene', target, headerOnly: true,
     autoRender: false, autoRecapture: false, deferSnapshot: true,
@@ -16,16 +17,16 @@
 
   // One tiny read per sample instead of reading and sorting three full
   // rectangles per lens. The two thresholds keep lettering stable on photos.
-  function makeContrastSampler(lenses, name) {
+  function makeContrastSampler(lenses) {
     const swatch = document.createElement('canvas');
     const w = 11, h = 5;
     swatch.width = w;
     swatch.height = h * lenses.length;
     const ctx = swatch.getContext('2d', { willReadFrequently: true });
     if (!ctx) return null;
+    ctx.imageSmoothingQuality = 'medium';
     const values = new Float64Array(w * h);
     const order = Array.from(values.keys());
-    const middle = Math.floor(order.length / 2);
     const lower = Math.floor(order.length / 4);
     const upper = order.length - 1 - lower;
     const trim = Math.floor(order.length / 5);
@@ -52,7 +53,7 @@
     }
 
     // Choose the ink from the actual backdrop in both system themes.
-    function tintName(lens, pixels, start, scrolling) {
+    function tintLens(lens, pixels, start, scrolling) {
       const rgb = meanColor(pixels, start, trim, order.length - trim);
       const mid = brightness(rgb) / 255;
       const peak = Math.max(...rgb);
@@ -74,7 +75,7 @@
       setTone(lens, white);
 
       // Show more of the refracted image on even, colourful backgrounds.
-      // Protect the wordmark when a photo or the edge of a card crosses it.
+      // Protect the label when a photo or the edge of a card crosses it.
       const detail = Math.min(1, chroma * 1.8) * (1 - Math.min(1, spread * 2));
       let alpha = lens.white ? .88 : .76 + .10 * mid - .16 * detail;
       const surface = white ? shade : rgb;
@@ -96,47 +97,33 @@
           color.every((v, i) => Math.abs(v - last.color[i]) < 4)) return;
       lens.el.classList.toggle('glass-blend-tint', sameTone);
       lens.el.classList.toggle('glass-shift-tone', !!last && !sameTone);
-      lens.el.style.setProperty('--glass-name-film', 'rgb(' + color.join(' ') + ' / ' + alpha.toFixed(2) + ')');
+      if (!last) lens.el.classList.add('glass-adaptive');
+      lens.el.style.setProperty('--glass-film', 'rgb(' + color.join(' ') + ' / ' + alpha.toFixed(2) + ')');
       lens.tint = { color, alpha };
     }
 
     return function sample(atlas, scale, scrolling = false) {
-      const compact = innerWidth <= 991;
-      function adaptive(lens) {
-        return !compact || lens === name;
-      }
       lenses.forEach((lens, index) => {
-        if (!adaptive(lens)) return;
-        // Average neighbouring pixels only for the name's tiny colour sample.
-        ctx.imageSmoothingQuality = lens === name ? 'medium' : 'low';
+        if (!lens.adaptive) return;
         const r = lens.rectPx;
         const x = r.left - lens.source.left + r.width * .07;
         // Larger titles can fill the lens. Include a narrow band of the
         // surrounding surface from the existing padded patch for the tint only.
-        const inset = lens === name ? -4 : 2;
-        const y = r.top - lens.source.top + inset;
+        const pad = 4;
+        const y = r.top - lens.source.top - pad;
         ctx.drawImage(atlas, x * scale, y * scale, r.width * .86 * scale,
-          Math.max(1, r.height - 2 * inset) * scale, 0, index * h, w, h);
+          (r.height + 2 * pad) * scale, 0, index * h, w, h);
       });
       const pixels = ctx.getImageData(0, 0, w, swatch.height).data;
       lenses.forEach((lens, index) => {
-        if (!adaptive(lens)) return;
+        if (!lens.adaptive) return;
         const start = index * w * h * 4;
         for (let j = 0; j < w * h; j++) {
           const i = start + j * 4;
           values[j] = (.2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2]) / 255;
         }
         order.sort((a, b) => values[a] - values[b]);
-        if (lens === name) return tintName(lens, pixels, start, scrolling);
-        const mid = values[order[middle]];
-        const lum = (values[order[lower]] + mid * 2 + values[order[upper]]) / 4;
-        const white = lens.white == null ? lum < .44 : lum < (lens.white ? .52 : .36);
-        setTone(lens, white);
-        const veil = (white ? .16 + .54 * lum : .12 + .48 * (1 - lum)).toFixed(2);
-        if (lens.veil !== veil) {
-          lens.el.style.setProperty('--glass-veil', veil);
-          lens.veil = veil;
-        }
+        tintLens(lens, pixels, start, scrolling);
       });
     };
   }
@@ -163,10 +150,10 @@
     const { gl, canvas, lenses } = renderer;
     const backdrop = window.createGlassBackdrop(scene, invalidate);
     const name = lenses.find(lens => lens.el.classList.contains('liquidGL-logo'));
-    const sample = makeContrastSampler(lenses, name);
+    const sample = makeContrastSampler(lenses);
     if (!backdrop || !sample) return;
     // The renderer initially shares one material across all three buttons.
-    if (name) name.options = { ...name.options, frost: .18 };
+    if (name) name.options = { ...name.options };
 
     let scheduled = 0, active = true, away = false;
     let layout = true, rebuild = true, changed = true, ready = false;
@@ -221,11 +208,10 @@
     }
 
     function resetTone(lens) {
-      lens.white = lens.veil = lens.tint = null;
+      lens.white = lens.tint = null;
       lens.pendingTone = false;
-      lens.el.classList.remove('glass-text-tone--white', 'glass-blend-tint', 'glass-shift-tone');
-      lens.el.style.removeProperty('--glass-veil');
-      lens.el.style.removeProperty('--glass-name-film');
+      lens.el.classList.remove('glass-adaptive', 'glass-text-tone--white', 'glass-blend-tint', 'glass-shift-tone');
+      lens.el.style.removeProperty('--glass-film');
     }
 
     function stop() {
@@ -271,9 +257,10 @@
 
         if (layout) {
           for (const lens of lenses) {
-            if (lens === name) continue;
-            if (innerWidth <= 991) resetTone(lens);
-            lens.options.frost = innerWidth < 768 ? .35 : .42;
+            // Only the two icon-only links keep their fixed mobile colours.
+            lens.adaptive = lens === name || !compact.matches;
+            if (!lens.adaptive && lens.tint) resetTone(lens);
+            lens.options.frost = lens.adaptive ? .18 : .35;
           }
           backdrop.layout(renderer);
         }
@@ -310,7 +297,7 @@
       settle = setTimeout(function () {
         settle = 0;
         // Finish a short swipe even if it ended between two contrast samples.
-        if (!canDraw() || !ready || (lastTone > lastScroll && !name?.pendingTone)) return;
+        if (!canDraw() || !ready || (lastTone > lastScroll && !lenses.some(lens => lens.pendingTone))) return;
         try {
           sample(backdrop.canvas, renderer.scaleFactor);
           lastTone = performance.now();

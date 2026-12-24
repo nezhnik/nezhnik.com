@@ -145,15 +145,6 @@
 /* Once the texture is available, leave the refracted image sharp. */
 .glass-optics-ready .header a.liquidGL {
   --glass-filter: none;
-  --glass-film: rgb(255 255 255 / var(--glass-veil, .16));
-}
-
-.glass-site-page .header a.liquidGL.glass-text-tone--white {
-  --glass-ink: white;
-  --glass-ink-shadow: 0 1px 4px rgb(0 6 22 / .58);
-  --glass-film: rgb(9 14 29 / var(--glass-veil, .32));
-  --glass-solid: #222738;
-  --glass-rim-opacity: .38;
 }
 
 @media (max-width: 767px) {
@@ -164,9 +155,8 @@
   }
 }
 
-/* The name lens uses the same material at every viewport width. */
-.glass-optics-ready .header a.liquidGL.liquidGL-logo {
-  --glass-film: var(--glass-name-film, rgb(249 249 249 / .85));
+/* The name and both labelled links share one material. Each samples its own backdrop. */
+.glass-optics-ready .header a.glass-adaptive {
   --glass-shadow-strength: .28;
   --glass-inner-shadow: inset 0 1px 3px rgb(255 255 255 / .15);
   --glass-rim-highlight: rgb(255 255 255 / .5);
@@ -174,45 +164,50 @@
     #ffffff99, #17233c44 24%, #17233c60 50%, #17233c44 76%, #ffffff8c);
 }
 
-.glass-optics-ready .header a.liquidGL-logo.glass-text-tone--white {
-  --glass-film: var(--glass-name-film, rgb(28 28 30 / .88));
-  --glass-inner-shadow: inset 0 1px 2px rgb(0 0 0 / .15);
-  --glass-rim-highlight: transparent;
-  --glass-rim-gradient: linear-gradient(180deg, #000 0%, #0009 53%, #0005 100%);
+.glass-optics-ready .header a.glass-adaptive.glass-text-tone--white {
+  --glass-ink: white;
+  --glass-ink-shadow: 0 1px 4px rgb(0 6 22 / .58);
+  /* Catch light along the top and bottom while keeping the sides dark. */
+  --glass-inner-shadow: inset 0 3px 6px -3px rgb(255 255 255 / .26);
+  --glass-rim-highlight: rgb(255 255 255 / .05);
+  --glass-rim-gradient: linear-gradient(180deg,
+    rgb(255 255 255 / .44), rgb(255 255 255 / .12) 1px, rgb(255 255 255 / .06) 14%,
+    rgb(0 0 0 / .45) 34%, #0009 53%, rgb(0 0 0 / .47) 74%,
+    rgb(255 255 255 / .28) 91%, rgb(255 255 255 / .55));
   --glass-rim-opacity: .74;
   --glass-glow: 0;
 }
 
 /* Keep the ink legible even when relative colours are unavailable. */
-.glass-optics-ready .header .liquidGL-logo :is(.liquidGL-tint, .liquidGL-label) {
+.glass-optics-ready .header .glass-adaptive :is(.liquidGL-tint, .liquidGL-label) {
   transition: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .glass-optics-ready .header .liquidGL-logo {
+  .glass-optics-ready .header .glass-adaptive {
     --glass-blend: 320ms cubic-bezier(.35, .15, .55, 1);
   }
 
-  .glass-optics-ready .header .liquidGL-logo.glass-blend-tint .liquidGL-tint {
+  .glass-optics-ready .header .glass-adaptive.glass-blend-tint .liquidGL-tint {
     transition: background-color var(--glass-blend);
   }
 
   @supports (color: rgb(from currentColor calc(17 + 238 * max(0, sign(122 - r))) g b / 1)) {
     /* One animated colour drives both layers, including during a reversed swipe. */
-    .glass-optics-ready .header a.liquidGL-logo {
+    .glass-optics-ready .header a.glass-adaptive {
       color: var(--glass-film);
     }
 
-    .glass-optics-ready .header .liquidGL-logo:is(.glass-blend-tint, .glass-shift-tone) {
+    .glass-optics-ready .header .glass-adaptive:is(.glass-blend-tint, .glass-shift-tone) {
       transition: color var(--glass-blend);
     }
 
-    .glass-optics-ready .header a.liquidGL.liquidGL-logo .liquidGL-tint {
+    .glass-optics-ready .header a.glass-adaptive .liquidGL-tint {
       background-color: currentColor;
       transition: none;
     }
 
-    .glass-optics-ready .header a.liquidGL-logo .liquidGL-label {
+    .glass-optics-ready .header a.glass-adaptive .liquidGL-label {
       /* Pick #11111b or white from the film's current brightness. */
       --glass-white: max(0, sign(122 - .2126 * r - .7152 * g - .0722 * b));
       color: rgb(from currentColor calc(17 + 238 * var(--glass-white))
@@ -229,8 +224,7 @@
   --glass-glow: .20;
 }
 
-/* Original Telegram tint shared by the footer and compact header.
-   The desktop header keeps its clear, adaptive lens. */
+/* Original Telegram tint shared by the footer and compact header. */
 .glass-site-page a.liquidGL--primary {
   --telegram-film:
     linear-gradient(180deg, rgba(0, 145, 255, 0.9), rgba(0, 145, 255, 0.9)),
@@ -252,7 +246,7 @@
   --glass-shade: 0 145 255;
 }
 
-@media (max-width: 991px) {
+@media (max-width: 767px) {
   .glass-site-page .header a.liquidGL.button_secondary_header-left,
   .glass-site-page .header a.liquidGL.button_primary_header {
     --glass-ink: white;
@@ -443,9 +437,8 @@
 
 @media screen and (max-width: 991px) {
   .glass-site-page .header {
-    --header-icon-size: 20px;
     display: grid;
-    grid-template-columns: 40px 1fr 40px;
+    grid-template-columns: 1fr auto 1fr;
     gap: 8px;
     align-items: center;
   }
@@ -486,6 +479,13 @@
     height: 40px;
     box-sizing: border-box;
   }
+}
+
+@media screen and (max-width: 767px) {
+  .glass-site-page .header {
+    --header-icon-size: 20px;
+    grid-template-columns: 40px 1fr 40px;
+  }
 
   .header .button_primary_header .telegram-label-text,
   .header .button_secondary_header-left .resume-label-text {
@@ -515,31 +515,19 @@
   }
 }
 
-/* WebKit can rasterise filtered white SVGs at low resolution. Use the same
-   artwork as an alpha mask, retaining the original images in forced colours. */
+/* Keep icons in sync with their text through the full transition. Retain the
+   original SVG images in forced colours and in browsers without masks. */
 @supports (mask: url("") center / contain no-repeat) {
   @media (forced-colors: none) {
-    .header .glass-text-tone--white {
-      --header-icon-content: "";
-      --header-image-display: none;
-    }
-
-    @media screen and (max-width: 991px) {
-      .header {
-        --header-icon-content: "";
-        --header-image-display: none;
-      }
-    }
-
     .header .liquidGL-label :is(.resume-icon, .telegram-icon) {
-      display: var(--header-image-display, inline-block);
+      display: none;
     }
 
     .header .liquidGL-label--resume { --header-icon: url("../images/shared/Resume_icon.svg"); }
     .header .liquidGL-label--telegram { --header-icon: url("../images/shared/telegram-logo.svg"); }
 
     .header :is(.liquidGL-label--resume, .liquidGL-label--telegram)::after {
-      content: var(--header-icon-content, none);
+      content: "";
       width: var(--header-icon-size, 24px);
       height: var(--header-icon-size, 24px);
       flex-shrink: 0;
