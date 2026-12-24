@@ -6,6 +6,7 @@
   const target = '.header .liquidGL-apple';
   const noGlass = window.matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMode = window.matchMedia('(prefers-color-scheme: dark)');
   const params = {
     snapshot: '.glass-snapshot-scene', target, headerOnly: true,
     autoRender: false, autoRecapture: false, deferSnapshot: true,
@@ -29,8 +30,13 @@
     const lower = Math.floor(order.length / 4);
     const upper = order.length - 1 - lower;
 
-    // Keep the dominant surface colour. Suppress fine print and bright badges
-    // with a translucent tint, leaving their outlines in the refracted image.
+    function setTone(lens, white) {
+      if (lens.white === white) return;
+      lens.el.classList.toggle('glass-text-tone--white', white);
+      lens.white = white;
+    }
+
+    // Sample the surface behind the name, ignoring isolated highlights and ink.
     function tintName(lens, pixels, start) {
       const rgb = [0, 0, 0];
       // Average the middle fifth of the samples, ranked by luminance.
@@ -39,12 +45,37 @@
         const i = start + order[j] * 4;
         for (let c = 0; c < 3; c++) rgb[c] += pixels[i + c];
       }
-      const tint = rgb.map(sum => {
-        const channel = sum / w;
-        return Math.round(lens.white ? .63 * channel + 3 : .32 * channel + .68 * 246);
-      }).join(' ');
+      for (let c = 0; c < 3; c++) rgb[c] /= w;
+      const mid = values[order[middle]];
+      const peak = Math.max(...rgb);
+      const chroma = (peak - Math.min(...rgb)) / 255;
+      // In light mode vary the glass continuously, keeping dark ink even over
+      // black. In dark mode use white ink on dark surfaces with hysteresis.
+      const light = (mid + peak / 255) / 2;
+      const threshold = lens.white == null ? .40 : lens.white ? .425 : .375;
+      setTone(lens, darkMode.matches && light < threshold);
+
+      // Show more of the refracted image on even, colourful backgrounds.
+      // Protect the wordmark when a photo or the edge of a card crosses it.
+      const spread = values[order[upper]] - values[order[lower]];
+      const detail = Math.min(1, chroma * 1.8) * (1 - Math.min(1, spread * 2));
+      let alpha = lens.white ? .84 - .06 * detail : .76 + .10 * mid - .16 * detail;
+      // Lift shadows while keeping colour differences. Account for the part
+      // of the surface that already shows through the film.
+      const base = 130 + 125 * mid;
+      const color = rgb.map(channel => {
+        if (lens.white) return Math.round(.55 * channel + 9);
+        const target = base + .88 * (channel - mid * 255);
+        return Math.max(0, Math.min(255, Math.round(channel + (target - channel) / alpha)));
+      });
+      if (!lens.white) {
+        // Keep even the darkest detail under a stroke legible.
+        const brightness = .2126 * color[0] + .7152 * color[1] + .0722 * color[2];
+        alpha = Math.min(1, Math.max(alpha, 130 / brightness));
+      }
+      const tint = 'rgb(' + color.join(' ') + ' / ' + alpha.toFixed(2) + ')';
       if (tint !== lens.tint) {
-        lens.el.style.setProperty('--glass-name-rgb', tint);
+        lens.el.style.setProperty('--glass-name-film', tint);
         lens.tint = tint;
       }
     }
@@ -71,14 +102,11 @@
           values[j] = (.2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2]) / 255;
         }
         order.sort((a, b) => values[a] - values[b]);
-        const mid = values[order[middle]];
-        const lum = lens === mobileName ? mid : (values[order[lower]] + mid * 2 + values[order[upper]]) / 4;
-        const white = lens.white == null ? lum < .44 : lum < (lens.white ? .52 : .36);
-        if (lens.white !== white) {
-          lens.el.classList.toggle('glass-text-tone--white', white);
-          lens.white = white;
-        }
         if (lens === mobileName) return tintName(lens, pixels, start);
+        const mid = values[order[middle]];
+        const lum = (values[order[lower]] + mid * 2 + values[order[upper]]) / 4;
+        const white = lens.white == null ? lum < .44 : lum < (lens.white ? .52 : .36);
+        setTone(lens, white);
         const veil = (white ? .16 + .54 * lum : .12 + .48 * (1 - lum)).toFixed(2);
         if (lens.veil !== veil) {
           lens.el.style.setProperty('--glass-veil', veil);
@@ -172,7 +200,7 @@
       lens.white = lens.veil = lens.tint = null;
       lens.el.classList.remove('glass-text-tone--white');
       lens.el.style.removeProperty('--glass-veil');
-      lens.el.style.removeProperty('--glass-name-rgb');
+      lens.el.style.removeProperty('--glass-name-film');
     }
 
     function stop() {
@@ -304,7 +332,7 @@
     window.addEventListener('pagehide', () => { away = true; stop(); });
     window.addEventListener('pageshow', () => { away = false; visibility(); });
     document.addEventListener('visibilitychange', visibility);
-    for (const mq of [noGlass, still]) {
+    for (const mq of [noGlass, still, darkMode]) {
       if (mq.addEventListener) mq.addEventListener('change', visibility);
       else if (mq.addListener) mq.addListener(visibility);
     }

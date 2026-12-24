@@ -156,21 +156,35 @@
   --glass-rim-opacity: .38;
 }
 
-/* The mobile name keeps a faint, focused view of the page through the tint. */
+/* Only the mobile wordmark uses the colour of the underlying surface. */
 @media (max-width: 767px) {
+  /* Scale only the artwork. Keep the 166 × 15 layout slot and hit area. */
+  .glass-site-page .header .liquidGL-label--logo svg {
+    transform-origin: center;
+    transform: scale(calc(13 / 15));
+  }
+
   .glass-optics-ready .header a.liquidGL.liquidGL-logo {
-    --glass-film: rgb(var(--glass-name-rgb, 249 249 249) / .91);
+    --glass-film: var(--glass-name-film, rgb(249 249 249 / .85));
     --glass-shadow-strength: .28;
     --glass-inner-shadow: inset 0 1px 3px rgb(255 255 255 / .15);
+    --glass-rim-highlight: rgb(255 255 255 / .5);
+    --glass-rim-gradient: linear-gradient(180deg,
+      #ffffff99, #17233c44 24%, #17233c60 50%, #17233c44 76%, #ffffff8c);
   }
 
   .glass-optics-ready .header a.liquidGL-logo.glass-text-tone--white {
-    --glass-film: rgb(var(--glass-name-rgb, 28 28 30) / .88);
+    --glass-film: var(--glass-name-film, rgb(28 28 30 / .84));
     --glass-inner-shadow: inset 0 1px 2px rgb(0 0 0 / .15);
-    --glass-rim-highlight: transparent;
-    --glass-rim-gradient: linear-gradient(180deg, #000 0%, #0009 53%, #0005 100%);
+    --glass-rim-highlight: rgb(255 255 255 / .2);
+    --glass-rim-gradient: linear-gradient(180deg, #ffffff26, #000a 20%, #0009 53%, #ffffff1a);
     --glass-rim-opacity: .74;
     --glass-glow: 0;
+  }
+
+  /* The film and lettering must switch together, without trailing a swipe. */
+  .glass-optics-ready .header .liquidGL-logo :is(.liquidGL-tint, .liquidGL-label) {
+    transition: none;
   }
 }
 
