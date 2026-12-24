@@ -182,9 +182,15 @@
     --glass-glow: 0;
   }
 
-  /* The film and lettering must switch together, without trailing a swipe. */
+  /* Switch ink and film together. Only blend colours within the same ink tone. */
   .glass-optics-ready .header .liquidGL-logo :is(.liquidGL-tint, .liquidGL-label) {
     transition: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .glass-optics-ready .header .liquidGL-logo.glass-blend-tint .liquidGL-tint {
+      transition: background-color 60ms linear;
+    }
   }
 }
 

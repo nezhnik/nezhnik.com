@@ -36,28 +36,34 @@
       lens.white = white;
     }
 
-    // Sample the surface behind the name, ignoring isolated highlights and ink.
-    function tintName(lens, pixels, start) {
+    // Keep the middle 60% by brightness so a thin stripe can't tint the whole lens.
+    function tintName(lens, pixels, start, scrolling) {
       const rgb = [0, 0, 0];
-      // Average the middle fifth of the samples, ranked by luminance.
-      const first = middle - Math.floor(w / 2);
-      for (let j = first; j < first + w; j++) {
+      const trim = Math.floor(order.length / 5);
+      const count = order.length - 2 * trim;
+      for (let j = trim; j < order.length - trim; j++) {
         const i = start + order[j] * 4;
         for (let c = 0; c < 3; c++) rgb[c] += pixels[i + c];
       }
-      for (let c = 0; c < 3; c++) rgb[c] /= w;
-      const mid = values[order[middle]];
+      for (let c = 0; c < 3; c++) rgb[c] /= count;
+      const mid = (.2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]) / 255;
       const peak = Math.max(...rgb);
       const chroma = (peak - Math.min(...rgb)) / 255;
-      // In light mode vary the glass continuously, keeping dark ink even over
-      // black. In dark mode use white ink on dark surfaces with hysteresis.
-      const light = (mid + peak / 255) / 2;
-      const threshold = lens.white == null ? .40 : lens.white ? .425 : .375;
-      setTone(lens, darkMode.matches && light < threshold);
+      // In dark mode, hold the ink tone across high-contrast seams between cards.
+      const spread = values[order[upper]] - values[order[lower]];
+      const light = (mid + peak / 255) / 2 - .35 * spread;
+      const margin = Math.max(.01, .8 * spread * spread - .03);
+      const threshold = lens.white == null ? .40 : lens.white ? .40 + margin : .40 - margin;
+      // A single dark line during a swipe should not invert the whole button.
+      // Keep tracking the hue while waiting for the next sample to confirm.
+      const targetWhite = darkMode.matches && light < threshold;
+      lens.pendingTone = scrolling && lens.white != null && lens.white !== targetWhite && !lens.pendingTone;
+      const white = lens.pendingTone ? lens.white : targetWhite;
+      const sameTone = lens.white === white;
+      setTone(lens, white);
 
       // Show more of the refracted image on even, colourful backgrounds.
       // Protect the wordmark when a photo or the edge of a card crosses it.
-      const spread = values[order[upper]] - values[order[lower]];
       const detail = Math.min(1, chroma * 1.8) * (1 - Math.min(1, spread * 2));
       let alpha = lens.white ? .84 - .06 * detail : .76 + .10 * mid - .16 * detail;
       // Lift shadows while keeping colour differences. Account for the part
@@ -73,15 +79,19 @@
         const brightness = .2126 * color[0] + .7152 * color[1] + .0722 * color[2];
         alpha = Math.min(1, Math.max(alpha, 130 / brightness));
       }
-      const tint = 'rgb(' + color.join(' ') + ' / ' + alpha.toFixed(2) + ')';
-      if (tint !== lens.tint) {
-        lens.el.style.setProperty('--glass-name-film', tint);
-        lens.tint = tint;
-      }
+      // Compare with the last applied colour, so small changes can accumulate.
+      const last = lens.tint;
+      if (sameTone && last && Math.abs(last.alpha - alpha) < .015 &&
+          color.every((v, i) => Math.abs(v - last.color[i]) < 4)) return;
+      lens.el.classList.toggle('glass-blend-tint', sameTone);
+      lens.el.style.setProperty('--glass-name-film', 'rgb(' + color.join(' ') + ' / ' + alpha.toFixed(2) + ')');
+      lens.tint = { color, alpha };
     }
 
-    return function sample(atlas, scale, mobileName) {
+    return function sample(atlas, scale, mobileName, scrolling = false) {
       const compact = innerWidth <= 991;
+      // Average neighbouring pixels only in the tiny colour sample, not the WebGL image.
+      ctx.imageSmoothingQuality = mobileName ? 'medium' : 'low';
       function adaptive(lens) {
         return !compact || lens.el.classList.contains('liquidGL-logo');
       }
@@ -102,7 +112,7 @@
           values[j] = (.2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2]) / 255;
         }
         order.sort((a, b) => values[a] - values[b]);
-        if (lens === mobileName) return tintName(lens, pixels, start);
+        if (lens === mobileName) return tintName(lens, pixels, start, scrolling);
         const mid = values[order[middle]];
         const lum = (values[order[lower]] + mid * 2 + values[order[upper]]) / 4;
         const white = lens.white == null ? lum < .44 : lum < (lens.white ? .52 : .36);
@@ -198,7 +208,8 @@
 
     function resetTone(lens) {
       lens.white = lens.veil = lens.tint = null;
-      lens.el.classList.remove('glass-text-tone--white');
+      lens.pendingTone = false;
+      lens.el.classList.remove('glass-text-tone--white', 'glass-blend-tint');
       lens.el.style.removeProperty('--glass-veil');
       lens.el.style.removeProperty('--glass-name-film');
     }
@@ -256,8 +267,9 @@
           const playing = backdrop.paint(renderer, rebuild);
           follow(playing);
           // Keep the text readable while scrolling without a GPU readback per frame.
-          if (!ready || layout || rebuild || now - lastTone >= (now - lastScroll < 140 ? 32 : 100)) {
-            sample(backdrop.canvas, scale, mobileName);
+          const scrolling = now - lastScroll < 140;
+          if (!ready || layout || rebuild || now - lastTone >= (scrolling ? 32 : 100)) {
+            sample(backdrop.canvas, scale, mobileName, scrolling && !!settle && !layout);
             lastTone = now;
           }
         }
@@ -281,13 +293,14 @@
       schedule();
       clearTimeout(settle);
       settle = setTimeout(function () {
-        // A short final scroll can fall between two contrast samples.
-        if (!canDraw() || !ready || lastTone > lastScroll) return;
+        settle = 0;
+        // Finish a short swipe even if it ended between two contrast samples.
+        if (!canDraw() || !ready || (lastTone > lastScroll && !mobileName?.pendingTone)) return;
         try {
           sample(backdrop.canvas, renderer.scaleFactor, mobileName);
           lastTone = performance.now();
         } catch (error) { fallback(error); }
-      }, 135);
+      }, mobileName ? 70 : 135);
     }
 
     function mediaChanged(event) {
