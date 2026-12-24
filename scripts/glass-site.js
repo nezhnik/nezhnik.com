@@ -14,40 +14,6 @@
     shadow: false, reveal: 'none', tilt: false
   };
 
-  // Soften only the padded name patch before refraction. Reuse small
-  // half-size buffers, leaving the label, rim and neighbouring lenses sharp.
-  function makeNameDiffuser(atlas) {
-    const target = atlas.getContext('2d');
-    const levels = [];
-    return function diffuse(patch, scale) {
-      const width = Math.round(patch.width * scale);
-      const height = Math.round(patch.height * scale);
-      let source = atlas, x = patch.offset, w = width, h = height;
-      for (let i = 0; i < 4; i++) {
-        if (!levels[i]) {
-          levels[i] = document.createElement('canvas').getContext('2d', { alpha: false });
-          if (!levels[i]) return;
-        }
-        const ctx = levels[i];
-        const nextW = Math.round(w / 2), nextH = Math.round(h / 2);
-        if (ctx.canvas.width !== nextW) ctx.canvas.width = nextW;
-        if (ctx.canvas.height !== nextH) ctx.canvas.height = nextH;
-        ctx.drawImage(source, x, 0, w, h, 0, 0, nextW, nextH);
-        source = ctx.canvas;
-        x = 0;
-        w = nextW;
-        h = nextH;
-      }
-      // Reconstruct to quarter size, then blend directly into the atlas.
-      for (let i = levels.length - 2; i >= 1; i--) {
-        const ctx = levels[i];
-        ctx.drawImage(source, 0, 0, ctx.canvas.width, ctx.canvas.height);
-        source = ctx.canvas;
-      }
-      target.drawImage(source, patch.offset, 0, width, height);
-    };
-  }
-
   // One tiny read per sample instead of reading and sorting three full
   // rectangles per lens. The two thresholds keep lettering stable on photos.
   function makeContrastSampler(lenses) {
@@ -57,6 +23,32 @@
     swatch.height = h * lenses.length;
     const ctx = swatch.getContext('2d', { willReadFrequently: true });
     if (!ctx) return null;
+    const values = new Float64Array(w * h);
+    const order = Array.from(values.keys());
+    const middle = Math.floor(order.length / 2);
+    const lower = Math.floor(order.length / 4);
+    const upper = order.length - 1 - lower;
+
+    // Keep the dominant surface colour. Suppress fine print and bright badges
+    // with a translucent tint, leaving their outlines in the refracted image.
+    function tintName(lens, pixels, start) {
+      const rgb = [0, 0, 0];
+      // Average the middle fifth of the samples, ranked by luminance.
+      const first = middle - Math.floor(w / 2);
+      for (let j = first; j < first + w; j++) {
+        const i = start + order[j] * 4;
+        for (let c = 0; c < 3; c++) rgb[c] += pixels[i + c];
+      }
+      const tint = rgb.map(sum => {
+        const channel = sum / w;
+        return Math.round(lens.white ? .63 * channel + 3 : .32 * channel + .68 * 246);
+      }).join(' ');
+      if (tint !== lens.tint) {
+        lens.el.style.setProperty('--glass-name-rgb', tint);
+        lens.tint = tint;
+      }
+    }
+
     return function sample(atlas, scale, mobileName) {
       const compact = innerWidth <= 991;
       function adaptive(lens) {
@@ -73,23 +65,21 @@
       const pixels = ctx.getImageData(0, 0, w, swatch.height).data;
       lenses.forEach((lens, index) => {
         if (!adaptive(lens)) return;
-        const values = [];
+        const start = index * w * h * 4;
         for (let j = 0; j < w * h; j++) {
-          const i = (index * w * h + j) * 4;
-          values.push((.2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2]) / 255);
+          const i = start + j * 4;
+          values[j] = (.2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2]) / 255;
         }
-        values.sort((a, b) => a - b);
-        // Favour the dominant surface, ignoring small contrasting lettering.
-        const mid = values[27];
-        const lum = (values[13] + mid * 2 + values[41]) / 4;
+        order.sort((a, b) => values[a] - values[b]);
+        const mid = values[order[middle]];
+        const lum = lens === mobileName ? mid : (values[order[lower]] + mid * 2 + values[order[upper]]) / 4;
         const white = lens.white == null ? lum < .44 : lum < (lens.white ? .52 : .36);
         if (lens.white !== white) {
           lens.el.classList.toggle('glass-text-tone--white', white);
           lens.white = white;
         }
-        const baseVeil = white ? .16 + .54 * lum : .12 + .48 * (1 - lum);
-        // Composite a 43% white layer over the adaptive light glass.
-        const veil = (lens === mobileName && !white ? .43 + .57 * baseVeil : baseVeil).toFixed(2);
+        if (lens === mobileName) return tintName(lens, pixels, start);
+        const veil = (white ? .16 + .54 * lum : .12 + .48 * (1 - lum)).toFixed(2);
         if (lens.veil !== veil) {
           lens.el.style.setProperty('--glass-veil', veil);
           lens.veil = veil;
@@ -122,7 +112,8 @@
     const sample = makeContrastSampler(lenses);
     if (!backdrop || !sample) return;
     const name = lenses.find(lens => lens.el.classList.contains('liquidGL-logo'));
-    const diffuse = makeNameDiffuser(backdrop.canvas);
+    // The renderer initially shares one material across all three buttons.
+    if (name) name.options = { ...name.options };
     let mobileName;
 
     let scheduled = 0, active = true, away = false;
@@ -177,9 +168,10 @@
     }
 
     function resetTone(lens) {
-      lens.white = lens.veil = null;
+      lens.white = lens.veil = lens.tint = null;
       lens.el.classList.remove('glass-text-tone--white');
       lens.el.style.removeProperty('--glass-veil');
+      lens.el.style.removeProperty('--glass-name-rgb');
     }
 
     function stop() {
@@ -222,6 +214,7 @@
           mobileName = innerWidth < 768 ? name : null;
           if (innerWidth <= 991) lenses.filter(l => !l.el.classList.contains('liquidGL-logo')).forEach(resetTone);
           for (const lens of lenses) lens.options.frost = innerWidth < 768 ? .35 : .42;
+          if (mobileName) mobileName.options.frost = .18;
           backdrop.layout(renderer);
         }
         const needsPixels = layout || changed || rebuild;
@@ -233,7 +226,6 @@
             sample(backdrop.canvas, scale, mobileName);
             lastTone = now;
           }
-          if (mobileName && !mobileName.white) diffuse(mobileName.patch, scale);
         }
         renderer.drawHeader(backdrop.canvas, needsPixels);
         if (!ready) {
@@ -256,14 +248,8 @@
       settle = setTimeout(function () {
         // A short final scroll can fall between two contrast samples.
         if (!canDraw() || !ready || lastTone > lastScroll) return;
-        // Mobile contrast needs fresh pixels before the name is diffused.
-        if (mobileName) {
-          changed = true;
-          schedule();
-          return;
-        }
         try {
-          sample(backdrop.canvas, renderer.scaleFactor);
+          sample(backdrop.canvas, renderer.scaleFactor, mobileName);
           lastTone = performance.now();
         } catch (error) { fallback(error); }
       }, 135);

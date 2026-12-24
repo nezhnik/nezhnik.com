@@ -156,6 +156,24 @@
   --glass-rim-opacity: .38;
 }
 
+/* The mobile name keeps a faint, focused view of the page through the tint. */
+@media (max-width: 767px) {
+  .glass-optics-ready .header a.liquidGL.liquidGL-logo {
+    --glass-film: rgb(var(--glass-name-rgb, 249 249 249) / .91);
+    --glass-shadow-strength: .28;
+    --glass-inner-shadow: inset 0 1px 3px rgb(255 255 255 / .15);
+  }
+
+  .glass-optics-ready .header a.liquidGL-logo.glass-text-tone--white {
+    --glass-film: rgb(var(--glass-name-rgb, 28 28 30) / .88);
+    --glass-inner-shadow: inset 0 1px 2px rgb(0 0 0 / .15);
+    --glass-rim-highlight: transparent;
+    --glass-rim-gradient: linear-gradient(180deg, #000 0%, #0009 53%, #0005 100%);
+    --glass-rim-opacity: .74;
+    --glass-glow: 0;
+  }
+}
+
 .glass-site-page a:is(.notfound__btn, .linkandroid).liquidGL {
   --glass-ink: white;
   --glass-ink-shadow: 0 1px 3px #0005;
@@ -239,7 +257,7 @@
     background:
       radial-gradient(ellipse 32% 100% at
         calc(var(--glass-x, 24%) - 6% * var(--rim-rest))
-        calc(var(--glass-y, -22%) + 22% * var(--rim-rest)), #fff, transparent),
+        calc(var(--glass-y, -22%) + 22% * var(--rim-rest)), var(--glass-rim-highlight, #fff), transparent),
       var(--glass-rim-gradient,
         linear-gradient(147deg, #fff 5%, #ffffff26 31%, #4350721c 53%, #ffffff3b 73%, #fff 95%));
     -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
