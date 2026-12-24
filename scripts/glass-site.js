@@ -14,6 +14,40 @@
     shadow: false, reveal: 'none', tilt: false
   };
 
+  // Soften only the padded name patch before refraction. Reuse small
+  // half-size buffers, leaving the label, rim and neighbouring lenses sharp.
+  function makeNameDiffuser(atlas) {
+    const target = atlas.getContext('2d');
+    const levels = [];
+    return function diffuse(patch, scale) {
+      const width = Math.round(patch.width * scale);
+      const height = Math.round(patch.height * scale);
+      let source = atlas, x = patch.offset, w = width, h = height;
+      for (let i = 0; i < 4; i++) {
+        if (!levels[i]) {
+          levels[i] = document.createElement('canvas').getContext('2d', { alpha: false });
+          if (!levels[i]) return;
+        }
+        const ctx = levels[i];
+        const nextW = Math.round(w / 2), nextH = Math.round(h / 2);
+        if (ctx.canvas.width !== nextW) ctx.canvas.width = nextW;
+        if (ctx.canvas.height !== nextH) ctx.canvas.height = nextH;
+        ctx.drawImage(source, x, 0, w, h, 0, 0, nextW, nextH);
+        source = ctx.canvas;
+        x = 0;
+        w = nextW;
+        h = nextH;
+      }
+      // Reconstruct to quarter size, then blend directly into the atlas.
+      for (let i = levels.length - 2; i >= 1; i--) {
+        const ctx = levels[i];
+        ctx.drawImage(source, 0, 0, ctx.canvas.width, ctx.canvas.height);
+        source = ctx.canvas;
+      }
+      target.drawImage(source, patch.offset, 0, width, height);
+    };
+  }
+
   // One tiny read per sample instead of reading and sorting three full
   // rectangles per lens. The two thresholds keep lettering stable on photos.
   function makeContrastSampler(lenses) {
@@ -23,7 +57,7 @@
     swatch.height = h * lenses.length;
     const ctx = swatch.getContext('2d', { willReadFrequently: true });
     if (!ctx) return null;
-    return function sample(atlas, scale) {
+    return function sample(atlas, scale, mobileName) {
       const compact = innerWidth <= 991;
       function adaptive(lens) {
         return !compact || lens.el.classList.contains('liquidGL-logo');
@@ -53,7 +87,9 @@
           lens.el.classList.toggle('glass-text-tone--white', white);
           lens.white = white;
         }
-        const veil = (white ? .16 + .54 * lum : .12 + .48 * (1 - lum)).toFixed(2);
+        const baseVeil = white ? .16 + .54 * lum : .12 + .48 * (1 - lum);
+        // Composite a 43% white layer over the adaptive light glass.
+        const veil = (lens === mobileName && !white ? .43 + .57 * baseVeil : baseVeil).toFixed(2);
         if (lens.veil !== veil) {
           lens.el.style.setProperty('--glass-veil', veil);
           lens.veil = veil;
@@ -85,6 +121,9 @@
     const backdrop = window.createGlassBackdrop(scene, invalidate);
     const sample = makeContrastSampler(lenses);
     if (!backdrop || !sample) return;
+    const name = lenses.find(lens => lens.el.classList.contains('liquidGL-logo'));
+    const diffuse = makeNameDiffuser(backdrop.canvas);
+    let mobileName;
 
     let scheduled = 0, active = true, away = false;
     let layout = true, rebuild = true, changed = true, ready = false;
@@ -180,6 +219,7 @@
         }
 
         if (layout) {
+          mobileName = innerWidth < 768 ? name : null;
           if (innerWidth <= 991) lenses.filter(l => !l.el.classList.contains('liquidGL-logo')).forEach(resetTone);
           for (const lens of lenses) lens.options.frost = innerWidth < 768 ? .35 : .42;
           backdrop.layout(renderer);
@@ -190,9 +230,10 @@
           follow(playing);
           // Keep the text readable while scrolling without a GPU readback per frame.
           if (!ready || layout || rebuild || now - lastTone >= (now - lastScroll < 140 ? 32 : 100)) {
-            sample(backdrop.canvas, scale);
+            sample(backdrop.canvas, scale, mobileName);
             lastTone = now;
           }
+          if (mobileName && !mobileName.white) diffuse(mobileName.patch, scale);
         }
         renderer.drawHeader(backdrop.canvas, needsPixels);
         if (!ready) {
@@ -213,9 +254,14 @@
       schedule();
       clearTimeout(settle);
       settle = setTimeout(function () {
-        // A short final scroll can fall between two contrast samples. Read
-        // the cached pixels without making a second upload or WebGL draw.
+        // A short final scroll can fall between two contrast samples.
         if (!canDraw() || !ready || lastTone > lastScroll) return;
+        // Mobile contrast needs fresh pixels before the name is diffused.
+        if (mobileName) {
+          changed = true;
+          schedule();
+          return;
+        }
         try {
           sample(backdrop.canvas, renderer.scaleFactor);
           lastTone = performance.now();
